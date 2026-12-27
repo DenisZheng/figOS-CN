@@ -7,6 +7,7 @@
 
 <p align="center">
   <a href="#简体中文">简体中文</a> · <a href="#english">English</a> ·
+  <a href="#适配开发板-supported-boards">适配开发板 / Supported boards</a> ·
   <a href="#quick-start">快速开始 / Quick start</a> ·
   <a href="https://github.com/lcoutodemos/figOS">上游 / Upstream</a>
 </p>
@@ -24,9 +25,46 @@
   <sub>选择表盘 · 编辑信息位 · 英文显示 &nbsp; / &nbsp; Face picker · Slot editor · English preview</sub>
 </p>
 
+## 适配开发板 Supported boards
+
+figOS-CN 沿用上游的两款开发板配置。想复现首页的「墨刻」表盘，推荐 **Waveshare 1.75C 的 32 MB Flash 版本**。
+
+This fork keeps both upstream board profiles. For the Ink Dial experience shown above, choose the **Waveshare 1.75C with 32 MB of flash**.
+
+<table>
+<tr>
+  <th width="50%"><a href="https://www.waveshare.com/esp32-s3-touch-amoled-1.75c.htm">Waveshare ESP32-S3-Touch-AMOLED-1.75C</a></th>
+  <th width="50%"><a href="https://www.elecrow.com/crowpanel-1-28inch-hmi-esp32-rotary-display-240-240-ips-round-touch-knob-screen.html">Elecrow CrowPanel 1.28″ Rotary Display</a></th>
+</tr>
+<tr>
+  <td align="center"><img src="docs/images/readme/real-maze.webp" height="260" alt="倾斜微雪开发板控制重力迷宫 / Tilt Maze on the Waveshare 1.75C"></td>
+  <td align="center"><img src="docs/images/readme/real-knob.webp" height="260" alt="转动 CrowPanel 旋钮控制灯光 / Using the CrowPanel knob and LEDs"></td>
+</tr>
+<tr>
+  <td align="center"><b>figOS-CN 已实机验证</b><br>Tested on hardware with figOS-CN</td>
+  <td align="center"><b>上游已适配，figOS-CN 尚未实机验证</b><br>Supported upstream; not yet hardware-tested with figOS-CN</td>
+</tr>
+<tr>
+  <td align="center">ESP32-S3 · <b>32 MB Flash</b> · 8 MB PSRAM<br>1.75″ AMOLED · 466 × 466</td>
+  <td align="center">ESP32-S3 · <b>16 MB Flash</b> · 8 MB PSRAM<br>1.28″ IPS LCD · 240 × 240</td>
+</tr>
+<tr>
+  <td valign="top">圆形触摸屏、双按键、QMI8658 运动传感器、扬声器、双麦克风、AXP2101 电量计。<br>Round touchscreen, two buttons, QMI8658 motion sensor, speaker, two microphones and AXP2101 battery gauge.</td>
+  <td valign="top">圆形触摸屏、可按压旋钮、5 颗 RGB 灯。没有运动传感器、扬声器、麦克风或电量计。<br>Round touchscreen, pushable rotary dial and five RGB LEDs. No motion sensor, speaker, microphone or battery gauge.</td>
+</tr>
+<tr>
+  <td align="center"><a href="tools/figos/profiles/waveshare-amoled-1.75c.json"><code>waveshare-amoled-1.75c</code></a></td>
+  <td align="center"><a href="tools/figos/profiles/crowpanel-1.28.json"><code>crowpanel-1.28</code></a></td>
+</tr>
+</table>
+
+两段实机演示来自上游 figOS。两款板均无独立实时时钟或振动马达。[板型目录](tools/figos/profiles/)中的 M5Stack Dial、Waveshare 1.43 和 2.06 仅有规划配置，目前不支持刷写。
+
+Both clips show upstream figOS on real hardware. Neither board has a dedicated real-time clock or vibration motor. The [profiles](tools/figos/profiles/) for M5Stack Dial, Waveshare 1.43 and 2.06 are planning notes only, not supported flash targets.
+
 ## 简体中文
 
-**figOS-CN** 是基于 [figOS](https://github.com/lcoutodemos/figOS) 独立维护的非官方分支。这个版本在 Waveshare ESP32-S3-Touch-AMOLED-1.75C（32 MB Flash、8 MB PSRAM）上实测，保留了原有表盘、应用启动器、通知、快捷设置、卡片和 figOS Link。
+**figOS-CN** 是基于 [figOS](https://github.com/lcoutodemos/figOS) 独立维护的非官方分支，保留了原有表盘、应用启动器、通知、快捷设置、卡片和 figOS Link。
 
 ### 戴上「墨刻」
 
@@ -65,7 +103,7 @@
 
 ## English
 
-**figOS-CN** is an independently maintained, unofficial fork of [figOS](https://github.com/lcoutodemos/figOS). This version was tested on the Waveshare ESP32-S3-Touch-AMOLED-1.75C with 32 MB of flash and 8 MB of PSRAM. It keeps the original faces, launcher, notifications, quick settings, tiles and figOS Link.
+**figOS-CN** is an independently maintained, unofficial fork of [figOS](https://github.com/lcoutodemos/figOS). It keeps the original faces, launcher, notifications, quick settings, tiles and figOS Link.
 
 ### Try Ink Dial
 
@@ -111,13 +149,16 @@ bin/figos sim
 bin/figos sim weather ink --no-video
 ```
 
-**实机 / Hardware** · 按[安装指南](docs/getting-started.md)配置 ESP-IDF 5.5.2。首次刷写会覆盖原厂固件，请先备份并确认板型。Follow the [setup guide](docs/getting-started.md) for ESP-IDF 5.5.2. Back up the board and check its model before flashing over the factory firmware.
+**实机 / Hardware** · 按[安装指南](docs/getting-started.md)配置 ESP-IDF 5.5.2，运行 `bin/figos doctor --board`。首次刷写会覆盖原厂固件，请先备份，确认型号后只运行对应的一条刷写命令。
 
-```bash
-bin/figos doctor --board
-bin/figos-board flash
-bin/figos-board wifi
-```
+Follow the [setup guide](docs/getting-started.md) for ESP-IDF 5.5.2 and run `bin/figos doctor --board`. Back up the factory firmware first, then run **only the command for your board**.
+
+| 开发板 / Board | 刷写命令 / Flash command |
+| --- | --- |
+| Waveshare 1.75C · 32 MB | `bin/figos-board flash --board waveshare-amoled-1.75c` |
+| Elecrow CrowPanel 1.28″ · 16 MB | `bin/figos-board flash --board crowpanel-1.28` |
+
+刷写完成后运行 `bin/figos-board wifi` 配置网络。After flashing, use `bin/figos-board wifi` to connect to Wi-Fi.
 
 Windows：使用 `bin\figos` 和 `bin\figos-board`。On Windows, use the `.cmd` launchers with backslashes.
 
@@ -131,9 +172,9 @@ Windows：使用 `bin\figos` 和 `bin\figos-board`。On Windows, use the `.cmd` 
 | 应用 / Apps | [教程 / Tutorial](docs/tutorial.md) · [应用开发 / Writing apps](docs/apps.md) · [控件 / Components](docs/components.md) · [API](AGENTS.md) |
 | 维护 / Maintenance | [恢复 / Recovery](docs/recovery.md) · [已知问题 / Known issues](docs/known-issues.md) · [贡献 / Contributing](CONTRIBUTING.md) · [安全 / Security](SECURITY.md) |
 
-本版基于 figOS 0.1 开发预览版，暂不支持蓝牙、手机通知或 OTA 更新。除首张实机图外，本页截图均来自模拟器。
+本版基于 figOS 0.1 开发预览版，暂不支持蓝牙、手机通知或 OTA 更新。「墨刻」主图来自 1.75C 实机，其余静态截图来自模拟器。
 
-Based on the figOS 0.1 developer preview. Bluetooth, phone notifications and OTA updates are not available yet. All images except the first device capture are simulator screenshots.
+Based on the figOS 0.1 developer preview. Bluetooth, phone notifications and OTA updates are not available yet. The Ink Dial hero image is a 1.75C device capture. The other still images are simulator screenshots.
 
 ## 许可与致谢 / License and credits
 
