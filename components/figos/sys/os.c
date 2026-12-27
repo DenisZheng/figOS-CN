@@ -109,8 +109,13 @@ fig_err_t fig_app_register(const fig_app_t *app)
     return FIG_OK;
 }
 void fig_wake_at(const fig_app_t *app, double t) { for (int i = 0; i < napps; i++) if (apps[i] == app) wakeAt[i] = t < 0 ? -1 : (float)t; }
-static bool keepOn[MAXAPPS];          // fig_screen_keep_on (API 1.18)
-void fig_screen_keep_on(const fig_app_t *app, bool on) { for (int i = 0; i < napps; i++) if (apps[i] == app) keepOn[i] = on; }
+enum { KEEP_OFF, KEEP_TIMED, KEEP_UNTIL_ACK };
+static uint8_t keepOn[MAXAPPS];
+void fig_screen_keep_on(const fig_app_t *app, bool on) { for (int i = 0; i < napps; i++) if (apps[i] == app) keepOn[i] = on ? KEEP_TIMED : KEEP_OFF; }
+void fig_screen_keep_until_ack(const fig_app_t *app)
+{
+    for (int i = 0; i < napps; i++) if (apps[i] == app) keepOn[i] = KEEP_UNTIL_ACK;
+}
 void fig__app_unregister(const fig_app_t *app)   // (an installed app removed: fig_wasm.h)
 {
     for (int i = 0; i < napps; i++) if (apps[i] == app) {
@@ -381,9 +386,9 @@ static void screen_timer(double tn, bool input)
                   || link_pair_state_i() >= 1       // a pairing window open (a code to compare, a choice): locking would cancel it
                   || fig__wifi_keep_on();           // the hotspot's screen (its password on it; sys/wifi_ui.c)
     const fig_app_t *fg = fig_app_foreground();
-    bool keep = false;
-    for (int i = 0; i < napps && fg; i++) if (apps[i] == fg && keepOn[i]) keep = true;
-    if (keep && tn - lastInput >= KEEP_ON_CAP_S) {
+    uint8_t keep = KEEP_OFF;
+    for (int i = 0; i < napps && fg; i++) if (apps[i] == fg) keep = keepOn[i];
+    if (keep == KEEP_TIMED && tn - lastInput >= KEEP_ON_CAP_S) {
         if (!capSaid) { capSaid = true; ESP_LOGW(TAG, "%s kept the screen on 10 min after the last touch: the timer runs again", fg->id); }
         keep = false;
     }

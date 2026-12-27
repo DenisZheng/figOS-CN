@@ -949,7 +949,13 @@ void link_net_start(const uint8_t device_priv[32])
     for (int i = 0; i < LK_MAX_SESS; i++) conns[i].fd = -1;
     pr->lfd = pr->cfd = -1;
     // its stack in PSRAM (it never writes flash; the frame loop stores what it learns)
-    if (xTaskCreatePinnedToCoreWithCaps(task, "link", 12288, NULL, 4, NULL, 1, MALLOC_CAP_SPIRAM) != pdPASS) ESP_LOGW(TAG, "no network task");
+#ifdef HOST
+    // macOS 真实网络在配对后重连时超出 32 KiB 的模拟栈；板端走独立的 mDNS 实现。
+    const int stack = 32768;
+#else
+    const int stack = 12288;
+#endif
+    if (xTaskCreatePinnedToCoreWithCaps(task, "link", stack, NULL, 4, NULL, 1, MALLOC_CAP_SPIRAM) != pdPASS) ESP_LOGW(TAG, "no network task");
 }
 
 #ifdef HOST

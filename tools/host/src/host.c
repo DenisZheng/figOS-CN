@@ -1626,7 +1626,9 @@ int main(int argc, char **argv)
     else if (!strcmp(argv[1], "sheet")) r = cmd_sheet(opt.out ? opt.out : "sheet.png");
     else if (!strcmp(argv[1], "textview-test")) { extern int textview_test(void); r = textview_test(); }
     else if (!strcmp(argv[1], "sys-test")) { extern int sys_test(void); r = sys_test(); }
+#ifndef HOST_LINK_REAL
     else if (!strcmp(argv[1], "link-test")) { extern int link_test(void); r = link_test(); }
+#endif
 #ifndef _WIN32
     else if (!strcmp(argv[1], "wasm-test")) { extern int wasm_test(void); r = wasm_test(); }   // installed apps (src/wasm_test.c)
 #endif

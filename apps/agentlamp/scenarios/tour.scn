@@ -1,0 +1,52 @@
+open agentlamp
+wait 1
+expect screen agentlamp
+shot 01-pair
+link host Desk|Computer|agentlamp:agentlamp.state
+wait 0.6
+shot 02-permission
+link host Lamp|Computer|agentlamp:agentlamp.state granted
+wait 0.8
+shot 03-link
+link reply state 0 {"state":"idle","agent":"","active":0,"seq":0}
+link up Lamp
+wait 1
+shot 04-idle
+link msg Lamp|agentlamp|state|{"state":"working","agent":"Codex","active":2,"seq":1,"elapsed":74}
+wait 5
+expect text Codex
+expect text +1
+shot 05-working
+link msg Lamp|agentlamp|state|{"state":"waiting","agent":"pi","active":2,"seq":2}
+wait 0.6
+tap 233 233
+wait 0.5
+expect screen agentlamp
+expect text pi
+expect text +1
+shot 06-waiting
+link msg Lamp|agentlamp|state|{"state":"error","agent":"Claude Code","active":1,"seq":3}
+wait 0.5
+expect text Claude Code
+shot 07-error
+link reply ack 0 {"state":"working","agent":"WorkBuddy","active":1,"seq":4,"elapsed":3601}
+tap 233 233
+wait 0.8
+expect screen agentlamp
+expect text WorkBuddy
+shot 08-resume
+link msg Lamp|agentlamp|state|{"state":"done","agent":"WorkBuddy","active":1,"seq":5}
+wait 1
+link msg Lamp|agentlamp|state|{"state":"working","agent":"Codex","active":2,"seq":1}
+wait 1
+expect text WorkBuddy
+shot 09-done
+link reply ack 0 {"state":"idle","agent":"","active":0,"seq":6}
+tap 233 233
+wait 0.7
+expect screen agentlamp
+expect no-text WorkBuddy
+shot 10-cleared
+link down Lamp app
+wait 1
+shot 11-offline

@@ -59,9 +59,13 @@ OS_SRCS += link/link_net.c
 else
 OS_SRCS += link/link_fake.c
 endif
-HOST_SRCS = src/host.c src/host_ext.c src/rtos.c src/board_host.c src/png.c src/probe.c src/sim.c src/textview_test.c src/sys_test.c src/link_test.c \
+HOST_SRCS = src/host.c src/host_ext.c src/rtos.c src/board_host.c src/png.c src/probe.c src/sim.c src/textview_test.c src/sys_test.c \
             src/sem.c src/colour.c src/thread_clock.c src/leds_view.c
 HOST_SRCS += src/net_host.c
+# 协议测试需要 link_fake.c 的注入接口，真实网络模拟器没有这些符号。
+ifneq ($(LINK),real)
+HOST_SRCS += src/link_test.c
+endif
 
 # One app on its own (bin/figos sim): APP_DIR alone, its sources with src/probe.h forced in (the budgets' counters),
 # and a main that registers APP_SYM alone, in place of ROOT's main.c. Without APP_DIR: the whole firmware (main.c).
@@ -111,7 +115,7 @@ CC = clang
 # what an app sees: the public headers. The OS's own (and a product's app that asks for them: OS_INC in its host.mk) add INC_OS
 INC = -I$(CURDIR)/third_party/cJSON -I$(OS)/include -I$(ROOT)/main $(foreach d,$(APP_DIRS),-I$(d))
 INC_OS = -I$(OS)/core -I$(OS)/ui -I$(OS)/sys -I$(OS)/link -I$(OS)/third_party/monocypher -I$(OS)
-CFLAGS = -std=gnu11 -O2 -g -DHOST=1 $(WIN_CFLAGS) $(SIZE_FLAGS) -I$(CURDIR)/stubs -I$(CURDIR)/src $(INC) -Wall -Wno-unused-function -Wno-unused-variable \
+CFLAGS = -std=gnu11 -O2 -g -DHOST=1 $(if $(filter real,$(LINK)),-DHOST_LINK_REAL) $(WIN_CFLAGS) $(SIZE_FLAGS) -I$(CURDIR)/stubs -I$(CURDIR)/src $(INC) -Wall -Wno-unused-function -Wno-unused-variable \
          -Wno-unused-but-set-variable -Wno-missing-braces -Wno-deprecated-declarations
 # the firmware's wall clock is the harness's (a fixed date + the fake clock), so TimeText is the same every run
 FW_FLAGS = -Dtime=host_time

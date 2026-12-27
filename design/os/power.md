@@ -72,6 +72,7 @@ frame, honoured only while one of its screens is on top and for at most 10 minut
 | Timer | its last 10 s |
 | Pomodoro | its last 10 s and while it rings |
 | Controller | while its deck shows (a remote) |
+| 任务灯 | 运行、等待和出错时遵循 10 分钟上限。仅前台已连接且完成结果尚未确认时逐帧调用 `fig_screen_keep_until_ack`，不受此上限约束。手动锁屏、离开页面和断线均结束常亮。 |
 
 The lint (`figos check`) fails `fig_screen_keep_on(…, true)`: a keep-on is always a condition. The harness's scenarios
 run with the timer off unless they pick a length (`p4-screen-off.scn` picks 15 s).

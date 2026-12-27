@@ -1,11 +1,12 @@
 // figOS-CN 修改：从默认固件移除界面示例。
 // figOS on the Waveshare ESP32-S3-Touch-AMOLED-1.75C and the Elecrow CrowPanel 1.28 with its reference apps (apps/: Timer, Lamp
-// and Orbit (the CrowPanel's), Pomodoro, 2048, Level, Weather, Tilt Maze, Controller, and Notes, every component
-// in use: 10 of the 32 an OS holds, built-in and installed).
+// and Orbit (the CrowPanel's), Pomodoro, 2048, Level, Weather, Tilt Maze, Controller, Notes and Agent Lamp, every component
+// in use: 11 of the 32 an OS holds, built-in and installed).
 // A product built on figOS has a main of its own that registers its apps as well.
 #include "figos.h"
 #include "tiltmaze.h"
 #include "controller.h"
+#include "agentlamp.h"
 #include "notes.h"
 #include "weather.h"
 #include "level.h"
@@ -27,5 +28,6 @@ void app_main(void)
     fig_app_register(&TILTMAZE_APP);
     fig_app_register(&CONTROLLER_APP);
     fig_app_register(&NOTES_APP);
+    fig_app_register(&AGENTLAMP_APP);
     fig_run();
 }

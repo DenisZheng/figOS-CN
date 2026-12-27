@@ -97,7 +97,7 @@ Both clips show upstream figOS on real hardware. Neither board has a dedicated r
 
 ### 默认固件里有什么？
 
-1.75C 上有 **9 个应用**：计时器、轨道、番茄钟、2048、水平仪、天气、重力迷宫、控制器和笔记。「界面示例」已从默认固件移除，[源码](apps/playground/)仍在。带 RGB 灯的 CrowPanel 另有 Lamp。
+1.75C 默认固件包含 **10 个应用**：计时器、轨道、番茄钟、2048、水平仪、天气、重力迷宫、控制器、笔记和[任务灯](link/examples/agent-lamp/README.md)。「界面示例」已从默认固件移除，[源码](apps/playground/)仍在。带 RGB 灯的 CrowPanel 另有 Lamp。
 
 从表盘上滑打开应用，下滑打开快捷设置，右滑看通知，左滑看卡片。应用内从左边缘向右滑动可返回。[figOS Link](link/README.md) 可在局域网内把手表上的应用与电脑配对。
 
@@ -128,7 +128,7 @@ Forecasts still need a network connection. Weather sends the selected coordinate
 
 ### What's on the watch?
 
-The 1.75C runs **nine apps**: Timer, Orbit, Pomodoro, 2048, Level, Weather, Tilt Maze, Controller and Notes. Sample UI stays in [the source tree](apps/playground/) but is omitted from the default firmware. Lamp is available on the CrowPanel with RGB LEDs.
+The default 1.75C firmware includes **ten apps**: Timer, Orbit, Pomodoro, 2048, Level, Weather, Tilt Maze, Controller, Notes and [Agent Lamp](link/examples/agent-lamp/README.md). Sample UI stays in [the source tree](apps/playground/) but is omitted from the default firmware. Lamp is available on the CrowPanel with RGB LEDs.
 
 From the face, swipe up for apps, down for quick settings, right for notifications or left for tiles. Swipe right from the left edge to go back. [figOS Link](link/README.md) pairs device apps with a computer on your local network.
 
