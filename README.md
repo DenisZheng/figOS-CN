@@ -1,211 +1,146 @@
-<h1 align="center">figOS</h1>
+<h1 align="center">figOS-CN</h1>
 
 <p align="center">
-An open-source operating system for ESP32-S3 devices with a round touchscreen.<br>
-It runs on two boards, and the whole OS also runs in a simulator on your computer.
+  为 ESP32-S3 圆屏手表打造的中英双语系统，带来全新的「墨刻」表盘。<br>
+  A bilingual OS for round ESP32-S3 watches, featuring <b>Ink Dial</b>.
 </p>
 
 <p align="center">
-<a href="docs/getting-started.md"><b>Get started</b></a> ·
-<a href="docs/tutorial.md"><b>Tutorial</b></a> ·
-<a href="docs/apps.md"><b>Write an app</b></a> ·
-<a href="docs/components.md"><b>Components</b></a> ·
-<a href="AGENTS.md"><b>AGENTS.md</b></a>
+  <a href="#简体中文">简体中文</a> · <a href="#english">English</a> ·
+  <a href="#quick-start">快速开始 / Quick start</a> ·
+  <a href="https://github.com/lcoutodemos/figOS">上游 / Upstream</a>
 </p>
 
 <p align="center">
-<img src="docs/images/readme/hero.webp" width="900" alt="The figOS launcher, app list and Notes playing on a round device, with the launcher, notifications, quick settings, dropdowns, tiles and the Clock app around it">
+  <img src="docs/images/readme/cn/ink-device.png" width="360" alt="墨刻实机表盘，中央显示 39 秒，左侧时间 9:28，右侧日期 12/26。Ink Dial captured on the Waveshare 1.75C."><br>
+  <b>墨刻 · Ink Dial</b><br>
+  <sub>Waveshare ESP32-S3-Touch-AMOLED-1.75C · 466 × 466 · 实机屏幕回读 / Device capture</sub>
 </p>
-
-<br>
-
-figOS gives a round screen a clock face, an app launcher, notifications, quick settings, tiles and Settings. Its
-controls, type scale and spring motion follow Wear OS and Material 3. Apps are written in C against one header,
-`figos.h`, or installed over USB as WebAssembly without reflashing.
-
-**figOS 0.1 is a developer preview.** It has no updates over the air, no Bluetooth and no notifications from a
-phone yet, and the C API can change in any 0.x release. [docs/known-issues.md](docs/known-issues.md) lists the
-rest.
-
-## Four swipes from the clock face
-
-<img src="docs/images/readme/swipes.webp" width="240" align="right" alt="The launcher, notifications, tiles and quick settings, one after the other">
-
-Swipe up from the clock face for your apps, right for notifications, left for tiles and down for quick settings.
-The top button goes back to the face from anywhere, and the bottom button opens the launcher.
-
-Swipe right from the left edge to go back. Inside an app, a swipe down from the top opens
-that app's menu, which comes down from its top bar.
-
-<br clear="right">
-
-## Components made for a round display
-
-<img src="docs/images/readme/components.webp" width="240" align="right" alt="The carousel, twin wheels, thermostat, completing ring, slice chart, mode dial, dot dial and two sliders, one after the other">
-
-figOS has eight controls built for the circle: the carousel, twin wheels, a thermostat, a completing ring, a slice
-chart, a mode dial, a dot dial and a pair of sliders. A toolkit of lists, buttons, dialogs, sheets and the
-EdgeButton sits under them, and every app shares it.
-
-All of them run on the device in the Sample UI app. [docs/components.md](docs/components.md) says what each one is
-for.
-
-<br clear="right">
-
-## Eleven apps to start from
-
-Each reference app is a small, working example of one part of the system. Copy the one closest to your idea, or
-start from the template with `bin/figos new app NAME`. [AGENTS.md](AGENTS.md#what-an-app-is) has a table of what
-each app shows a developer how to do.
 
 <p align="center">
-<img src="docs/images/readme/icons/timer.png" width="52" alt="Timer">
-<img src="docs/images/readme/icons/pomodoro.png" width="52" alt="Pomodoro">
-<img src="docs/images/readme/icons/tiles.png" width="52" alt="2048">
-<img src="docs/images/readme/icons/level.png" width="52" alt="Level">
-<img src="docs/images/readme/icons/tiltmaze.png" width="52" alt="Tilt Maze">
-<img src="docs/images/readme/icons/weather.png" width="52" alt="Weather">
-<img src="docs/images/readme/icons/controller.png" width="52" alt="Controller">
-<img src="docs/images/readme/icons/notes.png" width="52" alt="Notes">
-<img src="docs/images/readme/icons/playground.png" width="52" alt="Sample UI">
-<img src="docs/images/readme/icons/orbit.png" width="52" alt="Orbit">
-<img src="docs/images/readme/icons/lamp.png" width="52" alt="Lamp">
-<br>
-<sub>Timer · Pomodoro · 2048 · Level · Tilt Maze · Weather · Controller · Notes · Sample UI · Orbit · Lamp</sub>
+  <img src="docs/images/readme/cn/ink-picker.png" width="29%" alt="在表盘选择器中找到墨刻 / Find Ink Dial in the picker">
+  <img src="docs/images/readme/cn/ink-editor.png" width="29%" alt="编辑天气和电池两个位置 / Edit the weather and battery slots">
+  <img src="docs/images/readme/cn/ink-en.png" width="29%" alt="英文版墨刻表盘 / Ink Dial in English"><br>
+  <sub>选择表盘 · 编辑信息位 · 英文显示 &nbsp; / &nbsp; Face picker · Slot editor · English preview</sub>
 </p>
 
-## Run the whole OS on your computer before you have a board
+## 简体中文
 
-The simulator is the firmware compiled for macOS or Windows. It runs in a window, where the mouse is your finger, or
-headless from a script. A scripted run saves every screen as PNGs, a contact sheet, a film and a GIF, and estimates
-each frame's time on the board. [AGENTS.md](AGENTS.md) walks Claude Code and Codex through the same loop.
+**figOS-CN** 是基于 [figOS](https://github.com/lcoutodemos/figOS) 独立维护的非官方分支。这个版本在 Waveshare ESP32-S3-Touch-AMOLED-1.75C（32 MB Flash、8 MB PSRAM）上实测，保留了原有表盘、应用启动器、通知、快捷设置、卡片和 figOS Link。
+
+### 戴上「墨刻」
+
+长按当前表盘，左右滑到 **墨刻**，轻点预览即可启用。想换回原来的表盘，重复这一步就行。
+
+米白底上，中央的大数字每秒跳动一次。左边读时分，右边看日期，左上角的数字圈出今天是星期几。六点钟方向藏了一颗小足球。
+
+- **点上方的天气**打开预报，**点下方的电量**查看电池状态。在表盘选择器中点 **编辑**，可以换掉这两个位置的内容。
+- 在 **设置 → 语言** 切换简体中文或 English。系统默认简体中文，重启后记住你的选择。内置字库按界面用字裁剪，固件只包含这两种语言。
+
+### 天气跟着你选的地方走
+
+打开 **天气**，点顶部的地名。可以直接挑城市，也可以在地图上查好坐标再输入。
 
 <p align="center">
-<img src="docs/images/readme/contact.webp" width="900" alt="A contact sheet of ten shots from 2048's scripted tour: the board, a new-game dialog, game over and the clock face">
+  <img src="docs/images/readme/cn/language.png" width="23%" alt="简体中文和英语 / Language settings">
+  <img src="docs/images/readme/cn/places.png" width="23%" alt="自动定位和手动选择 / Weather location options">
+  <img src="docs/images/readme/cn/cities.png" width="23%" alt="从广东的城市列表选择深圳 / Pick a city in Guangdong">
+  <img src="docs/images/readme/cn/latitude.png" width="23%" alt="双滚轮输入纬度 / Set latitude with two wheels"><br>
+  <sub>语言 · 地点 · 城市 · 经纬度 &nbsp; / &nbsp; Language · Places · Cities · Coordinates</sub>
 </p>
+
+| 方式 | 工作原理 |
+| --- | --- |
+| 自动定位 | 默认关闭。开启后通过 [ipwho.is](https://ipwho.is/) 按公网 IP 估算城市，不使用 GPS，也不发送 Wi-Fi 名称或密码。定位失败时保留原地点。 |
+| 中国城市 | 本地列表按 34 个省级地区分组，收录 152 个城市的近似中心坐标。选城市不需要联网。 |
+| 手动经纬度 | 用双滚轮依次设置纬度、经度并保存。手动输入或选择城市后，自动定位会关闭。 |
+
+获取预报仍需联网，天气应用会把所选地点的经纬度发给 [Open-Meteo](https://open-meteo.com/)。
+
+### 默认固件里有什么？
+
+1.75C 上有 **9 个应用**：计时器、轨道、番茄钟、2048、水平仪、天气、重力迷宫、控制器和笔记。「界面示例」已从默认固件移除，[源码](apps/playground/)仍在。带 RGB 灯的 CrowPanel 另有 Lamp。
+
+从表盘上滑打开应用，下滑打开快捷设置，右滑看通知，左滑看卡片。应用内从左边缘向右滑动可返回。[figOS Link](link/README.md) 可在局域网内把手表上的应用与电脑配对。
+
+## English
+
+**figOS-CN** is an independently maintained, unofficial fork of [figOS](https://github.com/lcoutodemos/figOS). This version was tested on the Waveshare ESP32-S3-Touch-AMOLED-1.75C with 32 MB of flash and 8 MB of PSRAM. It keeps the original faces, launcher, notifications, quick settings, tiles and figOS Link.
+
+### Try Ink Dial
+
+Long-press the watch face, swipe to **墨刻 / Ink Dial** and tap the preview. You can switch back to any original face the same way.
+
+The large digits count seconds against a warm ivory dial. Read hours and minutes on the left, the date on the right and the highlighted weekday at the upper left. Look for the little football at six o’clock.
+
+- **Tap the weather** at the top for the forecast or **the battery** below the seconds for power details. Choose **Edit** in the picker to change either slot.
+- The first boot is in Simplified Chinese. To switch, open **设置 → 语言 → English** (Settings → Language). The choice survives a restart. The firmware ships with these two languages and a compact Chinese font subset.
+
+### Set a weather location
+
+Open **Weather** and tap the place name at the top.
+
+| Option | How it works |
+| --- | --- |
+| Auto location | Off by default. [ipwho.is](https://ipwho.is/) estimates the city from your public IP address, not GPS. The watch sends no Wi-Fi name or password. If lookup fails, it keeps the previous location. |
+| China cities | Browse an offline list of 152 approximate city centres across 34 provincial-level regions. |
+| Coordinates | Set latitude and longitude with the two wheels, then save. Entering coordinates or choosing a city turns off automatic location. |
+
+Forecasts still need a network connection. Weather sends the selected coordinates to [Open-Meteo](https://open-meteo.com/).
+
+### What's on the watch?
+
+The 1.75C runs **nine apps**: Timer, Orbit, Pomodoro, 2048, Level, Weather, Tilt Maze, Controller and Notes. Sample UI stays in [the source tree](apps/playground/) but is omitted from the default firmware. Lamp is available on the CrowPanel with RGB LEDs.
+
+From the face, swipe up for apps, down for quick settings, right for notifications or left for tiles. Swipe right from the left edge to go back. [figOS Link](link/README.md) pairs device apps with a computer on your local network.
+
+## Quick start
+
+**模拟器 / Simulator** · 先在电脑上体验，无需开发板或 ESP-IDF。Try it on your computer without a board or ESP-IDF.
 
 ```bash
-git clone https://github.com/lcoutodemos/figOS figos && cd figos
-bin/figos doctor              # checks the tools and prints the command for anything missing
-bin/figos sim                 # the whole firmware in a window: the mouse is the finger, Up/Down the buttons
-bin/figos sim tiles tour      # or a scripted run, headless: shots, a contact sheet, a GIF, the frame budgets
+git clone https://github.com/DenisZheng/figOS-CN.git
+cd figOS-CN
+bin/figos doctor
+bin/figos sim
 ```
 
-Add `--profile crowpanel-1.28` to run it at the CrowPanel's 240 × 240. On Windows, run the same commands as
-`bin\figos …`. Linux builds, but it is mostly untested.
-
-## Connect device apps to your computer over Wi-Fi
-
-figOS Link lets an app on the device talk to a small host program on your computer, such as the Controller's host.
-You open Pair in Settings and choose the device on your computer. Both screens show the same six digits. Then you
-switch on, app by app, what that computer may reach. From then on they talk directly over your network, with no cloud
-service, no account and no phone app.
-
-<p align="center">
-<img src="docs/images/readme/link.webp" width="760" alt="Pairing in four screens: the device waiting, the code 123 456, a switch for Timer, and Connected">
-</p>
-
-The protocol is in [link/SPEC.md](link/SPEC.md), with host libraries for Node and Python in [link/](link/).
-
-## Two boards
-
-<table>
-<tr>
-<td align="center" width="50%"><img src="docs/images/readme/real-maze.webp" height="320" alt="Video of the Waveshare board held in two hands, tilted to roll the ball through Tilt Maze"></td>
-<td align="center" width="50%"><img src="docs/images/readme/real-knob.webp" height="320" alt="Video of the CrowPanel on a desk: a finger turns its knob and the LEDs round its edge light"></td>
-</tr>
-<tr>
-<td valign="top"><b><a href="https://www.waveshare.com/esp32-s3-touch-amoled-1.75c.htm">Waveshare ESP32-S3-Touch-AMOLED-1.75C</a></b>, the 32 MB flash variant<br>
-<sub>1.75-inch round AMOLED, 466 × 466, touch. Two buttons, a motion sensor (QMI8658), a speaker, two microphones and a battery gauge (AXP2101).</sub></td>
-<td valign="top"><b><a href="https://www.elecrow.com/crowpanel-1-28inch-hmi-esp32-rotary-display-240-240-ips-round-touch-knob-screen.html">Elecrow CrowPanel 1.28" Rotary Display</a></b><br>
-<sub>1.28-inch round IPS, 240 × 240, touch. A knob that turns round the screen and presses, and five RGB LEDs round the edge.</sub></td>
-</tr>
-</table>
-
-Both boards use an ESP32-S3 with 8 MB of PSRAM. Neither has a real-time clock or a vibration motor. The facts for each
-board are in `tools/figos/profiles/`. To install figOS on one, with ESP-IDF 5.5.2:
+**墨刻演示 / Ink Dial demo** · 无窗口运行，生成表盘截图并测试两个触摸入口。Run the scripted demo headlessly to capture the face and exercise both tap targets.
 
 ```bash
-bin/figos doctor --board      # checks ESP-IDF
-bin/figos-board flash         # builds for the board on USB (told apart by its flash size) and flashes it
-bin/figos-board wifi          # joins a Wi-Fi network over the same cable
+bin/figos sim weather ink --no-video
 ```
 
-<sub>The two videos above are footage of the boards running figOS. The device at the top is generated from a
-product photo, with real figOS recordings from the simulator on its screen. The other screens on this page are
-recordings from the simulator.</sub>
+**实机 / Hardware** · 按[安装指南](docs/getting-started.md)配置 ESP-IDF 5.5.2。首次刷写会覆盖原厂固件，请先备份并确认板型。Follow the [setup guide](docs/getting-started.md) for ESP-IDF 5.5.2. Back up the board and check its model before flashing over the factory firmware.
 
-## Documentation
-
-- [Getting started](docs/getting-started.md): prerequisites on macOS, Linux and Windows, the simulator, flashing each
-  board, Wi-Fi, the time.
-- [Tutorial](docs/tutorial.md): a first C app, checked, run in the simulator and on the CrowPanel; then a WebAssembly
-  app installed without reflashing.
-- [Writing apps](docs/apps.md): where the API is, the rules `figos check` enforces, the LED API.
-- [Components](docs/components.md) and [Patterns](docs/patterns.md): what each component is for, and the rules for putting an app together.
-- [Recovery](docs/recovery.md): safe mode, crash quarantine, recovering and reflashing over USB, erasing settings.
-- [Known issues](docs/known-issues.md): hardware limits, what is not verified yet, what is not built yet.
-- [AGENTS.md](AGENTS.md): the full app API, the toolkit, the rules and the scenario language, for coding agents and
-  people.
-- [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
-
-## What's here
-
-```
-components/figos/   the OS: core/ (board, drawing, text, theme, audio, settings, Wi-Fi, console), ui/ (the toolkit),
-                    sys/ (the system UI), include/ (the app API: figos.h)
-apps/               the reference apps: timer, pomodoro, tiles (2048), level, tiltmaze, weather, controller, notes,
-                    playground (Sample UI), lamp (CrowPanel only), orbit
-main/               boots figOS with the reference apps
-wasm-apps/          installable WebAssembly apps: tally (an example), crash (a deliberately faulty app for tests)
-bin/figos           the app tools: doctor, new app, sim, check, install, an MCP server, the web flasher
-bin/figos-board     the board over USB: flash, Wi-Fi, settings, screenshots, logs, recovery
-tools/host/         the simulator and test harness: the firmware compiled for the computer, scenarios, goldens
-tools/wasm/         the WebAssembly app header (figos_app.h) and build script
-tools/figos/        the app template and the board profiles
-web/                the web flasher (Chrome or Edge; not yet tested against a board)
-link/               figOS Link: the device-to-computer protocol (SPEC.md), host libraries, example hosts
+```bash
+bin/figos doctor --board
+bin/figos-board flash
+bin/figos-board wifi
 ```
 
-## Versioning
+Windows：使用 `bin\figos` 和 `bin\figos-board`。On Windows, use the `.cmd` launchers with backslashes.
 
-| What | Now | The promise |
-| --- | --- | --- |
-| Firmware | 0.1.0 (`components/figos/core/fig_version.h`) | Semantic versioning. In 0.x any release can change behaviour; the release notes say how. An update keeps settings and data unless its notes say otherwise. |
-| C SDK | experimental (`FIG_API_MAJOR`, `FIG_API_MINOR` in `figos.h`) | Source compatibility only, and only within a release. Apps are compiled into the firmware; there is no binary interface. |
-| WebAssembly app ABI | 1 (`FIG_ABI` in `tools/wasm/figos_app.h`) | The ABI is written into each app's manifest. An install is refused when the module's ABI is not the firmware's. |
-| Link wire protocol | 1.0 (`link/SPEC.md`) | Within 1.x, any device and any host work together. |
-| Host libraries | 0.1.0 (`link/js`, `link/py`) | Used from this repository, not published. Their API can change in 0.x. |
+## 开发与文档 / Development
 
-## Licence and credits
+| 入口 / Topic | 代码与说明 / Code and guides |
+| --- | --- |
+| 墨刻 / Ink Dial | [表盘绘制与交互 / Rendering and interaction](components/figos/sys/face.c) · [演示脚本 / Scenario](apps/weather/scenarios/ink.scn) |
+| 翻译 / Translations | [TSV 词表 / Tables](tools/fonts/) · [生成工具 / Generator](tools/fonts/build-i18n.py) · [语言测试 / Tests](tools/host/test_i18n.py) |
+| 地点 / Locations | [定位与手动输入 / Location picker](apps/weather/location.c) · [城市数据 / Cities](apps/weather/cities.h) |
+| 应用 / Apps | [教程 / Tutorial](docs/tutorial.md) · [应用开发 / Writing apps](docs/apps.md) · [控件 / Components](docs/components.md) · [API](AGENTS.md) |
+| 维护 / Maintenance | [恢复 / Recovery](docs/recovery.md) · [已知问题 / Known issues](docs/known-issues.md) · [贡献 / Contributing](CONTRIBUTING.md) · [安全 / Security](SECURITY.md) |
 
-figOS is under the Apache License 2.0 (`LICENSE`). The third-party work in it is listed in `NOTICE`, and the names
-figOS uses, its own among them, in `TRADEMARKS.md`.
+本版基于 figOS 0.1 开发预览版，暂不支持蓝牙、手机通知或 OTA 更新。除首张实机图外，本页截图均来自模拟器。
 
-figOS is not affiliated with, endorsed by or sponsored by Google. Wear OS, Material, Google Sans and Google Sans Flex
-are trademarks of Google LLC; they are named here only to describe what figOS is modelled on.
+Based on the figOS 0.1 developer preview. Bluetooth, phone notifications and OTA updates are not available yet. All images except the first device capture are simulator screenshots.
 
-- Google Sans Flex, by Google, under the SIL Open Font License 1.1 (`components/figos/assets/fonts/OFL.txt`,
-  `components/figos/assets/fonts/TRADEMARKS.md`). The OS embeds static instances made from it by `tools/fonts/build-fonts.py`.
-- Material Symbols icons, by Google, under the Apache License 2.0, taken from Google's Wear OS Material 3 design kit
-  and (the weather set and the first wave's icons) from google/material-design-icons, Material Symbols Rounded
-  (`components/figos/include/fig_icons.h`, generated from Material Symbols by the maintainers' icon generator; `components/figos/ui/APACHE-2.0.txt`).
-- Jetpack Compose and Android, by The Android Open Source Project, under the Apache License 2.0: the springs, the fling
-  decay and the velocity tracker in `components/figos/ui/spring.c` follow their algorithms and constants.
-- Monocypher, by Loup Vaillant and contributors, under the 2-clause BSD licence or CC0 1.0
-  (`components/figos/third_party/monocypher/`): figOS Link's X25519 and ChaCha20-Poly1305.
-- Mona Sans and Monaspace Neon, by GitHub, under the SIL Open Font License 1.1 (`components/figos/assets/`, with
-  `MonaSans-OFL.txt` and `MonaspaceNeon-OFL.txt`).
-- stb_truetype, by Sean Barrett, public domain or MIT (`components/figos/third_party/stb_truetype.h`).
-- WAMR (WebAssembly Micro Runtime) 2.4.5, by the Bytecode Alliance and contributors, under the Apache License 2.0
-  with LLVM Exceptions (`components/wamr/`): the runtime for installed apps.
-- ESP-IDF, by Espressif, and the Waveshare board support package, under the Apache License 2.0 (fetched by the ESP-IDF
-  component manager, not included).
-- cJSON, by Dave Gamble and contributors, under the MIT License: the board gets it from the ESP-IDF component manager
-  (`espressif/cjson`); the host harness carries a copy (`tools/host/third_party/cJSON`, with its LICENSE).
-- 2048 (`apps/tiles`): the game and its rules are Gabriele Cirulli's 2048 (github.com/gabrielecirulli/2048, MIT
-  License), written again in C for figOS; no code or artwork is copied.
-- Weather data (`apps/weather`): Open-Meteo (open-meteo.com), under CC BY 4.0, credited in the app's About. Open-Meteo's
-  free API is for non-commercial use (fewer than 10,000 calls a day): a commercial product built on figOS needs its
-  commercial plan or another provider. The app calls it every 30 minutes, with no key.
-- Date arithmetic in `apps/weather` (days from a civil date): Howard Hinnant's public-domain algorithm.
+## 许可与致谢 / License and credits
+
+感谢 [The figOS Authors](https://github.com/lcoutodemos/figOS) 的开源工作。本分支新增简体中文界面、墨刻表盘和天气选址功能，并调整了默认应用。上游项目未参与本分支的发布或背书。
+
+Thanks to [The figOS Authors](https://github.com/lcoutodemos/figOS). This fork adds Simplified Chinese, Ink Dial and weather location options, and changes the default app selection. It is not an official or endorsed release of the upstream project.
+
+- [Apache License 2.0](LICENSE) · [第三方声明 / Third-party notices](NOTICE) · [商标 / Trademarks](TRADEMARKS.md) · [上游说明与致谢 / Upstream README and credits](https://github.com/lcoutodemos/figOS/blob/b82f0420d1c4a9c386278a0101a6349d3eb4d0fb/README.md)
+- 中文字体 / Chinese font: [Noto Sans SC](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/notosanssc) · [SIL Open Font License 1.1](components/figos/assets/fonts/Noto-OFL.txt)
+- 天气数据 / Weather data: [Open-Meteo](https://open-meteo.com/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · 免费接口限非商业用途 / Free API for non-commercial use.
