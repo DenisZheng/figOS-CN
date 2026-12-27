@@ -7,6 +7,8 @@
 #include <time.h>
 #include <math.h>
 
+// figOS-CN 修改：独立系统测试不经过开机初始化，直接验证两种语言的时区文案。
+#include "i18n.h"
 #include "fig_err.h"
 #include "logring.h"
 #include "part.h"
@@ -649,6 +651,10 @@ static void test_zones(void)
     char o[48];
     fig__zone_offset("IST-5:30", o, sizeof o);
     CHECK(!strcmp(o, "UTC+5:30"), "offset of IST-5:30: %s", o);
+    CHECK(i18n_set(FIG_LANG_CN), "select Chinese");
+    fig__zone_offset("PST8PDT,M3.2.0,M11.1.0", o, sizeof o);
+    CHECK(!strcmp(o, "UTC−8 · 夏令时"), "中文夏令时：%s", o);
+    CHECK(i18n_set(FIG_LANG_EN), "select English");
     fig__zone_offset("PST8PDT,M3.2.0,M11.1.0", o, sizeof o);
     CHECK(!strcmp(o, "UTC\xE2\x88\x92" "8 \xC2\xB7 daylight saving"), "offset of PST8PDT: %s", o);
     fig__zone_offset("NST3:30NDT,M3.2.0,M11.1.0", o, sizeof o);

@@ -1,0 +1,31 @@
+power on	开机	開機
+a restart	重启	重新啟動
+a crash	系统崩溃	系統當機
+the interrupt watchdog	中断看门狗	中斷看門狗
+the watchdog	任务看门狗	工作看門狗
+the RTC watchdog	RTC 看门狗	RTC 看門狗
+low voltage (brownout)	电压不足	電壓不足
+the USB port	USB 端口	USB 連接埠
+deep sleep	深度睡眠	深度睡眠
+the reset pin	复位引脚	重設接腳
+an unknown reset	未知重启原因	未知重啟原因
+It restarted %d times after errors	出错后已重启 %d 次	發生錯誤後已重新啟動 %d 次
+You asked for safe mode	已选择安全模式	已選擇安全模式
+A reset stopped with an error	重置出错，已停止	重設出錯，已停止
+The settings are full and can't be read	设置空间已满，无法读取	設定空間已滿，無法讀取
+The settings are from a newer firmware	设置来自新版固件	設定來自新版韌體
+The settings can't be read	无法读取设置	無法讀取設定
+It stopped: %s. Restart it to try again.	已停止：%s。请重启后再试。	已停止：%s。請重新啟動後再試。
+its end couldn't be written to the system record	无法记录重置结果	無法記錄重設結果
+the system record couldn't be written	无法写入系统记录	無法寫入系統記錄
+%s has no partition	缺少%s分区	缺少%s分割區
+%s didn't erase	未能清除%s	未能清除%s
+%s couldn't be erased	无法清除%s	無法清除%s
+apps' data	应用数据	應用程式資料
+apps' settings	应用设置	應用程式設定
+messages waiting for computers	待发送消息	待傳送訊息
+the crash report	崩溃报告	當機報告
+keys	密钥	金鑰
+settings, Wi-Fi, pairings	设置和网络配对信息	設定與網路配對資訊
+Wake	唤醒	喚醒
+Retry	重试	再試一次

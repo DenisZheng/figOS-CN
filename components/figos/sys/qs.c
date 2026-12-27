@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文和英文界面。
 // Quick settings (the prototype's SCREENS.qs, sheet 24): a sheet pulled down from the face (or from the top edge of any
 // screen), its own TimeText, the battery, tiles (toggles fill in primary and round to CornerMedium; pressed, CornerSmall),
 // the network under them. Pull it up (or the bottom button) to put it away.
@@ -96,8 +97,8 @@ static void qs_draw(const fig_xf_t *f, float a)
     }
     char ssid[40] = "", line[80];
     settings_get("ssid", ssid, sizeof ssid);
-    if (!net_up()) snprintf(line, sizeof line, "Wi-Fi not connected");
-    else snprintf(line, sizeof line, "%s · connected", ssid[0] ? ssid : "Wi-Fi");
+    if (!net_up()) snprintf(line, sizeof line, "%s", fig_tr("Wi-Fi not connected"));
+    else snprintf(line, sizeof line, fig_tr("%s · connected"), ssid[0] ? ssid : fig_tr("Wi-Fi"));
     fig_layer(fig_text_layer(&FIG_TYPE_BODY_SMALL, line, 300, 2, FIG_TEXT_CENTER), f, 83, 338, th->onSurfaceVariant, a);
     // the grabber
     fig_rrect(f, 213, 438, 40, 6, 3, th->outlineVariant, a);

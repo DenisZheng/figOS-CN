@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文和英文界面。
 // The home: the root of the stack, a horizontal pager (design/round-shell/nav-model.md §3 and §6): [notifications | watch face | tile | tile …]. On the face a swipe right shows the notifications (left
 // of it), a swipe left the tiles (Timer, Weather: one per app with a fig_tile_t, in the order apps register); swipe up,
 // on the face or any tile: the app list; swipe down on the face: quick settings. The pager follows the finger with rubber-banding past its ends and settles
@@ -7,7 +8,7 @@
 //
 // The notifications list (Wear's notification cards: the app's icon and name, the time, the title, the text) is a
 // TransformingLazyColumn with "Clear all" as its EdgeButton at the end; a tap opens the app (Wear OS push), a swipe
-// right on a card dismisses it (left is the face); empty: a bell and "No notifications". A notification arriving
+// right on a card dismisses it (left is the face); empty: a bell and fig_tr("No notifications"). A notification arriving
 // while the list shows keeps the card you're looking at where it is (the new one goes above it). The face shows a
 // tertiary dot at 9 o'clock while some are unread.
 #include "sem.h"
@@ -126,6 +127,7 @@ void fig__home_press(void)
 static fig_list_t *NL;                // PSRAM
 static uint32_t *nid;                 // FIG_LIST_MAX: each item's notification id (0: the header or the spacer)
 static uint32_t notesVer = (uint32_t)-1;
+static int notesLanguage;
 
 #define CARD_IN 28.0f                 // the card's side padding (14 dp)
 #define CARD_TW (FIG_ROW_W - 2 * CARD_IN)   // its text's width
@@ -148,7 +150,7 @@ static void app_icon(const fig_app_t *app, const fig_xf_t *f, float a, float cx,
 static void note_item(fig_list_t *L, int i, const fig_xf_t *f0, float a, float w, float h, float r, bool pressed)
 {
     const fig_theme_t *th = fig_theme();
-    if (i == 0) { fig_list_header(f0, a, "Notifications", w / 2, 32); return; }
+    if (i == 0) { fig_list_header(f0, a, fig_tr("Notifications"), w / 2, 32); return; }
     int k = fig_note_find(nid[i]);
     const fig_note_t *n = fig_note_at(k);
     if (!n) return;
@@ -168,7 +170,7 @@ static void note_item(fig_list_t *L, int i, const fig_xf_t *f0, float a, float w
     const fig_text_layer_t *wl = fig_text_layer(&FIG_TYPE_BODY_MEDIUM, when, 0, 1, FIG_TEXT_LEFT);
     float ww = wl ? wl->box_w : 0;
     if (wl) fig_layer(wl, f, w - CARD_IN - ww, 24 + 18 - wl->box_h / 2, th->onSurfaceVariant, a);
-    const fig_text_layer_t *an = fig_text_layer(&FIG_TYPE_TITLE_SMALL, n->app ? n->app->name : "System", w - 2 * CARD_IN - 46 - ww - 12, 1, FIG_TEXT_LEFT);
+    const fig_text_layer_t *an = fig_text_layer(&FIG_TYPE_TITLE_SMALL, n->app ? fig__app_label(n->app) : fig_tr("System"), w - 2 * CARD_IN - 46 - ww - 12, 1, FIG_TEXT_LEFT);
     if (an) fig_layer(an, f, CARD_IN + 46, 24 + 18 - an->box_h / 2, th->onSurface, a);
     // the title and the text
     float y = 24 + 36 + 8;
@@ -200,7 +202,7 @@ static void notes_build(bool keep)
         int it = NL->n++;
         nid[it] = no->id; NL->h[it] = (int16_t)card_height(no); NL->w[it] = FIG_ROW_W; NL->r0[it] = FIG_RADIUS_L;
     }
-    fig_list_footer(NL, -1, "Clear all", true);                 // the list's action: its footer (EdgeButton)
+    fig_list_footer(NL, -1, fig_tr("Clear all"), true);                 // the list's action: its footer (EdgeButton)
     NL->draw = note_item;
     fig_list_reset(NL, FIG_LIST_PAD_TOP, 0, false);
     if (keepId) {
@@ -209,13 +211,13 @@ static void notes_build(bool keep)
         if (at > 0) { NL->sl.anchor = at; NL->sl.anchor_edge = edge; NL->sl.anchor_up = up; sl_scroll_by(&NL->sl, 0); }
     }
     sl_layout(&NL->sl);
-    notesVer = fig_notes_version();
+    notesVer = fig_notes_version(); notesLanguage = fig_language();
     P.swipe = -1;
 }
 
 static void notes_step(float dt, bool showing)
 {
-    if (fig_notes_version() != notesVer) notes_build(showing && fig__home_page() == FIG_PAGE_NOTES);
+    if (fig_notes_version() != notesVer || notesLanguage != (int)fig_language()) notes_build(showing && fig__home_page() == FIG_PAGE_NOTES);
     if (!NL) return;
     // a swiped card: off to the right, then it's dismissed (the list closes up)
     if (P.swipe >= 0 && !P.swipeDrag) {
@@ -233,7 +235,7 @@ static void notes_draw(const fig_xf_t *f, float a)
     const fig_theme_t *th = fig_theme();
     if (!fig_notes_count() || !NL) {
         fig_icon(f, FIG_ICON_NOTIFICATIONS, C, 198, 56, th->onSurfaceVariant, a);
-        fig_text_c(&FIG_TYPE_BODY_LARGE, "No notifications", f, C, 242, th->onSurfaceVariant, a);
+        fig_text_c(&FIG_TYPE_BODY_LARGE, fig_tr("No notifications"), f, C, 242, th->onSurfaceVariant, a);
         return;
     }
     fig_list_draw(NL, f, a);
@@ -274,7 +276,7 @@ static void tile_draw(int k, const fig_xf_t *f, float a)
     app->tile->draw(f, a);
     FIG_SEM(host_sem_box_pop());
     // the title slot: the app's icon (40 px) and the title, centred under TimeText
-    const char *title = app->tile->title ? app->tile->title : app->name;
+    const char *title = app->tile->title ? fig_tr(app->tile->title) : fig__app_label(app);
     const fig_text_layer_t *tl = fig_text_layer(&FIG_TYPE_TITLE_SMALL, title, 0, 1, FIG_TEXT_LEFT);
     float tw = tl ? tl->box_w : 0, x0 = C - (40 + 10 + tw) / 2;
     app_icon(app, f, a, x0 + 20, 78, 40);

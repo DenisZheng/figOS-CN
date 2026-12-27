@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文和英文界面。
 // The OS: boots the board and the services, keeps the apps, and runs the frame loop: input (the notification card,
 // then a dialog, then the screens), the buttons (nav-model §1.1: the top one the app's, the bottom one the system's),
 // every app's background work, the screens through nav, the dialogs and the TimeText over them. With the screen off the
@@ -9,6 +10,7 @@
 #include <time.h>
 
 #include "fig_os.h"
+#include "i18n.h"
 #include "fig_hw.h"
 #include "board.h"
 #include "fig_link_int.h"
@@ -51,6 +53,11 @@ static const fig_app_t *apps[MAXAPPS];
 static int napps;
 static const fig_app_t *offApps[MAXAPPS];  // registered but not started: quarantined (recovery.h), or all in safe mode
 static int noff;
+const char *fig__app_label(const fig_app_t *app)
+{
+    return fig__wasm_is(app) ? app->name : fig_tr(app->name);
+}
+
 const fig_app_t *fig__app_any(const char *id)
 {
     for (int i = 0; i < napps; i++) if (!strcmp(apps[i]->id, id)) return apps[i];
@@ -960,6 +967,7 @@ void fig_run(void)
 #endif
     phase = "boot: settings";
     if (!settings_init()) recovery_settings_failed(settings_failure());   // never erased: safe mode, defaults (recovery.h)
+    i18n_init();
     apps_filter();
     bool minimal = fig_safe_mode() || fig_resetting();
     // its stack in PSRAM (it only sleeps and logs; it never runs while the cache is off): 3 KB of internal RAM back
@@ -1047,7 +1055,7 @@ void fig_run(void)
         { extern void fig__face_boot(void); fig__face_boot(); }   // an app the user made the face: the root
         // the gesture tour, once, on the first start (Settings › Gestures starts it again)
         { char tv[4]; if (!settings_get("tour.done", tv, sizeof tv)) fig_tour_start(); }
-        if (regError[0]) fig_notify(NULL, "An app wasn't added", regError, NULL, NULL);
+        if (regError[0]) fig_notify(NULL, fig_tr("An app wasn't added"), regError, NULL, NULL);
     }
     ESP_LOGI(TAG, "internal RAM left %u, largest block %u", (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
              (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL));

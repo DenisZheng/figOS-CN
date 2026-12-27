@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# figOS-CN 修改：双语界面和表盘测试。
 """figos: build, see, check and drive figOS apps.
 
 The project is the ESP-IDF project being worked on: this repository by default (the OS in components/figos, the
@@ -991,6 +992,8 @@ def allow_wildcards(d):
 
 
 def check(args):
+    # 现有场景的文本断言和参考截图均为英文。
+    os.environ['FIGOS_TEST_LANG'] = 'en'
     quick = flag(args, '--quick')
     profile = arg(args, '--profile')
     apps = args or all_apps()

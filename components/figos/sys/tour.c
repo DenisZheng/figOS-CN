@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文和英文界面。
 // The gesture tour (nav-model §4.8; the prototype's `tour`): on the first start (setting "tour.done" unset) and from
 // Settings › Gestures. It goes on 0.5 s after you've done a step, and ends on the face. Skip (a tonal EdgeButton) asks
 // "End the tour?" (an AlertDialog) and ends it on yes. Either way "tour.done" is set.
@@ -206,7 +207,8 @@ static void instruction(const step_t *s, const fig_theme_t *th)
     st.radius = BAND_MID - cap / 2 + fig_curved_ascent(&st);                  // the caps centred on the band's middle
     st.max_sweep = 0;
     float px2deg = 180 / (FIG_PI * BAND_MID);
-    float text = fig_curved_sweep(&st, s->text), half = text / 2 + FIG_PAD_SCREEN * px2deg;   // the capsule's tips
+    const char *label = fig_tr(s->text);
+    float text = fig_curved_sweep(&st, label), half = text / 2 + FIG_PAD_SCREEN * px2deg;   // the capsule's tips
     float limit = BAND_MAX;
     if ((s->btn == B_TOP || s->btn == B_BOTTOM) && !knobTour()) {   // (the knob's press lights the whole rim)                              // and clear of the button's arc
         float deg = s->btn == B_TOP ? BOARD_BTN_TOP_DEG : BOARD_BTN_BOTTOM_DEG;
@@ -215,13 +217,13 @@ static void instruction(const step_t *s, const fig_theme_t *th)
     }
     if (half > limit && !T.told) {
         T.told = true;
-        ESP_LOGE("tour", "the instruction \"%s\" spans ±%.0f°, past ±%.0f°: shorter words", s->text, half, limit);
+        ESP_LOGE("tour", "the instruction \"%s\" spans ±%.0f°, past ±%.0f°: shorter words", label, half, limit);
     }
     float capd = BAND_THICK / 2 * px2deg;                                     // the round caps' share of the sweep
     float t0 = (-90 - half + capd) * FIG_PI / 180, t1 = (-90 + half - capd) * FIG_PI / 180;
     fig_gfx_arc(C, C, BAND_MID, BAND_THICK, t0, t1, th->primary, 1);
     st.angle = -90;
-    fig_curved_draw(&st, s->text, th->onPrimary, 1);
+    fig_curved_draw(&st, label, th->onPrimary, 1);
 }
 
 void fig_tour_draw(void)
@@ -256,7 +258,7 @@ void fig_tour_draw(void)
         fig_gfx_arc(gx, gy, 32, 3, 0, 6.2832f, th->onSurface, 0.55f * go);
     }
     fig__edge_hidden = false;
-    if (skip_shown()) fig_edge_button(&f, 1, SKIP_H, -1, "Skip", true, T.skipDown);
+    if (skip_shown()) fig_edge_button(&f, 1, SKIP_H, -1, fig_tr("Skip"), true, T.skipDown);
     own_bottom();
     fig__set_theme(NULL);
 }
@@ -269,8 +271,8 @@ static void skip_no(void *ctx) { (void)ctx; T.asking = false; }
 static void skip_ask(void)
 {
     T.asking = true;
-    fig_alert_open(&(fig_alert_t){ .icon = FIG_ICON_CLOSE, .title = "End the tour?",
-                                   .text = "Settings \xE2\x80\xBA Gestures runs it again.",
+    fig_alert_open(&(fig_alert_t){ .icon = FIG_ICON_CLOSE, .title = fig_tr("End the tour?"),
+                                   .text = fig_tr("Settings › Gestures runs it again."),
                                    .on_confirm = skip_yes, .on_dismiss = skip_no, .on_swiped = skip_no });
 }
 

@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文和英文界面。
 // Lamp: the device as a light. Made for the CrowPanel's knob and its five LEDs (fig_hw.h), and it works by touch on
 // any board (a board with no LEDs gets the screen's own disc as the light).
 //
@@ -177,12 +178,12 @@ static void draw(const fig_xf_t *f, float a)
     static const char *const NAME[NHUE] = { "Red", "Scarlet", "Orange", "Amber", "Yellow", "Lime", "Chartreuse", "Green",
         "Green", "Emerald", "Spring", "Mint", "Cyan", "Sky", "Azure", "Blue", "Blue", "Indigo", "Violet", "Purple",
         "Magenta", "Fuchsia", "Pink", "Rose", "Warm white", "White", "Cool white" };
-    if (mode == M_COLOUR) snprintf(val, sizeof val, "%s", NAME[hue]);
+    if (mode == M_COLOUR) snprintf(val, sizeof val, "%s", fig_tr(NAME[hue]));
     else if (mode == M_LEVEL) snprintf(val, sizeof val, "%d %%", level * 10);
-    else snprintf(val, sizeof val, "%s", FX_NAME[fx]);
+    else snprintf(val, sizeof val, "%s", fig_tr(FX_NAME[fx]));
     float la = a * modeA.value;
-    fig_text_c(&FIG_TYPE_TITLE_SMALL, MODE_NAME[mode], f, C, 86, th->onSurfaceVariant, la);
-    fig_text_c(&FIG_TYPE_TITLE_MEDIUM, on ? val : "Off", f, C, 344, th->onSurface, la);
+    fig_text_c(&FIG_TYPE_TITLE_SMALL, fig_tr(MODE_NAME[mode]), f, C, 86, th->onSurfaceVariant, la);
+    fig_text_c(&FIG_TYPE_TITLE_MEDIUM, on ? val : fig_tr("Off"), f, C, 344, th->onSurface, la);
 }
 
 /// The disc, the light itself (off: a dark disc with the power icon): the screen's moving part, so an effect's

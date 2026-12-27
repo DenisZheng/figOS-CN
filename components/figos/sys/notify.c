@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文和英文界面。
 // Notifications: a card that slides down from the top over whatever shows (spring 350/0.75), with a sound, for 4 s; a
 // tap opens it (the app's on_tap), a swipe up puts it away. One at a time; a new one replaces the one showing.
 // Every notification is also kept, newest first, for the notifications list left of the watch face (home.c): the last
@@ -31,6 +32,16 @@ static rec_t *recs;                  // FIG_NOTES_MAX, PSRAM; recs[0] the newest
 static int nrecs, unread;
 static uint32_t nextId = 1, version;
 
+// Notifications can include user text. Keep a whole UTF-8 prefix when the card's byte limit is reached.
+static void note_copy(char *out, size_t size, const char *s)
+{
+    if (!s) s = "";
+    size_t n = strnlen(s, size - 1);
+    while (n && ((unsigned char)s[n] & 0xc0) == 0x80) n--;
+    memcpy(out, s, n);
+    out[n] = 0;
+}
+
 static void keep(const fig_app_t *app, const char *title, const char *text, void (*tap)(void *), void *ctx, const void *data, int n)
 {
     if (!recs) recs = heap_caps_calloc(FIG_NOTES_MAX, sizeof(rec_t), MALLOC_CAP_SPIRAM);
@@ -40,8 +51,8 @@ static void keep(const fig_app_t *app, const char *title, const char *text, void
     rec_t *r = &recs[0];
     memset(r, 0, sizeof *r);
     r->n.app = app; r->n.id = nextId++; r->n.t = fig_now(); r->n.wall = time(NULL);
-    snprintf(r->n.title, sizeof r->n.title, "%s", title ? title : "");
-    snprintf(r->n.text, sizeof r->n.text, "%s", text ? text : "");
+    note_copy(r->n.title, sizeof r->n.title, title);
+    note_copy(r->n.text, sizeof r->n.text, text);
     r->tap = tap; r->ctx = ctx;
     if (data && n > 0) { r->hasData = true; memcpy(r->data, data, n > 32 ? 32 : n); }
     nrecs++; unread++; version++;
@@ -89,9 +100,9 @@ void fig_note_when(const fig_note_t *n, char *out, int len)
         return;
     }
     int s = (int)(fig_now() - n->t);
-    if (s < 60) snprintf(out, len, "now");
-    else if (s < 3600) snprintf(out, len, "%d min", s / 60);
-    else snprintf(out, len, "%d h", s / 3600);
+    if (s < 60) snprintf(out, len, "%s", fig_tr("now"));
+    else if (s < 3600) snprintf(out, len, fig_tr("%d min"), s / 60);
+    else snprintf(out, len, fig_tr("%d h"), s / 3600);
 }
 
 // ----- the arriving card -----
@@ -111,8 +122,8 @@ void fig_notify_with(const fig_app_t *app, const char *title, const char *text, 
 {
     keep(app, title, text, on_tap, NULL, data, n);
     N.app = app; N.id = nextId - 1;
-    snprintf(N.title, sizeof N.title, "%s", title ? title : "");
-    snprintf(N.text, sizeof N.text, "%s", text ? text : "");
+    note_copy(N.title, sizeof N.title, title);
+    note_copy(N.text, sizeof N.text, text);
     if (!N.on) fig_spring_init(&N.y, 0, FIG_SPRING_WEAR_EXPRESSIVE_DEFAULT_SPATIAL, 0.001f);
     fig_spring_to(&N.y, 1);
     N.on = true; N.t = 0; N.dy = 0;

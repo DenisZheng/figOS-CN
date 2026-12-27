@@ -1,0 +1,174 @@
+Connected devices	已连接的设备	已連線的裝置
+Connected	已连接	已連線
+Connecting	正在连接	正在連線
+Not connected	未连接	未連線
+Nothing is paired yet.	尚未配对任何设备。	尚未配對任何裝置。
+This device	本设备	本裝置
+Key\n%s	密钥\n%s	金鑰\n%s
+Pair	配对	配對
+\nPaired %s %2d	\n配对日期：%s%2d日	\n配對日期：%s%2d日
+Jan	1月	1月
+Feb	2月	2月
+Mar	3月	3月
+Apr	4月	4月
+May	5月	5月
+Jun	6月	6月
+Jul	7月	7月
+Aug	8月	8月
+Sep	9月	9月
+Oct	10月	10月
+Nov	11月	11月
+Dec	12月	12月
+On %s\n%s · key\n%s%s	电脑：%s\n%s · 密钥\n%s%s	電腦：%s\n%s · 金鑰\n%s%s
+The name is the one the app gave itself: it isn't verified.	名称由应用自行提供，未经验证。	名稱由 App 自行提供，未經驗證。
+Can reach	可访问的应用	可存取的 App
+Not installed on this device	此设备上未安装	此裝置上未安裝
+Forget	忘记	忘記
+Forgotten	已忘记	已忘記
+Forget %s?	忘记 %s？	忘記 %s？
+It can't reach this device until you pair it again.	重新配对前，它将无法访问此设备。	重新配對前，將無法存取此裝置。
+Pair new device	配对新设备	配對新裝置
+%s wants to connect	%s 请求连接	%s 要求連線
+Name not verified	名称未经验证	名稱未經驗證
+Now confirm the code on the computer	请在电脑上确认配对码	請在電腦上確認配對碼
+Check the computer shows the same code	请核对电脑上的配对码是否相同	請確認電腦上的配對碼是否相同
+Let it reach	允许访问的应用	允許存取的 App
+It asked for no apps.	未请求访问任何应用。	未要求存取任何 App。
+A computer	一台电脑	一部電腦
+%s · key\n%s	%s · 密钥\n%s	%s · 金鑰\n%s
+Don't allow	不允许	不允許
+Allow	允许	允許
+Choose this device on your computer.	请在电脑上选择此设备。	請在電腦上選取此裝置。
+Joining the network…	正在连接网络…	正在連接網路…
+Too many tries	尝试次数过多	嘗試次數過多
+Not paired	未配对	未配對
+Pairing opens again in %d s.	%d 秒后可重新配对。	%d 秒後可重新配對。
+Try again	重试	再試一次
+Cancel	取消	取消
+Network	网络	網路
+Password	密码	密碼
+next try in %d min	%d 分钟后重试	%d 分鐘後重試
+next try in %d s	%d 秒后重试	%d 秒後重試
+Next try in %d min.	%d 分钟后重试。	%d 分鐘後重試。
+Next try in %d s.	%d 秒后重试。	%d 秒後重試。
+Hotspot on	热点已开启	熱點已開啟
+No network saved	没有已保存的网络	沒有已儲存的網路
+Wrong password	密码错误	密碼錯誤
+Not found	未找到	找不到
+Couldn't connect	无法连接	無法連線
+Wi-Fi	Wi-Fi	Wi-Fi
+Add one below	请在下方添加网络	請在下方新增網路
+Saved networks	已保存的网络	已儲存的網路
+Saved	已保存	已儲存
+Add a network	添加网络	新增網路
+Use your phone	用手机设置	使用手機設定
+Scan a code, pick your network	扫码后选择网络	掃描行動條碼後選取網路
+Or connect this device to a computer by USB and run figos-board wifi there.	也可用 USB 连接电脑，然后在电脑上运行 figos-board wifi。	也可透過 USB 連接電腦，再於電腦上執行 figos-board wifi。
+Address %s\nSignal %d dBm	地址：%s\n信号强度：%d dBm	位址：%s\n訊號強度：%d dBm
+The network refused the password. %s	网络拒绝了此密码。%s	網路拒絕了此密碼。%s
+The network isn't in range. %s	此网络不在覆盖范围内。%s	此網路不在訊號範圍內。%s
+Joining this network now.	正在连接此网络。	正在連接此網路。
+Joined when the networks above it in the list fail three times in a row.	如果列表中排在前面的网络连续三次连接失败，设备就会连接此网络。	若列表中排在前面的網路連續三次連線失敗，裝置就會連接此網路。
+Try now	立即重试	立即重試
+Join now	立即连接	立即連線
+The device leaves this network and won't join it again.	设备将断开连接，不再自动连接此网络。	裝置將中斷連線，不再自動連接此網路。
+Not enough memory	内存不足	記憶體不足
+Use a computer: figos-board wifi.	请在电脑上运行 figos-board wifi。	請在電腦上執行 figos-board wifi。
+It didn't start	启动失败	無法啟動
+Go back and try again.	请返回后重试。	請返回後再試一次。
+Getting ready	正在准备	正在準備
+The hotspot stopped	热点已关闭	熱點已關閉
+Go back and start again.	请返回后重新启动热点。	請返回後重新啟動熱點。
+Joining %s	正在连接 %s	正在連接 %s
+Your phone may drop off for a moment.	手机可能会短暂断开连接。	手機可能會暫時中斷連線。
+Refused by %s. Try again on your phone.	%s 拒绝了此密码。请在手机上重试。	%s 拒絕了此密碼。請在手機上再試一次。
+Can't find %s. Try again on your phone.	找不到 %s。请在手机上重试。	找不到 %s。請在手機上再試一次。
+Couldn't join %s. Try again on your phone.	无法连接 %s。请在手机上重试。	無法連接 %s。請在手機上再試一次。
+Phone connected	手机已连接	手機已連線
+Open setup	打开设置页面	開啟設定頁面
+Your phone left. Scan again	手机已断开，请重新扫码	手機已斷線，請重新掃描
+Join %s	连接 %s	連接 %s
+1 of 2	第 1 步，共 2 步	第 1 步，共 2 步
+Scan with your camera	用手机相机扫码	用手機相機掃描行動條碼
+It has no internet	此热点无法上网	此熱點無法上網
+2 of 2	第 2 步，共 2 步	第 2 步，共 2 步
+Pick your home Wi-Fi	选择家中的 Wi-Fi	選取家中的 Wi-Fi
+Back	返回	返回
+Turn on %s	启用 %s	啟用 %s
+Turned off after crashes	因多次崩溃而停用	因多次當機而停用
+Reset	重置	重置
+Reset network	重置网络	重置網路
+Forgets Wi-Fi	清除已保存的 Wi-Fi	清除已儲存的 Wi-Fi
+Reset app data	重置应用数据	重置 App 資料
+Keeps Wi-Fi and pairings	保留 Wi-Fi 和配对记录	保留 Wi-Fi 和配對記錄
+Factory reset	恢复出厂设置	回復原廠設定
+Erases everything	抹掉所有内容	清除所有內容
+Couldn't start the reset	无法开始重置	無法開始重置
+This device has no system record: its partition table is older than this firmware's. Flash figOS again over USB.	设备分区表版本低于当前固件的要求，缺少系统记录。请通过 USB 重新刷入 figOS。	裝置的分割區表版本低於目前韌體的要求，缺少系統記錄。請透過 USB 重新燒錄 figOS。
+Erase everything?	抹掉所有内容？	清除所有內容？
+Settings, Wi-Fi, apps' data, pairings with computers and notes not yet on your Mac are erased. This can't be undone.	将抹掉设置、Wi-Fi、应用数据、与电脑的配对记录以及尚未同步到 Mac 的笔记。此操作无法撤销。	將清除設定、Wi-Fi、App 資料、與電腦的配對記錄，以及尚未同步到 Mac 的筆記。此操作無法復原。
+Restart normally?	正常重启？	正常重新啟動？
+It leaves safe mode and starts the apps again.	将退出安全模式并重新启动应用。	將離開安全模式並重新啟動 App。
+Restart in safe mode?	重启进入安全模式？	以安全模式重新啟動？
+Only the system starts: no apps, Wi-Fi or Link. Restart from there to leave it.	仅启动系统，不启用应用、Wi-Fi 或 Link。再次重启即可退出安全模式。	僅啟動系統，不啟用 App、Wi-Fi 或 Link。再次重新啟動即可離開安全模式。
+Turn %s back on?	重新启用 %s？	重新啟用 %s？
+It was turned off because it crashed twice. It starts after a restart.	此应用因崩溃两次而被停用。设备重启后将再次启动它。	此 App 因當機兩次而停用。裝置重新啟動後將再次啟動此 App。
+Reset network?	重置网络？	重置網路？
+Wi-Fi networks are forgotten. Apps, their data and pairings stay. It restarts.	将清除已保存的 Wi-Fi 网络，保留应用、应用数据和配对记录。随后设备将重启。	將清除已儲存的 Wi-Fi 網路，保留 App、App 資料和配對記錄。隨後裝置將重新啟動。
+Reset app data?	重置应用数据？	重置 App 資料？
+Every app's data and settings are erased. Wi-Fi, pairings and the device's settings stay. It restarts.	将抹掉所有应用的数据和设置，保留 Wi-Fi、配对记录和设备设置。随后设备将重启。	將清除所有 App 的資料和設定，保留 Wi-Fi、配對記錄和裝置設定。隨後裝置將重新啟動。
+Factory reset?	恢复出厂设置？	回復原廠設定？
+It goes back to how it came: nothing you set or saved is kept.	设备将恢复出厂设置，不保留任何设置或已保存的内容。	裝置將回復原廠設定，不保留任何設定或已儲存的內容。
+Try the reset again?	重新尝试重置？	再試一次重置？
+It stopped with an error. It starts again where it stopped.	重置因出错而中断，将从中断处继续。	重置因發生錯誤而中斷，將從中斷處繼續。
+Cancel the reset?	取消重置？	取消重置？
+What it already erased stays erased; the rest is kept.	已抹掉的内容无法恢复，其余内容将保留。	已清除的內容無法復原，其餘內容將保留。
+Safe mode	安全模式	安全模式
+%s. Apps, Wi-Fi and Link are off.	%s。应用、Wi-Fi 和 Link 已关闭。	%s。App、Wi-Fi 和 Link 已關閉。
+Try the reset again	重新尝试重置	重試重置
+It stopped with an error	重置因出错而中断	重置因錯誤而中斷
+Cancel the reset	取消重置	取消重置
+Keep what's left	保留剩余内容	保留其餘內容
+Restart	重启	重新啟動
+Start normally	正常启动	正常啟動
+Last restart: %s.	上次重启原因：%s。	上次重新啟動原因：%s。
+System	系统	系統
+Restart in safe mode	重启进入安全模式	以安全模式重新啟動
+No apps, for when one misbehaves	应用出错时可不启动任何应用	App 異常時可停用所有 App
+Reset stopped	重置已停止	重置已停止
+Resetting	正在重置	正在重置
+Don't turn it off. It restarts when it's done.	请勿关机。重置完成后设备将自动重启。	請勿關機。重置完成後裝置會自動重新啟動。
+It went outside its memory.	应用访问了超出范围的内存。	App 存取了範圍外的記憶體。
+It hit an error it can't get past.	应用遇到无法恢复的错误。	App 發生無法復原的錯誤。
+It ran out of stack.	应用的栈空间已用尽。	App 的堆疊空間已用盡。
+It took too long to answer.	应用响应超时。	App 回應逾時。
+It divided by zero.	应用执行了除以零的运算。	App 執行了除以零的運算。
+It stopped with an error.	应用因出错而停止运行。	App 因發生錯誤而停止執行。
+This app is damaged. Install it again.	应用已损坏，请重新安装。	App 已損毀，請重新安裝。
+%s stopped	%s 已停止运行	%s 已停止執行
+It stopped as it started.	应用在启动时停止运行。	App 在啟動時停止執行。
+FIG_ERR_DENIED: not allowed	FIG_ERR_DENIED: 未获授权	FIG_ERR_DENIED: 未獲授權
+FIG_ERR_OFFLINE: not connected	FIG_ERR_OFFLINE: 未连接	FIG_ERR_OFFLINE: 未連線
+FIG_ERR_NO_HOST: no paired host app serves this app	FIG_ERR_NO_HOST: 没有已配对的主机应用为此应用提供服务	FIG_ERR_NO_HOST: 沒有已配對的主機 App 為此 App 提供服務
+FIG_ERR_TIMEOUT: no answer in time, the outcome is unknown	FIG_ERR_TIMEOUT: 等待响应超时，结果未知	FIG_ERR_TIMEOUT: 等候回應逾時，結果不明
+FIG_ERR_FULL: no room	FIG_ERR_FULL: 空间不足	FIG_ERR_FULL: 空間不足
+FIG_ERR_TOO_BIG: too long	FIG_ERR_TOO_BIG: 长度超限	FIG_ERR_TOO_BIG: 長度超過限制
+FIG_ERR_BUSY: try again later	FIG_ERR_BUSY: 请稍后重试	FIG_ERR_BUSY: 請稍後再試
+FIG_ERR_EXPIRED: too late	FIG_ERR_EXPIRED: 已过期	FIG_ERR_EXPIRED: 已過期
+FIG_ERR_REMOTE: the other side failed	FIG_ERR_REMOTE: 对端操作失败	FIG_ERR_REMOTE: 對方操作失敗
+FIG_ERR_UNSUPPORTED: this device can't do that	FIG_ERR_UNSUPPORTED: 此设备不支持该操作	FIG_ERR_UNSUPPORTED: 此裝置不支援此操作
+FIG_ERR_ARG: a bad argument	FIG_ERR_ARG: 参数无效	FIG_ERR_ARG: 參數無效
+FIG_ERR_QUOTA: over the app's storage quota	FIG_ERR_QUOTA: 超出应用存储配额	FIG_ERR_QUOTA: 超過 App 儲存空間配額
+FIG_ERR_NOT_FOUND: no such thing	FIG_ERR_NOT_FOUND: 未找到指定项目	FIG_ERR_NOT_FOUND: 找不到指定項目
+FIG_ERR_IO: storage failed	FIG_ERR_IO: 存储失败	FIG_ERR_IO: 儲存失敗
+FIG_ERR_NO_MEM: out of memory	FIG_ERR_NO_MEM: 内存不足	FIG_ERR_NO_MEM: 記憶體不足
+FIG_ERR_CANCELLED: cancelled	FIG_ERR_CANCELLED: 已取消	FIG_ERR_CANCELLED: 已取消
+FIG_ERR_EXISTS: already there	FIG_ERR_EXISTS: 已存在	FIG_ERR_EXISTS: 已存在
+FIG_ERR_NETWORK: the connection failed	FIG_ERR_NETWORK: 连接失败	FIG_ERR_NETWORK: 連線失敗
+an unknown error	未知错误	未知錯誤
+Tap to wake it	轻点唤醒	點一下喚醒
+Tap to try again	轻点重试	點一下再試一次
+Tap to pair	轻点配对	點一下配對
+Tap to allow	轻点允许	點一下允許
+Settings	设置	設定
+Time not set	时间未设置	時間未設定

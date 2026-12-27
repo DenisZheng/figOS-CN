@@ -1,0 +1,46 @@
+# 从卡片滑到墨刻，确认天气和电池的触摸入口，以及离线和未校时状态。
+http reply api.open-meteo.com 200 data/day.json
+battery 80
+wait 1
+face cd
+wait 1
+hold 233 200 0.7
+wait 0.8
+drag 380 200 120 200 0.25
+wait 0.8
+tap 233 200
+wait 1.2
+expect setting face ik
+shot ink
+# 检查静止多秒时每秒更新，以及真实长按进入编辑再退出。
+wait 6
+hold 233 200 0.7
+wait 1
+tap 233 410
+wait 1
+tap 233 436
+wait 1
+tap 233 65
+wait 1
+expect screen weather
+tap 233 26
+wait 1
+drag 233 440 233 120 0.3
+wait 1
+home
+wait 1
+tap 233 318
+wait 1
+expect screen battery
+home
+wait 1
+battery 7
+wait 1
+console time 24h on
+battery 100 charging
+wait 1.5
+shot charging
+console time unset
+http offline on
+console weather age 7300
+wait 2

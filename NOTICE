@@ -1,3 +1,14 @@
+figOS-CN is an independently modified fork of https://github.com/lcoutodemos/figOS.
+Changes from upstream b82f042: Simplified Chinese and English UI, the Ink Dial
+watch face, weather location options, default app selection, documentation,
+and corresponding build tools, tests and reference screenshots.
+
+FigSC.ttf is a subset of Noto Sans SC from google/fonts (ofl/notosanssc).
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+SIL Open Font License 1.1 (components/figos/assets/fonts/Noto-OFL.txt).
+
+Original notices follow:
+
 figOS
 Copyright 2026 The figOS Authors
 

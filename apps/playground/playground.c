@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文和英文界面。
 // Sample UI (the id stays playground): every component figOS ships, each live, in one app (design/round-shell/circular/
 // circular.md; the prototype's 'playground'). Four discs: Circular (the eight circular controls, each a live page),
 // Sliders (the pill family), Layers (the EdgeButton and its stacked form, list rows, sections and a footer, the top bar
@@ -122,17 +123,17 @@ static void list_item(fig_list_t *L, int i, const fig_xf_t *f, float a, float w,
 {
     const page_t *p = L->ctx;
     const fig_theme_t *th = fig_theme();
-    if (i == 0) { fig_circ_text(&FIG_TYPE_TITLE_MEDIUM, p->title, f, w / 2, h / 2, 1, th->onSurface, a); return; }
+    if (i == 0) { fig_circ_text(&FIG_TYPE_TITLE_MEDIUM, fig_tr(p->title), f, w / 2, h / 2, 1, th->onSurface, a); return; }
     const prow_t *q = &p->rows[i - 1];
     fig_rrect(f, 0, 0, w, h, r, th->surfaceContainer, a);
     if (pressed) fig_rrect(f, 0, 0, w, h, r, th->onSurface, a * FIG_STATE_PRESSED);
     if (q->glyph) glyph(f, a, q->glyph, q->arg, 50, h / 2);
     float tx = q->glyph ? 96 : 36;
     if (q->sub) {
-        text_fit(&FIG_TYPE_LABEL_SMALL, q->label, f, tx, h / 2 - 14, w - tx - 10, th->onSurface, a);
-        text_fit(&FIG_TYPE_BODY_EXTRA_SMALL, q->sub, f, tx, h / 2 + 18, w - tx - 10, th->onSurfaceVariant, a);
-    } else text_l(q->role ? q->role : &FIG_TYPE_LABEL_SMALL, q->label, f, tx, h / 2, th->onSurface, a);
-    if (q->right) text_r(&FIG_TYPE_BODY_EXTRA_SMALL, q->right, f, w - 36, h / 2, th->onSurfaceVariant, a);
+        text_fit(&FIG_TYPE_LABEL_SMALL, fig_tr(q->label), f, tx, h / 2 - 14, w - tx - 10, th->onSurface, a);
+        text_fit(&FIG_TYPE_BODY_EXTRA_SMALL, fig_tr(q->sub), f, tx, h / 2 + 18, w - tx - 10, th->onSurfaceVariant, a);
+    } else text_l(q->role ? q->role : &FIG_TYPE_LABEL_SMALL, fig_tr(q->label), f, tx, h / 2, th->onSurface, a);
+    if (q->right) text_r(&FIG_TYPE_BODY_EXTRA_SMALL, fig_tr(q->right), f, w - 36, h / 2, th->onSurfaceVariant, a);
 }
 static page_t *cur_page(void) { return (page_t *)fig_nav_current()->ctx; }
 static void list_enter(void)
@@ -239,7 +240,7 @@ static void root_draw(const fig_xf_t *f, float a)
         fig_circle(f, x, y, 72 * k, th->surfaceContainer, a);
         fig_xf_t g = fig_xf_in(f, (fig_xf_t){ 1.5f, (x - C) * (1 - 1.5f), (y - 16 - C) * (1 - 1.5f) });   // the glyph 1.5× about its place
         glyph(&g, a, DISCS[i].glyph, DISCS[i].arg, x, y - 16);
-        fig_circ_text(&FIG_TYPE_BODY_SMALL, DISCS[i].label, f, x, y + 34, 1, th->onSurface, a);
+        fig_circ_text(&FIG_TYPE_BODY_SMALL, fig_tr(DISCS[i].label), f, x, y + 34, 1, th->onSurface, a);
     }
 }
 static void root_press(float x, float y, bool d) { pressedDisc = d ? disc_at(x, y) : -1; fig_spring_to(&pr, d && pressedDisc >= 0 ? 1 : 0); }
@@ -269,12 +270,12 @@ static void draw_preset(const fig_xf_t *f, float a, int i, float x, float y, flo
     float k = r / 110, al = a * (0.6f + 0.4f * lit);
     fig_circle(f, x, y, r, mix(th->surfaceContainerLow, th->surfaceContainer, lit), a);
     fig_color_t ink = mix(th->onSurfaceVariant, th->onSurface, lit);
-    if (PMIN[i]) { char s[8]; snprintf(s, sizeof s, "%d", PMIN[i]); fig_circ_text(&nc, s, f, x, y - 6 * k, k, ink, al); fig_circ_text(&FIG_TYPE_BODY_SMALL, "min", f, x, y + 44 * k, k, th->onSurfaceVariant, al); }
-    else { fig_icon(f, FIG_ICON_ADD, x, y - 4 * k, FIG_ICON_SIZE_XL * k, ink, al); fig_circ_text(&FIG_TYPE_BODY_SMALL, "Set", f, x, y + 46 * k, k, th->onSurfaceVariant, al); }
+    if (PMIN[i]) { char s[8]; snprintf(s, sizeof s, "%d", PMIN[i]); fig_circ_text(&nc, s, f, x, y - 6 * k, k, ink, al); fig_circ_text(&FIG_TYPE_BODY_SMALL, fig_tr("min"), f, x, y + 44 * k, k, th->onSurfaceVariant, al); }
+    else { fig_icon(f, FIG_ICON_ADD, x, y - 4 * k, FIG_ICON_SIZE_XL * k, ink, al); fig_circ_text(&FIG_TYPE_BODY_SMALL, fig_tr("Set"), f, x, y + 46 * k, k, th->onSurfaceVariant, al); }
 }
-static const char *preset_name(int i, void *ctx) { return PNAME[i]; }
+static const char *preset_name(int i, void *ctx) { return fig_tr(PNAME[i]); }
 static void picked(int i, float x, float y, float r, void *ctx) { ESP_LOGI(TAG, "Picked %s", PNAME[i]); }
-static void dot_text(float deg, bool held, char *v, int nv, char *s, int ns, void *ctx) { snprintf(v, nv, "%d", (int)roundf(deg / 6)); snprintf(s, ns, "Minutes"); }
+static void dot_text(float deg, bool held, char *v, int nv, char *s, int ns, void *ctx) { snprintf(v, nv, "%d", (int)roundf(deg / 6)); snprintf(s, ns, "%s", fig_tr("Minutes")); }
 static void ring_pct(float v, char *o, int n) { snprintf(o, n, "%d%%", (int)roundf(v * 100)); }
 static void ring_k(float v, char *o, int n) { snprintf(o, n, "%d K", (int)roundf((2700 + (6500 - 2700) * v) / 100) * 100); }
 
@@ -290,15 +291,26 @@ static const fig_slice_t SLICES[] = { { "Sleep", &cs.slice[0] }, { "Work", &cs.s
 static int ck(void) { return (int)(intptr_t)fig_nav_current()->ctx; }
 static void c_enter(void)
 {
+    static fig_mode_item_t modes[6];
+    static fig_ring_param_t params[2];
+    static fig_slice_t slices[6];
+    for (int i = 0; i < 6; i++) {
+        modes[i] = (fig_mode_item_t){ MODES[i].icon, fig_tr(MODES[i].label), fig_tr(MODES[i].desc) };
+        slices[i] = (fig_slice_t){ fig_tr(SLICES[i].name), SLICES[i].value };
+    }
+    for (int i = 0; i < 2; i++) {
+        params[i] = RING_P[i];
+        params[i].name = fig_tr(params[i].name);
+    }
     switch (ck()) {
     case 0: cs.D = (fig_dot_dial_t){ .value = &cs.dot, .a0 = 0, .a1 = 330, .steps = 6, .text = dot_text }; fig_dot_dial_init(&cs.D); break;
     case 1: cs.K = (fig_carousel_t){ .n = 8, .value = &cs.car, .draw_item = draw_preset, .name = preset_name, .picked = picked }; fig_carousel_init(&cs.K); break;
     case 2: cs.W = (fig_wheels_t){ .w = { { .n = 24, .cyclic = true, .value = &cs.wh }, { .n = 60, .cyclic = true, .value = &cs.wm } } }; fig_wheels_init(&cs.W); break;
-    case 3: cs.M = (fig_mode_dial_t){ .items = MODES, .n = 6, .value = &cs.mode }; fig_mode_dial_init(&cs.M); break;
+    case 3: cs.M = (fig_mode_dial_t){ .items = modes, .n = 6, .value = &cs.mode }; fig_mode_dial_init(&cs.M); break;
     case 4: cs.T = (fig_thermo_t){ .value = &cs.thermo, .previous = &cs.thermoWas }; fig_thermo_init(&cs.T); break;
-    case 5: cs.R = (fig_ring_t){ .params = RING_P, .n = 2, .cur = &cs.ringCur }; fig_ring_init(&cs.R); break;
-    case 6: cs.S = (fig_slices_t){ .items = SLICES, .n = 6 }; fig_slices_init(&cs.S); break;
-    case 7: cs.P = (fig_pad_t){ .x = &cs.px, .y = &cs.py, .r = 178, .labels = { "Bright", "Warm", "Dim", "Cool" }, .magnet = true }; fig_pad_init(&cs.P); break;
+    case 5: cs.R = (fig_ring_t){ .params = params, .n = 2, .cur = &cs.ringCur }; fig_ring_init(&cs.R); break;
+    case 6: cs.S = (fig_slices_t){ .items = slices, .n = 6 }; fig_slices_init(&cs.S); break;
+    case 7: cs.P = (fig_pad_t){ .x = &cs.px, .y = &cs.py, .r = 178, .labels = { fig_tr("Bright"), fig_tr("Warm"), fig_tr("Dim"), fig_tr("Cool") }, .magnet = true }; fig_pad_init(&cs.P); break;
     }
 }
 static void c_step(float dt)
@@ -376,7 +388,7 @@ static fig_pill_t PL[4];
 static fig_rim_slider_t RIM;
 static const float EIGHT[8] = { 0, 1 / 7.f, 2 / 7.f, 3 / 7.f, 4 / 7.f, 5 / 7.f, 6 / 7.f, 1 };
 static void pct(float v, char *o, int n) { snprintf(o, n, "%d", (int)(v * 100 + 0.5f)); }
-static void off_pct(float v, char *o, int n) { if (v <= 0.002f) snprintf(o, n, "Off"); else pct(v, o, n); }
+static void off_pct(float v, char *o, int n) { if (v <= 0.002f) snprintf(o, n, "%s", fig_tr("Off")); else pct(v, o, n); }
 static void row_fmt(float v, char *o, int n) { snprintf(o, n, "%d", (int)(v * 7 + 1.5f)); }
 static int npl;
 static void card(const fig_xf_t *f, float a)
@@ -384,7 +396,7 @@ static void card(const fig_xf_t *f, float a)
     const fig_theme_t *th = fig_theme();
     fig_rrect(f, 171, 72, 124, 124, FIG_RADIUS_S, th->surfaceContainerHigh, a);
     fig_icon(f, FIG_ICON_MUSIC_NOTE, C, 134, FIG_ICON_SIZE_XL, th->primary, a);
-    fig_text_mid(&FIG_TYPE_TITLE_MEDIUM, "Card", f, C, 232, th->onSurface, a);
+    fig_text_mid(&FIG_TYPE_TITLE_MEDIUM, fig_tr("Card"), f, C, 232, th->onSurface, a);
 }
 static const fig_split_t SPLIT = { .edge = 276, .from = FIG_SPLIT_TOP, .draw_card = card };
 static int sk(void) { return (int)(intptr_t)fig_nav_current()->ctx; }
@@ -408,8 +420,8 @@ static void s_step(float dt) { for (int i = 0; i < npl; i++) fig_pill_step(&PL[i
 static void s_draw(const fig_xf_t *f, float a)
 {
     const fig_theme_t *th = fig_theme();
-    if (sk() == 2) fig_text_mid(&FIG_TYPE_TITLE_LARGE, "Brightness", f, C, 110, th->onSurface, a);
-    if (sk() == 4) fig_text_mid(&FIG_TYPE_TITLE_LARGE, "Seek", f, C, C, th->onSurface, a);
+    if (sk() == 2) fig_text_mid(&FIG_TYPE_TITLE_LARGE, fig_tr("Brightness"), f, C, 110, th->onSurface, a);
+    if (sk() == 4) fig_text_mid(&FIG_TYPE_TITLE_LARGE, fig_tr("Seek"), f, C, C, th->onSurface, a);
     if (sk() == 5) {
         fig_split(f, a, &SPLIT);
         static const int IC[3] = { FIG_ICON_SKIP_PREVIOUS, FIG_ICON_PAUSE, FIG_ICON_SKIP_NEXT };
@@ -448,35 +460,35 @@ static int lchoice = 1, lspeed = 1; static bool lswitch = true;
 static const char *const LCHOICES[] = { "Small", "Medium", "Large" };
 static const char *const LSPEEDS[] = { "Slow", "Normal", "Fast" };
 static int lsp_count(void) { return 3; }
-static void lsp_item(int i, fig_menu_item_t *o) { o->label = LSPEEDS[i]; o->checked = i == lspeed; }
+static void lsp_item(int i, fig_menu_item_t *o) { o->label = fig_tr(LSPEEDS[i]); o->checked = i == lspeed; }
 static void lsp_pick(int i) { lspeed = i; }
 static const fig_menu_t LSPEED = { .app = &PLAYGROUND_APP, .title = "Speed", .count = lsp_count, .item = lsp_item, .pick = lsp_pick };
 // Settings: a switch, a submenu, an action, a fact
 static int lset_count(void) { return 4; }
 static void lset_item(int i, fig_menu_item_t *o)
 {
-    if (i == 0) { o->label = "A switch"; o->kind = FIG_MENU_SWITCH; o->on = lswitch; }
-    else if (i == 1) { o->label = "Speed"; o->sub = LSPEEDS[lspeed]; o->kind = FIG_MENU_SUBMENU; o->submenu = &LSPEED; }
-    else if (i == 2) { o->label = "An action"; o->kind = FIG_MENU_ACTION; }
-    else { o->label = "A fact: rows are one target each"; o->kind = FIG_MENU_INFO; o->apart = true; }
+    if (i == 0) { o->label = fig_tr("A switch"); o->kind = FIG_MENU_SWITCH; o->on = lswitch; }
+    else if (i == 1) { o->label = fig_tr("Speed"); o->sub = fig_tr(LSPEEDS[lspeed]); o->kind = FIG_MENU_SUBMENU; o->submenu = &LSPEED; }
+    else if (i == 2) { o->label = fig_tr("An action"); o->kind = FIG_MENU_ACTION; }
+    else { o->label = fig_tr("A fact: rows are one target each"); o->kind = FIG_MENU_INFO; o->apart = true; }
 }
 static void lset_pick(int i) { if (i == 0) lswitch = !lswitch; else if (i == 2) ESP_LOGI(TAG, "An action"); }
 static const fig_menu_t LSET = { .app = &PLAYGROUND_APP, .title = "Settings", .count = lset_count, .item = lset_item, .pick = lset_pick };
 static int lch_count(void) { return 3; }
-static void lch_item(int i, fig_menu_item_t *o) { o->label = LCHOICES[i]; o->checked = i == lchoice; }
+static void lch_item(int i, fig_menu_item_t *o) { o->label = fig_tr(LCHOICES[i]); o->checked = i == lchoice; }
 static void lch_pick(int i) { lchoice = i; }
 static const fig_menu_t LCH = { .app = &PLAYGROUND_APP, .title = "Size", .count = lch_count, .item = lch_item, .pick = lch_pick, .settings_menu = &LSET };
 static fig_top_bar_t lbar;
-static const fig_top_bar_t *lbar_now(void) { lbar = (fig_top_bar_t){ .n = 1, .slot = { { .kind = FIG_SLOT_BLIND, .label = LCHOICES[lchoice], .menu = &LCH } } }; return &lbar; }
+static const fig_top_bar_t *lbar_now(void) { lbar = (fig_top_bar_t){ .n = 1, .slot = { { .kind = FIG_SLOT_BLIND, .label = fig_tr(LCHOICES[lchoice]), .menu = &LCH } } }; return &lbar; }
 static int lk(void) { return (int)(intptr_t)fig_nav_current()->ctx; }
 static void l_draw(const fig_xf_t *f, float a)
 {
     const fig_theme_t *th = fig_theme();
-    const char *s = lk() == 0 ? "The screen's bottom action" : lk() == 2 ? "Its blind holds the choices, then Settings" : "";
+    const char *s = lk() == 0 ? fig_tr("The screen's bottom action") : lk() == 2 ? fig_tr("Its blind holds the choices, then Settings") : "";
     fig_layer(fig_text_layer(&FIG_TYPE_BODY_MEDIUM, s, 300, 3, FIG_TEXT_CENTER), f, C - 150, 190, th->onSurfaceVariant, a);
 }
-static const char *l_edge(int *icon, bool *tonal) { if (lk() != 0) return NULL; *icon = FIG_ICON_CHECK; return "Done"; }
-static void l_edge_tap(void) { fig_confirm_show(true, "Done", &PLAYGROUND_APP); }
+static const char *l_edge(int *icon, bool *tonal) { if (lk() != 0) return NULL; *icon = FIG_ICON_CHECK; return fig_tr("Done"); }
+static void l_edge_tap(void) { fig_confirm_show(true, fig_tr("Done"), &PLAYGROUND_APP); }
 static const fig_screen_t EDGE_S = { .name = "playground: edge", .app = &PLAYGROUND_APP, .draw = l_draw, .edge_action = l_edge, .edge_tap = l_edge_tap, .ctx = (void *)0 };
 static const fig_screen_t BAR_S = { .name = "playground: top bar", .app = &PLAYGROUND_APP, .draw = l_draw, .top_bar = lbar_now, .ctx = (void *)2 };
 // list rows: radio, switch, action (each row one target)
@@ -485,15 +497,15 @@ static fig_list_t *LR; static int lradio; static bool lsw = true, lck = true;
 static fig_button_t lrb[NLR - 1];
 static void lr_build(void)
 {
-    for (int i = 0; i < 3; i++) lrb[i] = (fig_button_t){ .icon = -1, .label = LCHOICES[i], .kind = i == lradio ? FIG_BTN_TONAL : FIG_BTN_CONTAINER,
+    for (int i = 0; i < 3; i++) lrb[i] = (fig_button_t){ .icon = -1, .label = fig_tr(LCHOICES[i]), .kind = i == lradio ? FIG_BTN_TONAL : FIG_BTN_CONTAINER,
                                                          .trailing = i == lradio ? FIG_TRAIL_RADIO_ON : FIG_TRAIL_RADIO_OFF };
-    lrb[3] = (fig_button_t){ .icon = FIG_ICON_WIFI, .label = "A switch", .kind = FIG_BTN_CONTAINER, .trailing = lsw ? FIG_TRAIL_SWITCH_ON : FIG_TRAIL_SWITCH_OFF };
-    lrb[4] = (fig_button_t){ .icon = FIG_ICON_CHECK, .label = "A check", .kind = FIG_BTN_CONTAINER, .trailing = lck ? FIG_TRAIL_CHECK : FIG_TRAIL_NONE };
-    lrb[5] = (fig_button_t){ .icon = FIG_ICON_REFRESH, .label = "An action", .sub = "Logs a line", .kind = FIG_BTN_FILLED };
+    lrb[3] = (fig_button_t){ .icon = FIG_ICON_WIFI, .label = fig_tr("A switch"), .kind = FIG_BTN_CONTAINER, .trailing = lsw ? FIG_TRAIL_SWITCH_ON : FIG_TRAIL_SWITCH_OFF };
+    lrb[4] = (fig_button_t){ .icon = FIG_ICON_CHECK, .label = fig_tr("A check"), .kind = FIG_BTN_CONTAINER, .trailing = lck ? FIG_TRAIL_CHECK : FIG_TRAIL_NONE };
+    lrb[5] = (fig_button_t){ .icon = FIG_ICON_REFRESH, .label = fig_tr("An action"), .sub = fig_tr("Logs a line"), .kind = FIG_BTN_FILLED };
 }
 static void lr_item(fig_list_t *L, int i, const fig_xf_t *f, float a, float w, float h, float r, bool pressed)
 {
-    if (i == 0) { fig_list_header(f, a, "List rows", w / 2, 32); return; }
+    if (i == 0) { fig_list_header(f, a, fig_tr("List rows"), w / 2, 32); return; }
     fig_button_draw(f, a, &lrb[i - 1], 0, 0, w, h, r, 1, pressed);
 }
 static void lr_enter(void)
@@ -520,7 +532,7 @@ static bool lr_drag(int p, int ax, float dx, float dy, float v) { return LR && f
 static const fig_screen_t LR_S = { .name = "playground: list rows", .app = &PLAYGROUND_APP, .enter = lr_enter, .step = lr_step, .draw = lr_draw,
                                    .press = lr_press, .tap = lr_tap, .drag = lr_drag };
 static void alert_close(void *ctx) { fig_alert_close(); }
-static void alert_yes(void *ctx) { fig_confirm_show(true, "Done", &PLAYGROUND_APP); }
+static void alert_yes(void *ctx) { fig_confirm_show(true, fig_tr("Done"), &PLAYGROUND_APP); }
 
 // ===== Basics: motion — Wear's three expressive spatial springs side by side =====
 static fig_spring_t mo[3];
@@ -534,10 +546,10 @@ static void mo_step(float dt) { for (int i = 0; i < 3; i++) fig_spring_step(&mo[
 static void mo_still(const fig_xf_t *f, float a)
 {
     const fig_theme_t *th = fig_theme();
-    fig_circ_text(&FIG_TYPE_TITLE_MEDIUM, "Motion", f, C, 96, 1, th->onSurface, a);
+    fig_circ_text(&FIG_TYPE_TITLE_MEDIUM, fig_tr("Motion"), f, C, 96, 1, th->onSurface, a);
     static const char *const N[3] = { "Fast", "Default", "Slow" };
-    for (int i = 0; i < 3; i++) { float y = 170 + i * 72; fig_rrect(f, 110, y - 2, 246, 4, FIG_RADIUS_FULL(4), th->surfaceContainerHigh, a); fig_circ_text(&FIG_TYPE_BODY_EXTRA_SMALL, N[i], f, C, y + 34, 1, th->onSurfaceVariant, a); }
-    fig_circ_text(&FIG_TYPE_BODY_SMALL, "Tap to run", f, C, 400, 1, th->onSurfaceVariant, a);
+    for (int i = 0; i < 3; i++) { float y = 170 + i * 72; fig_rrect(f, 110, y - 2, 246, 4, FIG_RADIUS_FULL(4), th->surfaceContainerHigh, a); fig_circ_text(&FIG_TYPE_BODY_EXTRA_SMALL, fig_tr(N[i]), f, C, y + 34, 1, th->onSurfaceVariant, a); }
+    fig_circ_text(&FIG_TYPE_BODY_SMALL, fig_tr("Tap to run"), f, C, 400, 1, th->onSurfaceVariant, a);
 }
 static void mo_moving(const fig_xf_t *f, float a) { const fig_theme_t *th = fig_theme(); for (int i = 0; i < 3; i++) fig_circle(f, 122 + (344 - 122) * mo[i].value, 170 + i * 72, 18, th->primary, a); }
 static bool mo_box(int b[4]) { for (int i = 0; i < 3; i++) if (fig_spring_moving(&mo[i])) { b[0] = 96; b[1] = 140; b[2] = 370; b[3] = 330; return true; } return false; }
@@ -550,8 +562,8 @@ static bool stPressed;
 static void st_draw(const fig_xf_t *f, float a)
 {
     const fig_theme_t *th = fig_theme();
-    fig_layer(fig_text_layer(&FIG_TYPE_BODY_MEDIUM, "The launcher's List view and Grid view", 300, 3, FIG_TEXT_CENTER), f, C - 150, 170, th->onSurfaceVariant, a);
-    fig_edge_button_stacked(f, a, FIG_EDGE_M, FIG_ICON_LIST, "List view", false, stPressed);
+    fig_layer(fig_text_layer(&FIG_TYPE_BODY_MEDIUM, fig_tr("The launcher's List view and Grid view"), 300, 3, FIG_TEXT_CENTER), f, C - 150, 170, th->onSurfaceVariant, a);
+    fig_edge_button_stacked(f, a, FIG_EDGE_M, FIG_ICON_LIST, fig_tr("List view"), false, stPressed);
 }
 static void st_press(float x, float y, bool d) { stPressed = d && fig_edge_button_hit(FIG_EDGE_M, x, y); }
 static void st_tap(float x, float y) { stPressed = false; if (fig_edge_button_hit(FIG_EDGE_M, x, y)) { fig_sfx(FIG_SFX_CLICK); fig_confirm_show(true, "List view", &PLAYGROUND_APP); } }
@@ -564,18 +576,18 @@ static bool secOn[NSEC];
 static fig_button_t sec_button(int i)
 {
     switch (i) {
-    case 2: return (fig_button_t){ .icon = FIG_ICON_SUNNY, .label = "Morning", .sub = "07:00, every day", .kind = FIG_BTN_CONTAINER };
-    case 3: return (fig_button_t){ .icon = FIG_ICON_COFFEE, .label = "Coffee", .sub = "Needs you", .sub_role = 1, .kind = FIG_BTN_CONTAINER };
-    case 5: return (fig_button_t){ .icon = FIG_ICON_LAPTOP, .label = "Studio Mac", .sub = "Not connected", .sub_role = 2, .kind = FIG_BTN_CONTAINER };
-    case 6: return (fig_button_t){ .icon = FIG_ICON_MUSIC_NOTE, .label = "Music", .kind = FIG_BTN_CONTAINER, .trailing = secOn[6] ? FIG_TRAIL_CHECK : FIG_TRAIL_NONE };
-    default: return (fig_button_t){ .icon = FIG_ICON_TIMER, .label = "Tonal", .kind = FIG_BTN_TONAL };
+    case 2: return (fig_button_t){ .icon = FIG_ICON_SUNNY, .label = fig_tr("Morning"), .sub = fig_tr("07:00, every day"), .kind = FIG_BTN_CONTAINER };
+    case 3: return (fig_button_t){ .icon = FIG_ICON_COFFEE, .label = fig_tr("Coffee"), .sub = fig_tr("Needs you"), .sub_role = 1, .kind = FIG_BTN_CONTAINER };
+    case 5: return (fig_button_t){ .icon = FIG_ICON_LAPTOP, .label = fig_tr("Studio Mac"), .sub = fig_tr("Not connected"), .sub_role = 2, .kind = FIG_BTN_CONTAINER };
+    case 6: return (fig_button_t){ .icon = FIG_ICON_MUSIC_NOTE, .label = fig_tr("Music"), .kind = FIG_BTN_CONTAINER, .trailing = secOn[6] ? FIG_TRAIL_CHECK : FIG_TRAIL_NONE };
+    default: return (fig_button_t){ .icon = FIG_ICON_TIMER, .label = fig_tr("Tonal"), .kind = FIG_BTN_TONAL };
     }
 }
 static void sec_item(fig_list_t *L, int i, const fig_xf_t *f, float a, float w, float h, float r, bool pressed)
 {
-    if (i == 0) { fig_list_header(f, a, "Sections", w / 2, 32); return; }
-    if (i == 1) { fig_list_subheader(f, a, "Today", 28, 20); return; }
-    if (i == 4) { fig_list_subheader(f, a, "Earlier", 28, 20); return; }
+    if (i == 0) { fig_list_header(f, a, fig_tr("Sections"), w / 2, 32); return; }
+    if (i == 1) { fig_list_subheader(f, a, fig_tr("Today"), 28, 20); return; }
+    if (i == 4) { fig_list_subheader(f, a, fig_tr("Earlier"), 28, 20); return; }
     fig_button_t b = sec_button(i);
     fig_button_draw(f, a, &b, 0, 0, w, h, r, 1, pressed);
 }
@@ -589,7 +601,7 @@ static void sec_enter(void)
         fig_button_t b = sec_button(i);
         SL->h[i] = (int16_t)fig_button_height(&b, 414); SL->w[i] = 414; SL->r0[i] = 52;
     }
-    fig_list_footer(SL, FIG_ICON_ADD, "Add", false);
+    fig_list_footer(SL, FIG_ICON_ADD, fig_tr("Add"), false);
     fig_list_reset(SL, FIG_LIST_PAD_TOP, FIG_LIST_PAD_BOTTOM, false);
 }
 static void sec_step(float dt) { if (SL) fig_list_step(SL, dt); }
@@ -598,7 +610,7 @@ static void sec_press(float x, float y, bool d) { if (SL) { fig_list_press(SL, x
 static void sec_tap(float x, float y)
 {
     int i = SL ? fig_list_hit(SL, x, y) : -1;
-    if (i == FIG_LIST_FOOTER) { fig_sfx(FIG_SFX_CLICK); fig_confirm_show(true, "Added", &PLAYGROUND_APP); return; }
+    if (i == FIG_LIST_FOOTER) { fig_sfx(FIG_SFX_CLICK); fig_confirm_show(true, fig_tr("Added"), &PLAYGROUND_APP); return; }
     if (i < 2 || i == 4) return;
     fig_sfx(FIG_SFX_CLICK);
     if (i == 6) secOn[6] = !secOn[6];
@@ -628,11 +640,11 @@ static void tool_tap(float x, float y) { toolDown = false; if (tool_btn(x, y)) {
 static const fig_blind_tool_t TOOL = { .height = 330, .opened = tool_opened, .closed = tool_closed, .draw = tool_draw, .press = tool_press, .tap = tool_tap };
 static const fig_menu_t TOOL_M = { .app = &PLAYGROUND_APP, .title = "Count", .tool = &TOOL };
 static fig_top_bar_t tbar;
-static const fig_top_bar_t *tbar_now(void) { tbar = (fig_top_bar_t){ .n = 1, .slot = { { .kind = FIG_SLOT_BLIND, .icon = FIG_ICON_ADD, .label = "Count", .menu = &TOOL_M } } }; return &tbar; }
+static const fig_top_bar_t *tbar_now(void) { tbar = (fig_top_bar_t){ .n = 1, .slot = { { .kind = FIG_SLOT_BLIND, .icon = FIG_ICON_ADD, .label = fig_tr("Count"), .menu = &TOOL_M } } }; return &tbar; }
 static void tool_page(const fig_xf_t *f, float a)
 {
     const fig_theme_t *th = fig_theme();
-    char s[40]; snprintf(s, sizeof s, "Counted %d", taps);
+    char s[40]; snprintf(s, sizeof s, fig_tr("Counted %d"), taps);
     fig_text_mid(&FIG_TYPE_TITLE_MEDIUM, s, f, C, C, th->onSurface, a);
 }
 static const fig_screen_t TOOL_S = { .name = "playground: tool blind", .app = &PLAYGROUND_APP, .draw = tool_page, .top_bar = tbar_now };
@@ -642,7 +654,7 @@ extern const fig_screen_t SHEET_S;
 static void sh_draw(const fig_xf_t *f, float a)
 {
     const fig_theme_t *th = fig_theme();
-    fig_layer(fig_text_layer(&FIG_TYPE_BODY_MEDIUM, "A swipe up, or a tap on the handle, brings the sheet", 300, 3, FIG_TEXT_CENTER), f, C - 150, 180, th->onSurfaceVariant, a);
+    fig_layer(fig_text_layer(&FIG_TYPE_BODY_MEDIUM, fig_tr("A swipe up, or a tap on the handle, brings the sheet"), 300, 3, FIG_TEXT_CENTER), f, C - 150, 180, th->onSurfaceVariant, a);
     fig_sheet_handle(f, a);
 }
 static void sh_tap(float x, float y) { if (fig_sheet_handle_hit(x, y)) fig_sheet_open(&SHEET_S); }
@@ -652,8 +664,8 @@ static fig_list_t *SHL;
 static const char *const SHROWS[] = { "First", "Second", "Third", "Fourth", "Fifth" };
 static void shl_item(fig_list_t *L, int i, const fig_xf_t *f, float a, float w, float h, float r, bool pressed)
 {
-    if (i == 0) { fig_list_header(f, a, "A sheet", w / 2, 32); return; }
-    fig_button_t b = { .icon = FIG_ICON_CHECK, .label = SHROWS[i - 1], .kind = FIG_BTN_CONTAINER };
+    if (i == 0) { fig_list_header(f, a, fig_tr("A sheet"), w / 2, 32); return; }
+    fig_button_t b = { .icon = FIG_ICON_CHECK, .label = fig_tr(SHROWS[i - 1]), .kind = FIG_BTN_CONTAINER };
     fig_button_draw(f, a, &b, 0, 0, w, h, r, 1, pressed);
 }
 static void shl_enter(void)
@@ -661,7 +673,7 @@ static void shl_enter(void)
     if (!SHL) SHL = fig_list_alloc();
     if (!SHL) return;
     SHL->n = 6; SHL->draw = shl_item; SHL->h[0] = 92; SHL->w[0] = 320; SHL->r0[0] = 0;
-    for (int i = 1; i < 6; i++) { fig_button_t b = { .icon = FIG_ICON_CHECK, .label = SHROWS[i - 1] }; SHL->h[i] = (int16_t)fig_button_height(&b, 414); SHL->w[i] = 414; SHL->r0[i] = 52; }
+    for (int i = 1; i < 6; i++) { fig_button_t b = { .icon = FIG_ICON_CHECK, .label = fig_tr(SHROWS[i - 1]) }; SHL->h[i] = (int16_t)fig_button_height(&b, 414); SHL->w[i] = 414; SHL->r0[i] = 52; }
     SHL->clip_top = FIG_SHEET_CLIP;
     fig_list_reset(SHL, FIG_SHEET_CLIP - 40, FIG_LIST_PAD_BOTTOM, false);
 }
@@ -694,7 +706,7 @@ static void own_content(const fig_xf_t *f, float a, float top, float scroll, voi
     float px, py;
     int down = fig_alert_pressed(&px, &py) ? ob_at(px, py) : -1;
     for (int i = 0; i < OB; i++) {
-        fig_button_t b = { .icon = -1, .label = OBL[i], .kind = i == lchoice ? FIG_BTN_FILLED : FIG_BTN_TONAL };
+        fig_button_t b = { .icon = -1, .label = fig_tr(OBL[i]), .kind = i == lchoice ? FIG_BTN_FILLED : FIG_BTN_TONAL };
         fig_button_draw(f, a, &b, OB_X, ob_y(i), OB_W, OB_H, OB_H / 2, 1, down == i);
     }
 }
@@ -704,7 +716,7 @@ static void own_tap(float x, float y, void *ctx)
     if (i < 0) return;
     fig_sfx(FIG_SFX_CLICK);
     lchoice = i;
-    fig_confirm_show(true, OBL[i], &PLAYGROUND_APP);
+    fig_confirm_show(true, fig_tr(OBL[i]), &PLAYGROUND_APP);
 }
 static void own_alert_open(void)
 {
@@ -718,7 +730,7 @@ static void tb_step(float dt) { fig_talkbar_step(&TB, dt); }
 static void tb_still(const fig_xf_t *f, float a)
 {
     const fig_theme_t *th = fig_theme();
-    if (!TB.talking) fig_text_mid(&FIG_TYPE_TITLE_MEDIUM, "Hold to talk", f, C, 300, th->onSurfaceVariant, a);
+    if (!TB.talking) fig_text_mid(&FIG_TYPE_TITLE_MEDIUM, fig_tr("Hold to talk"), f, C, 300, th->onSurfaceVariant, a);
 }
 static void tb_moving(const fig_xf_t *f, float a)
 {
@@ -758,7 +770,7 @@ static const fig_screen_t TALK_S = { .name = "playground: talk bar", .app = &PLA
 // ===== Layers: Link's status (fig_link_status.h), this app's own, as a whole screen with its fix as the EdgeButton =====
 static fig_link_status_t lst;
 static void ls_draw(const fig_xf_t *f, float a) { fig_link_status(&PLAYGROUND_APP, 0, &lst); fig_link_status_draw(f, a, &lst, 120); }
-static const char *ls_edge(int *icon, bool *tonal) { fig_link_status(&PLAYGROUND_APP, 0, &lst); *icon = -1; return lst.action; }
+static const char *ls_edge(int *icon, bool *tonal) { fig_link_status(&PLAYGROUND_APP, 0, &lst); *icon = -1; return fig_tr(lst.action); }
 static void ls_edge_tap(void) { fig_link_status_act(&PLAYGROUND_APP, &lst, NULL, NULL); }
 static void ls_moving(const fig_xf_t *f, float a) { fig_link_status_moving(f, a, &lst, 120); }   // (connecting: the loading indicator)
 static bool ls_box(int b[4]) { return fig_link_status_box(&lst, 120, b); }
@@ -772,9 +784,9 @@ static void ct_draw(const fig_xf_t *f, float a)
     fig_curved_style_t t = fig_curved_top(&FIG_TYPE_ARC_MEDIUM), b = fig_curved_bottom(&FIG_TYPE_ARC_MEDIUM_BOTTOM);
     fig_curved_style_t *st[2] = { &t, &b };
     for (int i = 0; i < 2; i++) { st[i]->cx = FIG_X(f, C); st[i]->cy = FIG_Y(f, C); st[i]->radius *= f->k; st[i]->px *= f->k; }
-    fig_curved_draw(&t, "Along the top", th->onSurface, a);
-    fig_curved_draw(&b, "and the bottom", th->onSurfaceVariant, a);
-    fig_text_mid(&FIG_TYPE_TITLE_MEDIUM, "Curved text", f, C, C, th->onSurface, a);
+    fig_curved_draw(&t, fig_tr("Along the top"), th->onSurface, a);
+    fig_curved_draw(&b, fig_tr("and the bottom"), th->onSurfaceVariant, a);
+    fig_text_mid(&FIG_TYPE_TITLE_MEDIUM, fig_tr("Curved text"), f, C, C, th->onSurface, a);
 }
 static const fig_screen_t CURVED_S = { .name = "playground: curved text", .app = &PLAYGROUND_APP, .draw = ct_draw };
 
@@ -804,8 +816,9 @@ static void tv_enter(void)
     if (!TV) TV = fig_textview_alloc(&PLAYGROUND_APP);
     if (!TV) return;
     TV->title_first_line = true;
-    TV->meta = tvEdit ? "Editable" : "Read only";
-    fig_textview_set(TV, TEXT, (int)sizeof TEXT - 1);
+    TV->meta = tvEdit ? fig_tr("Editable") : fig_tr("Read only");
+    const char *sample = fig_tr(TEXT);
+    fig_textview_set(TV, sample, (int)strlen(sample));
     TV->editable = tvEdit;
 }
 static fig_screen_t TEXT_S;
@@ -833,8 +846,8 @@ static void in_draw(const fig_xf_t *f, float a)
         float off = (i - inP.value) * FIG_REF_W;
         if (fabsf(off) >= FIG_REF_W) continue;
         fig_xf_t g = fig_xf_in(f, (fig_xf_t){ 1, off, 0 });
-        fig_text_mid(&FIG_TYPE_TITLE_MEDIUM, T[i], &g, C, C - 20, th->onSurface, a);
-        char s[16]; snprintf(s, sizeof s, "Page %d of 3", i + 1);
+        fig_text_mid(&FIG_TYPE_TITLE_MEDIUM, fig_tr(T[i]), &g, C, C - 20, th->onSurface, a);
+        char s[32]; snprintf(s, sizeof s, fig_tr("Page %d of 3"), i + 1);
         fig_text_mid(&FIG_TYPE_BODY_SMALL, s, &g, C, C + 24, th->onSurfaceVariant, a);
     }
     fig_level_indicator(f, a, 0.3f + 0.3f * inP.value);
@@ -879,7 +892,7 @@ static bool sp_turn(void *ctl, int d)
     return true;
 }
 static void sp_step(float dt) { fig_rotary_offer(&stepV, sp_turn); }
-static void sp_draw(const fig_xf_t *f, float a) { char s[8]; snprintf(s, sizeof s, "%d", stepV); fig_stepper(f, a, s, "Volume", FIG_ICON_VOLUME, stepPressed); }
+static void sp_draw(const fig_xf_t *f, float a) { char s[8]; snprintf(s, sizeof s, "%d", stepV); fig_stepper(f, a, s, fig_tr("Volume"), FIG_ICON_VOLUME, stepPressed); }
 static void sp_press(float x, float y, bool d) { stepPressed = d ? fig_stepper_hit(x, y) : 0; }
 static void sp_tap(float x, float y)
 {
@@ -918,7 +931,7 @@ static void sm_step(float dt) { fig_rotary_offer(&slV, sl_turn); fig_spring_step
 static float cb_w(const char *s, int icon, bool outlined) { fig_xf_t z = FIG_XF_ID; return fig_compact_button(&z, 0, 0, 0, icon, s, outlined, false); }
 static void cb_x(float *x0, float *x1, float *w0, float *w1)
 {
-    *w0 = cb_w("Add", FIG_ICON_ADD, true); *w1 = cb_w("Done", FIG_ICON_CHECK, false);
+    *w0 = cb_w(fig_tr("Add"), FIG_ICON_ADD, true); *w1 = cb_w(fig_tr("Done"), FIG_ICON_CHECK, false);
     float total = *w0 + FIG_SPACE_S + *w1;
     *x0 = C - total / 2; *x1 = *x0 + *w0 + FIG_SPACE_S;
 }
@@ -936,8 +949,8 @@ static void sm_draw(const fig_xf_t *f, float a)
     fig_slider(f, a, SL_TOP, slV, 8, slPressed);
     fig_switch(f, a, SW_X, SW_Y, swK.value);
     float x0, x1, w0, w1; cb_x(&x0, &x1, &w0, &w1);
-    fig_compact_button(f, a, x0, CB_Y, FIG_ICON_ADD, "Add", true, cbPressed == 1);
-    fig_compact_button(f, a, x1, CB_Y, FIG_ICON_CHECK, "Done", false, cbPressed == 2);
+    fig_compact_button(f, a, x0, CB_Y, FIG_ICON_ADD, fig_tr("Add"), true, cbPressed == 1);
+    fig_compact_button(f, a, x1, CB_Y, FIG_ICON_CHECK, fig_tr("Done"), false, cbPressed == 2);
 }
 static void sm_press(float x, float y, bool d) { slPressed = d ? fig_slider_hit(SL_TOP, x, y) : 0; cbPressed = d ? cb_at(x, y) : 0; }
 static void sm_tap(float x, float y)
@@ -947,7 +960,7 @@ static void sm_tap(float x, float y)
     if (h) { int v = slV + h; if (v >= 0 && v <= 8) { slV = v; fig_sfx(FIG_SFX_CLICK); fig_rotary_level(slV / 8.0f); } return; }
     if (sw_at(x, y)) { swOn = !swOn; fig_spring_to(&swK, swOn); fig_sfx(FIG_SFX_CLICK); return; }
     int c = cb_at(x, y);
-    if (c) { fig_sfx(FIG_SFX_CLICK); ESP_LOGI(TAG, "%s", c == 1 ? "Add" : "Done"); }
+    if (c) { fig_sfx(FIG_SFX_CLICK); ESP_LOGI(TAG, "%s", c == 1 ? fig_tr("Add") : fig_tr("Done")); }
 }
 static const fig_screen_t SMALL_S = { .name = "playground: small controls", .app = &PLAYGROUND_APP, .enter = sm_enter, .step = sm_step, .draw = sm_draw,
                                       .press = sm_press, .tap = sm_tap };
@@ -970,12 +983,12 @@ static void act(const prow_t *q)
         case L_TOOL: fig_nav_push(&TOOL_S, FIG_ENTER_PUSH); break;
         case L_SHEET: fig_nav_push(&SHEET_HOST_S, FIG_ENTER_PUSH); break;
         case L_ALERT:
-            fig_alert_open(&(fig_alert_t){ .app = &PLAYGROUND_APP, .icon = FIG_ICON_INFO, .title = "An AlertDialog", .text = "A title, a line of text, and two buttons.",
+            fig_alert_open(&(fig_alert_t){ .app = &PLAYGROUND_APP, .icon = FIG_ICON_INFO, .title = fig_tr("An AlertDialog"), .text = fig_tr("A title, a line of text, and two buttons."),
                                            .on_confirm = alert_yes, .on_dismiss = alert_close });
             break;
         case L_ALERT_OWN: own_alert_open(); break;
-        case L_CONFIRM: fig_confirm_show(true, "Done", &PLAYGROUND_APP); break;
-        case L_NOTIFY: fig_notify(&PLAYGROUND_APP, "Sample UI", "A notification, with its app's icon", NULL, NULL); break;
+        case L_CONFIRM: fig_confirm_show(true, fig_tr("Done"), &PLAYGROUND_APP); break;
+        case L_NOTIFY: fig_notify(&PLAYGROUND_APP, fig_tr("Sample UI"), fig_tr("A notification, with its app's icon"), NULL, NULL); break;
         case L_TALK: fig_nav_push(&TALK_S, FIG_ENTER_PUSH); break;
         case L_LINK: fig_nav_push(&LINK_S, FIG_ENTER_PUSH); break;
         }

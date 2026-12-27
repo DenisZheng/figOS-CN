@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文和英文界面。
 // Permissions and the microphone (fig_perm.h). Answers are kept in the secret store ("pm" + a hash of the app id +
 // the kind), which the settings API and apps can't reach, so an app can't grant itself the mic.
 #include "fig_os.h"
@@ -92,9 +93,9 @@ void fig_permission_request(const fig_app_t *app, fig_perm_kind_t kind, void (*a
     if (p->asking) { if (answer) answer(false, ctx); return; }
     p->asking = true; p->ask_app = app; p->ask_kind = kind; p->answer = answer; p->ctx = ctx;
     char title[96];
-    snprintf(title, sizeof title, "Allow %s to use the microphone?", app->name);
+    snprintf(title, sizeof title, fig_tr("Allow %s to use the microphone?"), fig__app_label(app));
     fig_alert_open(&(fig_alert_t){ .app = app, .icon = FIG_ICON_MIC, .title = title,
-                                   .text = "Only while you ask it to, with the mic shown at the top.",
+                                   .text = fig_tr("Only while you ask it to, with the mic shown at the top."),
                                    .on_confirm = ask_yes, .on_dismiss = ask_no, .on_swiped = ask_swiped });
 }
 

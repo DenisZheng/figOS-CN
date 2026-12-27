@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文和英文界面。
 // See recovery.h: reset reasons, attribution, the streak, quarantine, safe mode, the resets.
 #include "fig_os.h"
 #include "recovery.h"
@@ -70,7 +71,7 @@ const char *fig__blamed_id(void) { const fig_app_t *a = app_by_ptr(rtc.blame); r
 
 // ----- the system record -----
 
-static struct { fig_sysrec_t R; recstore_t RS; char why[96], lastBoot[64]; } *G;   // PSRAM (internal RAM is the scarce kind)
+static struct { fig_sysrec_t R; recstore_t RS; char why[96], lastBoot[64], localized[96]; int bootReason, failedBoots; bool appFault; } *G;   // PSRAM (internal RAM is the scarce kind)
 #define R (G->R)
 #define RS (G->RS)
 #define why (G->why)
@@ -160,7 +161,7 @@ bool recovery_policy_apps_healthy(fig_sysrec_t *r)
 // figOS that keeps settings of its own there (a server's address, an account) keeps them with recovery_product_key.
 static const char *const SYSTEM_KEYS[] = { "ssid", "pass", "ssid.1", "pass.1", "ssid.2", "pass.2", "ssid.3", "pass.3", "name", "bright", "vol", "face",
     "face.app", "fc.col", "launcher", "scr.off", "pm", "pm.ps", "pm.listen", "tz", "place.lat", "place.lon",
-    "place.name", "imu.axes", "seed", "pclk", "pio", "te", "fps", "dbg.grid", "tour.done", NULL };
+    "place.name", "imu.axes", "seed", "pclk", "pio", "te", "fps", "dbg.grid", "tour.done", "lang", NULL };
 // This weak definition keeps none; a product's own definition replaces it.
 __attribute__((weak)) bool recovery_product_key(const char *key)
 {
@@ -397,11 +398,13 @@ void recovery_early(void)
     if (safe) rtc.crash_test = CT_NONE;                // a test's crash loop ends in safe mode
     if (fault || safe || q[0]) save();
 
+    G->bootReason = reason;
+    G->appFault = fault && blamed[0];
     if (fault) snprintf(lastBoot, sizeof lastBoot, "%s%s%s", reason_words(reason), blamed[0] ? " in " : "", blamed[0] ? name_of(blamed) : "");
     else snprintf(lastBoot, sizeof lastBoot, "%s", reason_words(reason));
     if (q[0]) ESP_LOGW(TAG, "%s crashed %d times: turned off (quarantined)", q, RECOVERY_BLAME_QUARANTINE);
     if (stuckReset) snprintf(why, sizeof why, "A reset stopped with an error");
-    else if (safe && R.streak >= RECOVERY_STREAK_SAFE) snprintf(why, sizeof why, "It restarted %d times after errors", R.streak);
+    else if (safe && R.streak >= RECOVERY_STREAK_SAFE) G->failedBoots = R.streak;
     else if (safe) snprintf(why, sizeof why, "You asked for safe mode");
     ESP_LOGI(TAG, "boot: %s; fault streak %d%s%s%s; %d app%s turned off%s", lastBoot, R.streak, R.blame[0] ? ", blamed " : "",
              R.blame, R.blame[0] ? "" : "", recovery_quarantine_count(), recovery_quarantine_count() == 1 ? "" : "s",
@@ -415,8 +418,21 @@ void recovery_early(void)
 
 bool fig_safe_mode(void) { return safe; }
 bool fig_resetting(void) { return resetting; }
-const char *recovery_why(void) { return G ? why : ""; }
-const char *recovery_last_boot(void) { return G ? lastBoot : ""; }
+const char *recovery_why(void)
+{
+    if (!G) return "";
+    if (why[0] || !G->failedBoots) return fig_tr(why);
+    snprintf(G->localized, sizeof G->localized, fig_tr("It restarted %d times after errors"), G->failedBoots);
+    return G->localized;
+}
+const char *recovery_last_boot(void)
+{
+    if (!G || fig_language() == FIG_LANG_EN) return G ? lastBoot : "";
+    const char *reason = fig_tr(reason_words(G->bootReason));
+    if (!G->appFault) return reason;
+    snprintf(G->localized, sizeof G->localized, "%s (%s)", reason, fig_tr(name_of(R.last_app)));
+    return G->localized;
+}
 
 // ----- the frame loop -----
 
@@ -438,7 +454,7 @@ static float reset_stop(const char *what, float at)
     ESP_LOGE(TAG, "reset stopped: %s", what);
     R.reset_err = 1;
     if (save()) { ESP_LOGW(TAG, "the reset's journal kept: safe mode offers to try again"); esp_restart(); }
-    snprintf(resetError, sizeof resetError, "It stopped: %s. Restart it to try again.", what);
+    snprintf(resetError, sizeof resetError, fig_tr("It stopped: %s. Restart it to try again."), fig_tr(what));
     resetting = false;                       // (no more steps this boot)
     return at;
 }
@@ -514,7 +530,7 @@ float recovery_frame(double uptime)
     if (s->part) {
         part_t p;
         if (!part_open(s->part, &p)) {                   // (a partition it must erase isn't there: never a silent pass)
-            char w[64]; snprintf(w, sizeof w, "%s has no partition", s->what);
+            char w[64]; snprintf(w, sizeof w, fig_tr("%s has no partition"), fig_tr(s->what));
             return reset_stop(w, (float)R.reset_step / (float)n);
         }
         {
@@ -527,7 +543,7 @@ float recovery_frame(double uptime)
                 ESP_LOGE(TAG, "reset: erasing %s at %lu failed (%d)", s->part, (unsigned long)eraseAt, ++stepFails);
                 if (stepFails < 5) return ((float)R.reset_step) / (float)n;   // again next frame, the same block
                 stepFails = 0;
-                char w[64]; snprintf(w, sizeof w, "%s didn't erase", s->what);
+                char w[64]; snprintf(w, sizeof w, fig_tr("%s didn't erase"), fig_tr(s->what));
                 return reset_stop(w, (float)R.reset_step / (float)n);
             }
             stepFails = 0;
@@ -545,7 +561,7 @@ float recovery_frame(double uptime)
         if (!key_step((fig_reset_t)R.reset_kind)) {
             if (++stepFails < 3) return ((float)R.reset_step) / (float)n;
             stepFails = 0;
-            char w[64]; snprintf(w, sizeof w, "%s couldn't be erased", s->what);
+            char w[64]; snprintf(w, sizeof w, fig_tr("%s couldn't be erased"), fig_tr(s->what));
             return reset_stop(w, (float)R.reset_step / (float)n);
         }
         stepFails = 0;

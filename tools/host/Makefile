@@ -1,3 +1,4 @@
+# figOS-CN 修改：双语界面和表盘测试。
 # The firmware (figOS, its apps, main) on the Mac, or on Windows in MSYS2's clang64 (bin/figos runs it there): see
 # README.md.
 #   make            build/figos-host
@@ -44,7 +45,7 @@ B := $(abspath $(B))
 
 # what's compiled: the OS's drawing, toolkit and system UI; the apps; main (or, for one app, a main of its own).
 # (board, audio, net, settings and console are played by src/board_host.c)
-OS_SRCS = core/gfx.c core/imu.c core/place.c core/shapes.c core/shapes_ref.c core/text.c core/text_fonts.c core/theme.c \
+OS_SRCS = core/gfx.c core/imu.c core/place.c core/shapes.c core/shapes_ref.c core/text.c core/text_fonts.c core/i18n.c core/theme.c \
           ui/spring.c ui/curved_text.c ui/scaling_list.c ui/icons.c ui/list.c ui/widgets.c ui/pill.c ui/circ.c ui/carousel.c ui/dot_dial.c ui/wheels.c ui/mode_dial.c ui/thermo.c ui/ring.c ui/slices.c ui/pad.c ui/dialog.c ui/sheet.c ui/talkbar.c ui/text_edit.c ui/textview.c ui/link_status.c ui/loading.c \
           sys/nav.c sys/rotary.c sys/leds.c sys/os.c sys/home.c sys/qs.c sys/settings_app.c sys/clock.c sys/datetime_ui.c sys/notify.c sys/power.c sys/launcher.c sys/tour.c sys/face.c ui/menu.c ui/top_bar.c ui/app_icon.c sys/settings_icon.c sys/perm.c \
           sys/recovery.c sys/recovery_ui.c sys/store_api.c sys/fig_err.c core/part.c core/recstore.c core/store.c core/logring.c core/hwinfo.c core/cdinfo.c \
@@ -199,6 +200,7 @@ $(B)/os/os.o: $(OS)/sys/os.c $(HDRS) | $(B)/os
 # tree and call it: the OS's source stays as it is
 $(B)/os/text.o: $(OS)/core/text.c $(HDRS) | $(B)/os
 	$(CC) $(CFLAGS) $(INC_OS) $(FW_FLAGS) -Dfig_text_layer=fig__text_layer_impl -c $< -o $@
+$(B)/os/i18n.o: $(OS)/core/translations.inc
 $(B)/os/%.o: $(OS)/core/%.c $(HDRS) | $(B)/os
 	$(CC) $(CFLAGS) $(INC_OS) $(FW_FLAGS) -c $< -o $@
 $(B)/os/%.o: $(OS)/ui/%.c $(HDRS) | $(B)/os
@@ -217,7 +219,7 @@ $(B)/main/%.o: $(ROOT)/main/%.c $(HDRS) | $(B)/main
 	$(CC) $(CFLAGS) $(INC_OS) $(FW_FLAGS) -Dapp_main=app_main -c $< -o $@
 $(B)/%.o: src/%.c src/host.h src/host_ext.h src/host_sem.h src/host_colour.h $(HDRS) | $(B)
 	$(CC) $(CFLAGS) $(INC_OS) -c $< -o $@
-$(B)/embed.c: embed.sh $(EMBED) | $(B)
+$(B)/embed.c: embed.sh $(OS)/assets/fonts/fonts.cmake $(EMBED) | $(B)
 	./embed.sh $@ $(EMBED)
 $(B)/embed.o: $(B)/embed.c
 	$(CC) -O0 -c $< -o $@
@@ -225,6 +227,8 @@ $(B) $(B)/os $(B)/main $(B)/app:
 	mkdir -p $@
 
 # the tests: SCENARIOS and GOLDEN are this folder's by default; a project with its own passes its folders
+# 旧版截图和文本断言使用英文；语言切换测试另用独立的设置文件。
+test: export FIGOS_TEST_LANG = en
 SCENARIOS ?= $(CURDIR)/scenarios
 GOLDEN ?= $(CURDIR)/golden
 export SCENARIOS GOLDEN
@@ -268,6 +272,7 @@ test: $(TB)/figos-host
 	@$(MAKE) -s fuzz
 	@$(PYTHON) $(FIGOS)/tools/board/test_migrate.py
 	@$(PYTHON) -I $(FIGOS)/tools/board/test_tools.py
+	@if [ "$(ROOT)" = "$(FIGOS)" ]; then $(PYTHON) -I $(CURDIR)/test_i18n.py $(TB)/figos-host; fi
 	./test.sh $(TB)
 	@if [ "$(ROOT)" = "$(FIGOS)" ]; then $(PYTHON) -I $(CURDIR)/test_sim_socket.py $(TB)/figos-host; fi   # the control socket: one simulator per socket
 	@if [ "$(ROOT)" = "$(FIGOS)" ]; then $(FIGOS)/tools/figos/test-template.sh; fi

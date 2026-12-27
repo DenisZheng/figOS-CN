@@ -1,3 +1,4 @@
+// figOS-CN 修改：双语界面和表盘测试。
 // The board, Wi-Fi, audio, settings and console as the host harness plays them: the panel is a buffer the firmware's
 // own RGB565 bands land in; touch, buttons and motion come from the scenario (host.c). An app's own services (its own
 // network client) are played by its host extension (host_ext.h).
@@ -213,7 +214,6 @@ void fig_sfx_gain(fig_sfx_t kind, float gain) { (void)gain; extern void fig__led
 
 // ----- settings.h, console.h -----
 // (net.h: src/net_host.c)
-bool settings_init(void) { return true; }
 const char *settings_failure(void) { return ""; }
 void settings_namespace(const char *ns) { (void)ns; }
 // settings: kept in memory for the run (ssid set so quick settings show a network)
@@ -229,6 +229,12 @@ bool settings_get(const char *key, char *out, size_t n)
 // The simulator keeps them in a file (host_settings_file: key=value lines, NVS's stand-in), read at start and
 // written on every set; the tests keep them in memory only.
 const char *host_settings_file;
+bool settings_init(void)
+{
+    // 英文基准截图使用固定语言；有独立设置文件时，沿用固件的初始值和保存值。
+    const char *lang = getenv("FIGOS_TEST_LANG");
+    return host_settings_file || !lang || settings_set("lang", lang);
+}
 static void settings_save(void)
 {
     if (!host_settings_file) return;

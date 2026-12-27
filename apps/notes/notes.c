@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文和英文界面。
 // Notes, version 2 (design/round-shell/notes.md).
 // Your notes in Apple Notes › figOS on the Mac, read and edited here.
 // figOS's reference app for Link L2 (fig_link.h) and the text view (textview.h, API 1.14).
@@ -110,7 +111,6 @@ static struct {
 static fig_textview_t *TV;
 static fig_list_t *L, *SL;
 static int shownVer = -1;
-static const fig_menu_t QUICK;
 static const fig_top_bar_t *bar_now(void);
 static fig_screen_t NOTE;                // (not const: .swipe follows the text view: only the left edge goes back while editing)
 static const fig_screen_t MAIN, SETTINGS;
@@ -148,9 +148,12 @@ static void when(uint32_t at, char *out, size_t n)
     time_t t = (time_t)at, now = time(NULL);
     struct tm tm, nt;
     localtime_r(&t, &tm); localtime_r(&now, &nt);
-    if (tm.tm_yday == nt.tm_yday && tm.tm_year == nt.tm_year) strftime(out, n, "%H:%M", &tm);
-    else if (now - t < 6 * 86400 && now >= t) strftime(out, n, "%a", &tm);
-    else { strftime(out, n, "%d %b", &tm); if (out[0] == '0') memmove(out, out + 1, strlen(out)); }   // (19 Oct, 3 Nov)
+    static const char *const weekdays[] = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
+    static const char *const dates[] = { "%d Jan", "%d Feb", "%d Mar", "%d Apr", "%d May", "%d Jun",
+                                         "%d Jul", "%d Aug", "%d Sep", "%d Oct", "%d Nov", "%d Dec" };
+    if (tm.tm_yday == nt.tm_yday && tm.tm_year == nt.tm_year) snprintf(out, n, fig_tr("%02d:%02d"), tm.tm_hour, tm.tm_min);
+    else if (now - t < 6 * 86400 && now >= t) snprintf(out, n, "%s", fig_tr(weekdays[tm.tm_wday]));
+    else snprintf(out, n, fig_tr(dates[tm.tm_mon]), tm.tm_mday);
 }
 
 // ----- the list, cached in settings ("nts.list") -----
@@ -395,13 +398,13 @@ static void quick_opened(void)
     N.drop = false; N.recording = false;
     memset(N.level, 0, sizeof N.level);
     if (fig_permission(&NOTES_APP, FIG_PERM_MIC) != FIG_PERM_ALLOWED) {
-        if (fig_permission(&NOTES_APP, FIG_PERM_MIC) == FIG_PERM_DENIED) toast("Microphone off in Settings › Apps", 2.5, NULL);
+        if (fig_permission(&NOTES_APP, FIG_PERM_MIC) == FIG_PERM_DENIED) toast(fig_tr("Microphone off in Settings › Apps"), 2.5, NULL);
         else fig_permission_request(&NOTES_APP, FIG_PERM_MIC, mic_allowed, NULL);
         fig_menu_close();
         return;
     }
     fig_sfx(FIG_SFX_START);
-    if (!fig_mic_start(&NOTES_APP)) { toast("The microphone is busy", 2, NULL); fig_menu_close(); return; }
+    if (!fig_mic_start(&NOTES_APP)) { toast(fig_tr("The microphone is busy"), 2, NULL); fig_menu_close(); return; }
     N.recording = true;
 }
 
@@ -419,16 +422,16 @@ static void quick_closed(void)
         heap_caps_free(N.undoWav); N.undoWav = NULL;
         if (speech) { N.undoWav = encode(pcm, n, &N.undoLen); N.undoMs = ms; N.undoUntil = fig_now() + 4; }
         fig_sfx(FIG_SFX_FAILURE);
-        toast(speech && N.undoWav ? "Deleted · Undo" : "Deleted", 4, speech && N.undoWav ? undo_drop : NULL);
+        toast(speech && N.undoWav ? fig_tr("Deleted · Undo") : fig_tr("Deleted"), 4, speech && N.undoWav ? undo_drop : NULL);
         return;
     }
-    if (!speech) { fig_sfx(FIG_SFX_FAILURE); toast("Nothing recorded", 2, NULL); return; }
+    if (!speech) { fig_sfx(FIG_SFX_FAILURE); toast(fig_tr("Nothing recorded"), 2, NULL); return; }
     size_t sz;
     uint8_t *wav = encode(pcm, n, &sz);
     bool ok = wav && add_voice_wav(wav, sz, ms);
     heap_caps_free(wav);
     fig_sfx(ok ? FIG_SFX_SUCCESS : FIG_SFX_FAILURE);
-    if (!ok) toast("Not saved: storage full", 2.5, NULL);
+    if (!ok) toast(fig_tr("Not saved: storage full"), 2.5, NULL);
 }
 
 static void quick_draw(const fig_xf_t *f, float a)
@@ -443,9 +446,9 @@ static void quick_draw(const fig_xf_t *f, float a)
     fig_icon(&g, FIG_ICON_CHECK, CAP_OK, CAP_Y, FIG_ICON_SIZE_M, th->onPrimary, k);
     float s = N.recording ? fig_mic_seconds() : 0;
     char t[16];
-    snprintf(t, sizeof t, "%d:%02d", (int)s / 60, (int)s % 60);
+    snprintf(t, sizeof t, fig_tr("%d:%02d"), (int)s / 60, (int)s % 60);
     fig_text_mid(&FIG_TYPE_NUMERAL_LARGE, t, &g, C, 262, th->onSurface, k);
-    if (s >= 20) fig_text_c(&FIG_TYPE_BODY_SMALL, "of 0:30", &g, C, 312, th->onSurfaceVariant, k);   // the mic service's limit
+    if (s >= 20) fig_text_c(&FIG_TYPE_BODY_SMALL, fig_tr("of 0:30"), &g, C, 312, th->onSurfaceVariant, k);   // the mic service's limit
 }
 /// The level: nine bars, the newest in the middle (the blind's moving part: only its box is sent)
 static void quick_moving(const fig_xf_t *f, float a)
@@ -467,13 +470,14 @@ static void quick_tap(float x, float y)
 }
 static const fig_blind_tool_t QUICK_TOOL = { .height = BLIND_E, .opened = quick_opened,
     .closed = quick_closed, .draw = quick_draw, .draw_moving = quick_moving, .moving_box = quick_box, .tap = quick_tap };
-static const fig_menu_t QUICK = { .app = &NOTES_APP, .title = "Quick note", .tool = &QUICK_TOOL };
+static fig_menu_t QUICK = { .app = &NOTES_APP, .tool = &QUICK_TOOL };
 
 static const fig_top_bar_t *bar_now(void)
 {
     static fig_top_bar_t b;
+    QUICK.title = fig_tr("Quick note");
     b = (fig_top_bar_t){ .n = 1, .slot = {
-        { .kind = FIG_SLOT_BLIND, .icon = FIG_ICON_MIC, .label = "Quick note", .a11y = "Quick note", .menu = &QUICK, .height = (int16_t)BLIND_E } } };
+        { .kind = FIG_SLOT_BLIND, .icon = FIG_ICON_MIC, .label = QUICK.title, .a11y = QUICK.title, .menu = &QUICK, .height = (int16_t)BLIND_E } } };
     return &b;
 }
 
@@ -493,11 +497,11 @@ static void note_row(const note_t *x, const fig_xf_t *f, float a, float w, float
     if (x->pending) {
         fig_icon(f, FIG_ICON_MIC, 46, h / 2, 30, th->tertiary, a);
         tx = 80;
-        snprintf(title, sizeof title, "Voice note \xC2\xB7 %d:%02d", (x->ms100 + 5) / 10 / 60, (x->ms100 + 5) / 10 % 60);
-        snprintf(prev, sizeof prev, "%s", x->st == ST_SAVING ? "Saving" : x->st == ST_QUEUED && !reachable() ? "Saved here, waiting for your Mac" : "Transcribing on Mac");
+        snprintf(title, sizeof title, fig_tr("Voice note · %d:%02d"), (x->ms100 + 5) / 10 / 60, (x->ms100 + 5) / 10 % 60);
+        snprintf(prev, sizeof prev, "%s", x->st == ST_SAVING ? fig_tr("Saving") : x->st == ST_QUEUED && !reachable() ? fig_tr("Saved here, waiting for your Mac") : fig_tr("Transcribing on Mac"));
         t[0] = 0;
     } else {
-        snprintf(title, sizeof title, "%s", x->title[0] ? x->title : "Untitled");
+        snprintf(title, sizeof title, "%s", x->title[0] ? x->title : fig_tr("Untitled"));
         snprintf(prev, sizeof prev, "%s", x->prev);
         when(x->at, t, sizeof t);
     }
@@ -528,8 +532,8 @@ static void item(fig_list_t *l, int i, const fig_xf_t *f, float a, float w, floa
     if (k == R_SPACER) return;
     if (k == R_LINK) { fig_link_status_card(f, a, &N.ls, w, h, r, pressed); return; }
     if (k == R_EMPTY) {
-        fig_text_c(&FIG_TYPE_TITLE_MEDIUM, "No notes yet", f, w / 2, 8, th->onSurface, a);
-        fig_layer(fig_text_layer(&FIG_TYPE_BODY_SMALL, "Tap Quick note and talk. Notes in Apple Notes \xE2\x80\xBA figOS show up here too.", w - 80, 4, FIG_TEXT_CENTER),
+        fig_text_c(&FIG_TYPE_TITLE_MEDIUM, fig_tr("No notes yet"), f, w / 2, 8, th->onSurface, a);
+        fig_layer(fig_text_layer(&FIG_TYPE_BODY_SMALL, fig_tr("Tap Quick note and talk. Notes in Apple Notes › figOS show up here too."), w - 80, 4, FIG_TEXT_CENTER),
                   f, 40, 56, th->onSurfaceVariant, a);
         return;
     }
@@ -537,12 +541,12 @@ static void item(fig_list_t *l, int i, const fig_xf_t *f, float a, float w, floa
         fig_rrect(f, 0, 0, w, h, r, th->surfaceContainerLow, a);
         if (pressed) fig_rrect(f, 0, 0, w, h, r, th->onSurface, a * FIG_STATE_PRESSED);
         fig_icon(f, FIG_ICON_SETTINGS, 46, h / 2, 30, th->onSurface, a);
-        fig_text_mid(&FIG_TYPE_LABEL_MEDIUM, "Settings", f, 78 + fig_text_width(&FIG_TYPE_LABEL_MEDIUM, "Settings") / 2, h / 2, th->onSurface, a);
+        fig_text_mid(&FIG_TYPE_LABEL_MEDIUM, fig_tr("Settings"), f, 78 + fig_text_width(&FIG_TYPE_LABEL_MEDIUM, fig_tr("Settings")) / 2, h / 2, th->onSurface, a);
         return;
     }
     if (k == R_NEED) {                                       // what the Mac needs, on a warning card
         fig_rrect(f, 0, 0, w, h, r, th->warningContainer, a);
-        fig_text(&FIG_TYPE_TITLE_SMALL, "Notes can't save yet", f, FIG_PAD_SCREEN, FIG_PAD_SCREEN, th->onWarningContainer, a);
+        fig_text(&FIG_TYPE_TITLE_SMALL, fig_tr("Notes can't save yet"), f, FIG_PAD_SCREEN, FIG_PAD_SCREEN, th->onWarningContainer, a);
         fig_layer(fig_text_layer(&FIG_TYPE_BODY_MEDIUM, N.needMsg, w - 2 * FIG_PAD_SCREEN, 4, FIG_TEXT_LEFT), f, FIG_PAD_SCREEN, FIG_PAD_SCREEN + 36 + FIG_SPACE_XXS,
                   th->onWarningContainer, a);
         return;
@@ -570,7 +574,7 @@ static void rows_build(void)
         L->h[i] = (int16_t)(FIG_PAD_SCREEN + 36 + FIG_SPACE_XXS + (t ? t->box_h : 60) + FIG_PAD_SCREEN);
         i++;
         rowKind[i] = R_OPEN;
-        openBtn = (fig_button_t){ .icon = FIG_ICON_OPEN_IN_NEW, .label = "Open on Mac", .sub = N.settingsReq ? "Opening…" : NULL, .kind = FIG_BTN_FILLED };
+        openBtn = (fig_button_t){ .icon = FIG_ICON_OPEN_IN_NEW, .label = fig_tr("Open on Mac"), .sub = N.settingsReq ? fig_tr("Opening…") : NULL, .kind = FIG_BTN_FILLED };
         L->w[i] = 414; L->r0[i] = 52; L->h[i] = (int16_t)fig_button_height(&openBtn, 414);
         i++;
     }
@@ -642,8 +646,8 @@ static void main_draw(const fig_xf_t *f, float a)
 {
     if (!Np) return;
     state_t s = state();
-    if (s == S_NO_HOST) { empty(f, a, FIG_ICON_LAPTOP, "Notes on your Mac", "Run the Notes host on your Mac, then pair it."); return; }
-    if (s == S_DENIED) { empty(f, a, FIG_ICON_LOCK, "Not allowed yet", "Let the Notes host reach Notes in Connected devices."); return; }
+    if (s == S_NO_HOST) { empty(f, a, FIG_ICON_LAPTOP, fig_tr("Notes on your Mac"), fig_tr("Run the Notes host on your Mac, then pair it.")); return; }
+    if (s == S_DENIED) { empty(f, a, FIG_ICON_LOCK, fig_tr("Not allowed yet"), fig_tr("Let the Notes host reach Notes in Connected devices.")); return; }
     if (L && shownVer >= 0) fig_list_draw(L, f, a);
     draw_toast(f, a);
 }
@@ -655,8 +659,8 @@ static void opened_settings(int status, const fig_link_msg_t *r, void *ctx)
 {
     (void)r; (void)ctx;
     N.settingsReq = 0; N.ver++;
-    if (status == FIG_OK) { fig_sfx(FIG_SFX_SUCCESS); fig_confirm_show(true, "Opened on Mac", &NOTES_APP); }
-    else { fig_sfx(FIG_SFX_FAILURE); fig_confirm_show(false, "Not opened", &NOTES_APP); }
+    if (status == FIG_OK) { fig_sfx(FIG_SFX_SUCCESS); fig_confirm_show(true, fig_tr("Opened on Mac"), &NOTES_APP); }
+    else { fig_sfx(FIG_SFX_FAILURE); fig_confirm_show(false, fig_tr("Not opened"), &NOTES_APP); }
 }
 static void open_on_mac(void)
 {
@@ -664,7 +668,7 @@ static void open_on_mac(void)
     char body[48];
     int n = snprintf(body, sizeof body, "{\"pane\":\"%s\"}", N.needPane);
     int id = fig_link_request(&NOTES_APP, "settings", body, n, &(fig_link_req_t){ .host = host_id(), .timeout_ms = 3000 }, opened_settings, NULL);
-    if (id < 0) { fig_sfx(FIG_SFX_FAILURE); fig_confirm_show(false, "Not opened", &NOTES_APP); return; }   // as when it fails later
+    if (id < 0) { fig_sfx(FIG_SFX_FAILURE); fig_confirm_show(false, fig_tr("Not opened"), &NOTES_APP); return; }   // as when it fails later
     fig_sfx(FIG_SFX_CLICK);
     N.settingsReq = id; N.ver++;
 }
@@ -692,8 +696,8 @@ static const char *main_edge(int *icon, bool *tonal)
 {
     *icon = -1; *tonal = false;
     switch (state()) {
-    case S_NO_HOST: return "Pair";
-    case S_DENIED: return "Allow";
+    case S_NO_HOST: return fig_tr("Pair");
+    case S_DENIED: return fig_tr("Allow");
     default: return NULL;
     }
 }
@@ -721,7 +725,8 @@ static void set_meta(uint32_t at, bool ro)
 {
     char t[16];
     when(at, t, sizeof t);
-    snprintf(N.o.meta, sizeof N.o.meta, "%s%s%s", t, ro && t[0] ? " \xC2\xB7 " : "", ro ? "Made on the Mac" : "");
+    if (ro && t[0]) snprintf(N.o.meta, sizeof N.o.meta, fig_tr("%s · Made on the Mac"), t);
+    else snprintf(N.o.meta, sizeof N.o.meta, "%s", ro ? fig_tr("Made on the Mac") : t);
     if (TV) TV->meta = N.o.meta;
 }
 
@@ -730,7 +735,7 @@ static void dict_drop(void);
 static void note_loaded(const char *text, int n, int rev)
 {
     if (!TV) return;
-    if (N.dict) { dict_drop(); toast("The note changed: say it again", 2, NULL); }   // (its pill goes with the old text)
+    if (N.dict) { dict_drop(); toast(fig_tr("The note changed: say it again"), 2, NULL); }   // (its pill goes with the old text)
     fig_textview_set(TV, text, n);
     TV->editable = !N.o.ro;
     if (N.base && n <= FIG_TEXT_MAX) { memcpy(N.base, text, (size_t)n); N.baseLen = n; }
@@ -743,7 +748,7 @@ static void got_note(int status, const fig_link_msg_t *r, void *ctx)
     N.o.getReq = 0;
     if (!fig_nav_on_stack(&NOTE)) return;
     if (status != FIG_OK || !r) {
-        toast(status == FIG_ERR_REMOTE ? "Not on your Mac any more" : "Your Mac isn't answering", 2.5, NULL);
+        toast(status == FIG_ERR_REMOTE ? fig_tr("Not on your Mac any more") : fig_tr("Your Mac isn't answering"), 2.5, NULL);
         if (status == FIG_ERR_REMOTE) N.o.gone = true;              // (asked again only when it may have changed: 10 s)
         N.o.retryAt = fig_now() + 10;
         return;
@@ -764,7 +769,7 @@ static void got_note(int status, const fig_link_msg_t *r, void *ctx)
         else if (whole) note_loaded(N.o.buf, N.o.got, rev);
         else {                                                         // what came shows; editing it would edit a part
             fig_textview_set(TV, N.o.buf, N.o.got); TV->editable = false;
-            toast(N.o.got + tl > FIG_TEXT_MAX ? "Too long to edit here" : "Opened in part: read only", 2.5, NULL);
+            toast(N.o.got + tl > FIG_TEXT_MAX ? fig_tr("Too long to edit here") : fig_tr("Opened in part: read only"), 2.5, NULL);
         }
         ESP_LOGI(TAG, "note/get %s: %d bytes%s (rev %d)", id, N.o.got, more ? ", more" : "", rev);
     }
@@ -778,10 +783,10 @@ static void tv_change(fig_textview_t *tv, const fig_text_op_t *op)
     N.o.editT = fig_now();
 }
 
-static void readonly_tap(fig_textview_t *tv) { (void)tv; toast(N.o.loaded ? "Edit it on your Mac" : "Opening the note", 2, NULL); }
+static void readonly_tap(fig_textview_t *tv) { (void)tv; toast(N.o.loaded ? fig_tr("Edit it on your Mac") : fig_tr("Opening the note"), 2, NULL); }
 
 // dictation: hold (or tap) the mic; the words go in at the cursor or over the selection when the Mac sends them back
-static void dict_allowed(bool allowed, void *ctx) { (void)ctx; if (allowed) toast("Now hold the mic to talk", 2, NULL); }
+static void dict_allowed(bool allowed, void *ctx) { (void)ctx; if (allowed) toast(fig_tr("Now hold the mic to talk"), 2, NULL); }
 #define LIVE_CHUNK 3900                  // audio bytes in one note/dictate/audio (the host's LIVE_CHUNK_MAX)
 #define LIVE_TIMEOUT_MS 8000            // and 1 s more for every 8 s said (the Mac transcribes it all)
 static fig_err_t dict_file(const uint8_t *wav, size_t sz, const char *meta)
@@ -805,8 +810,8 @@ static void live_fail(const char *why, int code)
         if (dict_file(N.lv.wav, N.lv.sz, N.lv.meta) != FIG_OK) {
             if (TV) fig_textview_unpend(TV, N.dict);
             N.dict = 0;
-            toast("Not sent: storage full", 2, NULL);
-        } else if (!reachable() && TV) { N.dictWaitingMac = true; fig_textview_pending_wait(TV, N.dict, "Waiting for your Mac"); }
+            toast(fig_tr("Not sent: storage full"), 2, NULL);
+        } else if (!reachable() && TV) { N.dictWaitingMac = true; fig_textview_pending_wait(TV, N.dict, fig_tr("Waiting for your Mac")); }
     }
     N.lv.rid = 0;
     live_free();
@@ -876,9 +881,9 @@ static void send_dictation(const int16_t *pcm, size_t n)
     fig_err_t r = wav && meta ? dict_file(wav, sz, meta) : FIG_ERR_FULL;
     cJSON_free(meta); cJSON_free(req);
     heap_caps_free(wav);
-    if (r != FIG_OK) { fig_textview_unpend(TV, N.dict); N.dict = 0; toast("Not sent: storage full", 2, NULL); return; }
+    if (r != FIG_OK) { fig_textview_unpend(TV, N.dict); N.dict = 0; toast(fig_tr("Not sent: storage full"), 2, NULL); return; }
     N.dictWaitingMac = !reachable();
-    fig_textview_pending_wait(TV, N.dict, N.dictWaitingMac ? "Waiting for your Mac" : NULL);
+    fig_textview_pending_wait(TV, N.dict, N.dictWaitingMac ? fig_tr("Waiting for your Mac") : NULL);
     ESP_LOGI(TAG, "note/dictate %s into %s: %.1f s, %u bytes, as a file", d, N.o.id, n / (float)FIG_MIC_RATE, (unsigned)sz);
 }
 
@@ -898,12 +903,12 @@ static void tv_mic(fig_textview_t *tv, int ev)
     if (ev == FIG_TV_MIC_START) {
         if (N.dict) { bool l; if (fig_textview_pending_id(tv, &l) == N.dict) return; N.dict = 0; }   // (its pill went: a new one)
         if (fig_permission(&NOTES_APP, FIG_PERM_MIC) != FIG_PERM_ALLOWED) {
-            if (fig_permission(&NOTES_APP, FIG_PERM_MIC) == FIG_PERM_DENIED) toast("Microphone off in Settings › Apps", 2.5, NULL);
+            if (fig_permission(&NOTES_APP, FIG_PERM_MIC) == FIG_PERM_DENIED) toast(fig_tr("Microphone off in Settings › Apps"), 2.5, NULL);
             else fig_permission_request(&NOTES_APP, FIG_PERM_MIC, dict_allowed, NULL);
             return;
         }
         fig_sfx(FIG_SFX_START);
-        if (!fig_mic_start(&NOTES_APP)) { toast("The microphone is busy", 2, NULL); return; }
+        if (!fig_mic_start(&NOTES_APP)) { toast(fig_tr("The microphone is busy"), 2, NULL); return; }
         char seq[12] = "";
         fig_settings_get(&NOTES_APP, "nts.dseq", seq, sizeof seq);
         N.dict = (uint32_t)strtoul(seq, NULL, 10) + 1;
@@ -931,7 +936,7 @@ static void tv_mic(fig_textview_t *tv, int ev)
     N.dictT0 = fig_now();
     const int16_t *pcm = fig_mic_stop(&NOTES_APP, &n);
     if (ev == FIG_TV_MIC_CANCEL) { fig_textview_unpend(tv, N.dict); N.dict = 0; fig_sfx(FIG_SFX_FAILURE); return; }
-    if (!pcm || !fig_mic_speech()) { fig_textview_unpend(tv, N.dict); N.dict = 0; fig_sfx(FIG_SFX_FAILURE); toast("Didn't hear anything", 2, NULL); return; }
+    if (!pcm || !fig_mic_speech()) { fig_textview_unpend(tv, N.dict); N.dict = 0; fig_sfx(FIG_SFX_FAILURE); toast(fig_tr("Didn't hear anything"), 2, NULL); return; }
     fig_sfx(FIG_SFX_SUCCESS);
     send_dictation(pcm, n);
 }
@@ -939,7 +944,7 @@ static void tv_mic(fig_textview_t *tv, int ev)
 static void open_note(int k)
 {
     note_t *x = &N.n[k];
-    if (x->pending) { fig_sfx(FIG_SFX_CLICK); toast(x->st == ST_SAVING ? "Saving" : x->st == ST_QUEUED && !reachable() ? "Saved here, waiting for your Mac" : "Your Mac is writing it up", 2, NULL); return; }
+    if (x->pending) { fig_sfx(FIG_SFX_CLICK); toast(x->st == ST_SAVING ? fig_tr("Saving") : x->st == ST_QUEUED && !reachable() ? fig_tr("Saved here, waiting for your Mac") : fig_tr("Your Mac is writing it up"), 2, NULL); return; }
     if (!TV) {
         TV = fig_textview_alloc(&NOTES_APP);
         if (!TV) return;
@@ -960,7 +965,7 @@ static void open_note(int k)
     TV->editable = false;
     set_meta(x->at, x->ro);
     if (reachable()) ask_note(0);
-    else toast("Your Mac isn't connected", 2, NULL);
+    else toast(fig_tr("Your Mac isn't connected"), 2, NULL);
     fig_nav_push(&NOTE, FIG_ENTER_PUSH);
 }
 
@@ -1074,25 +1079,25 @@ static fig_button_t sb[SR_N];
 static void s_item(fig_list_t *l, int i, const fig_xf_t *f, float a, float w, float h, float r, bool pressed)
 {
     (void)l;
-    if (i == SR_HEAD) { fig_list_header(f, a, "Settings", w / 2, 32); return; }
+    if (i == SR_HEAD) { fig_list_header(f, a, fig_tr("Settings"), w / 2, 32); return; }
     fig_button_draw(f, a, &sb[i], 0, 0, w, h, r, 1, pressed);
 }
 static void s_build(void)
 {
     if (!SL) SL = fig_list_alloc();
     if (!SL) return;
-    snprintf(N.sWhere, sizeof N.sWhere, "%s", N.where[0] ? N.where : "Your Mac's Notes, when it answers");
-    const char *cl = !strcmp(N.cleaner, "apple") ? "On your Mac (Apple Intelligence)"
-                   : !strcmp(N.cleaner, "rules") ? "On your Mac (rules)" : "Your Mac's, when it answers";
-    snprintf(N.sClean, sizeof N.sClean, "%s", N.cleanUp ? cl : "The words as heard");
+    snprintf(N.sWhere, sizeof N.sWhere, "%s", N.where[0] ? N.where : fig_tr("Your Mac's Notes, when it answers"));
+    const char *cl = !strcmp(N.cleaner, "apple") ? fig_tr("On your Mac (Apple Intelligence)")
+                   : !strcmp(N.cleaner, "rules") ? fig_tr("On your Mac (rules)") : fig_tr("Your Mac's, when it answers");
+    snprintf(N.sClean, sizeof N.sClean, "%s", N.cleanUp ? cl : fig_tr("The words as heard"));
     fig_perm_t m = fig_permission(&NOTES_APP, FIG_PERM_MIC);
-    snprintf(N.sMic, sizeof N.sMic, "%s", m == FIG_PERM_ALLOWED ? "Allowed while you talk" : m == FIG_PERM_DENIED ? "Not allowed: Settings › Apps" : "Tap to allow");
-    sb[SR_WHERE] = (fig_button_t){ .icon = -1, .label = "Where notes go", .sub = N.sWhere, .kind = FIG_BTN_PLAIN };
-    sb[SR_MAC] = (fig_button_t){ .icon = -1, .label = "Show Mac notes", .sub = "Read only", .kind = FIG_BTN_CONTAINER,
+    snprintf(N.sMic, sizeof N.sMic, "%s", m == FIG_PERM_ALLOWED ? fig_tr("Allowed while you talk") : m == FIG_PERM_DENIED ? fig_tr("Not allowed: Settings › Apps") : fig_tr("Tap to allow"));
+    sb[SR_WHERE] = (fig_button_t){ .icon = -1, .label = fig_tr("Where notes go"), .sub = N.sWhere, .kind = FIG_BTN_PLAIN };
+    sb[SR_MAC] = (fig_button_t){ .icon = -1, .label = fig_tr("Show Mac notes"), .sub = fig_tr("Read only"), .kind = FIG_BTN_CONTAINER,
                                  .trailing = N.showMac ? FIG_TRAIL_SWITCH_ON : FIG_TRAIL_SWITCH_OFF };
-    sb[SR_CLEAN] = (fig_button_t){ .icon = -1, .label = "Clean up dictation", .sub = N.sClean, .kind = FIG_BTN_CONTAINER,
+    sb[SR_CLEAN] = (fig_button_t){ .icon = -1, .label = fig_tr("Clean up dictation"), .sub = N.sClean, .kind = FIG_BTN_CONTAINER,
                                    .trailing = N.cleanUp ? FIG_TRAIL_SWITCH_ON : FIG_TRAIL_SWITCH_OFF };
-    sb[SR_MIC] = (fig_button_t){ .icon = -1, .label = "Microphone", .sub = N.sMic, .kind = m == FIG_PERM_ASK ? FIG_BTN_CONTAINER : FIG_BTN_PLAIN };
+    sb[SR_MIC] = (fig_button_t){ .icon = -1, .label = fig_tr("Microphone"), .sub = N.sMic, .kind = m == FIG_PERM_ASK ? FIG_BTN_CONTAINER : FIG_BTN_PLAIN };
     SL->n = SR_N; SL->draw = s_item;
     SL->h[0] = 92; SL->w[0] = 320; SL->r0[0] = 0;
     for (int i = 1; i < SR_N; i++) { SL->w[i] = 414; SL->r0[i] = 52; SL->h[i] = (int16_t)fig_button_height(&sb[i], 414); }
@@ -1173,14 +1178,14 @@ static fig_err_t on_durable(const fig_link_msg_t *m, void *ctx)
             flush_edit();
             if (text && !cJSON_IsTrue(cJSON_GetObjectItem(j, "more")) && jnum(j, "from", 0) == 0) note_loaded(text, (int)strlen(text), (int)jnum(j, "rev", 1));
             else { TV->editable = false; N.o.loaded = false; N.o.got = 0; N.o.retryAt = 0; if (reachable()) ask_note(0); }   // (read only until it's all here)
-            toast("Changed on your Mac", 2, NULL);
+            toast(fig_tr("Changed on your Mac"), 2, NULL);
         }
         ask_list(0);
         N.ver++;
     } else if (!strcmp(path, "note/gone") && id) {
         if (x) note_remove(x);
         saved = save_list() && saved; N.ver++;
-        if (open) { toast("Deleted on your Mac", 2, NULL); N.o.dirty = false; fig_nav_back(); }
+        if (open) { toast(fig_tr("Deleted on your Mac"), 2, NULL); N.o.dirty = false; fig_nav_back(); }
     } else if (!strcmp(path, "note/dictated") && id) apply_dictated(j, "file");
     cJSON_Delete(j);
     return saved ? FIG_OK : FIG_ERR_IO;                               // not on flash: it comes again
@@ -1196,8 +1201,8 @@ static void apply_dictated(cJSON *j, const char *how)
         const char *words = !N.cleanUp && raw && raw[0] ? raw : text;
         if (err || !words || !words[0]) {
             fig_textview_unpend(TV, N.dict);
-            toast(err && !strcmp(err, "no transcriber") ? "No transcriber on your Mac" : "No speech heard", 2.5, NULL);
-        } else if (!fig_textview_resolve(TV, N.dict, words, (int)strlen(words))) toast("Not put in: the note changed", 2, NULL);
+            toast(err && !strcmp(err, "no transcriber") ? fig_tr("No transcriber on your Mac") : fig_tr("No speech heard"), 2.5, NULL);
+        } else if (!fig_textview_resolve(TV, N.dict, words, (int)strlen(words))) toast(fig_tr("Not put in: the note changed"), 2, NULL);
         N.dict = 0;
         ESP_LOGI(TAG, "note/dictated %s (%s): %.0f ms after release: \"%s\"", d, how, (fig_now() - N.dictT0) * 1000, words ? words : (err ? err : ""));
     } else ESP_LOGI(TAG, "note/dictated %s for %s (%s): not open now, or answered already (dropped)", d ? d : "?", id ? id : "?", how);
@@ -1272,7 +1277,7 @@ static void on_frame(float dt)
     if (N.recording) {
         float lv = fig_mic_level();
         N.level[N.li] = lv < 0 ? 0 : lv; N.li = (N.li + 1) % LEVELS;
-        if (!fig_mic_live()) { N.recording = false; fig_menu_close(); toast("Recording stopped", 2, NULL); }   // the system stopped it
+        if (!fig_mic_live()) { N.recording = false; fig_menu_close(); toast(fig_tr("Recording stopped"), 2, NULL); }   // the system stopped it
         else if (fig_mic_seconds() >= MAX_S - 0.5f) fig_menu_close();                                          // the most a note holds: saved
     }
     if (N.undoWav && fig_now() > N.undoUntil) { heap_caps_free(N.undoWav); N.undoWav = NULL; }

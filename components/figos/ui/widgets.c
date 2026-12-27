@@ -1,3 +1,5 @@
+// figOS-CN 修改：简体中文和英文界面。
+#include "fig_i18n.h"
 #include "fig_os.h"
 #include "widgets.h"
 #include "fig_clock.h"
@@ -142,7 +144,7 @@ void fig_time_text_at(const fig_xf_t *f, float alpha, const char *leads, float f
     bool known = fig__clock_now(&tm), side0 = !isnan(from) && beside > 0.004f;
     char clock_[16];
     if (known) fig__clock_hm(&tm, clock_, sizeof clock_, false);
-    else snprintf(clock_, sizeof clock_, "%s", side0 ? "--:--" : "Time not set");
+    else snprintf(clock_, sizeof clock_, "%s", side0 ? "--:--" : fig_tr("Time not set"));
     fig_curved_style_t st = fig_curved_top(&FIG_TYPE_ARC_MEDIUM);
     st.cx = FIG_X(f, C); st.cy = FIG_Y(f, C); st.radius *= f->k; st.px *= f->k;   // (ScrollAway scales it in 0.05 steps)
     float wt = fig_curved_sweep(&st, clock_), wd = fig_curved_sweep(&st, " · ");

@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文和英文界面。
 // figOS Link's system UI (link/SPEC.md): Settings › Connected devices (every paired host app, this
 // device's key, Pair), a host app's page (what it may reach, Forget), and pairing ("<host app> wants to connect": the
 // code to compare, "name not verified", a switch per app it asked for, all off, Allow).
@@ -125,7 +126,11 @@ static void scroll_to(fig_list_t *L, scroll_t s) { if (s.anchor < L->n) { L->sl.
 
 static void ip_str(uint32_t ip, char *out, size_t n) { snprintf(out, n, "%u.%u.%u.%u", (unsigned)(ip & 0xff), (unsigned)(ip >> 8 & 0xff), (unsigned)(ip >> 16 & 0xff), (unsigned)(ip >> 24)); }
 static void fp_str(const char *fp, char *out, size_t n) { snprintf(out, n, "%.4s %.4s %.4s %.4s", fp, fp + 4, fp + 8, fp + 12); }
-static const char *app_name(const char *id) { const fig_app_t *a = link_installed_app(id); return a ? a->name : id; }
+static const char *app_name(const char *id)
+{
+    const fig_app_t *a = link_installed_app(id);
+    return !a ? id : fig__app_label(a);
+}
 
 // ----- Settings › Connected devices -----
 
@@ -137,7 +142,7 @@ static int dev_hash(void) { int h = link_host_count() * 7; for (int k = 0; k < l
 static void devices_fill(void)
 {
     rows_t *R = Dp;
-    rows_begin(R, "Connected devices");
+    rows_begin(R, fig_tr("Connected devices"));
     int nh = link_host_count();
     for (int k = 0; k < nh; k++) {
         const lk_hostrec_t *r = link_host_at(k);
@@ -146,21 +151,23 @@ static void devices_fill(void)
         snprintf(R->label[i], sizeof R->label[i], "%s", r->name);
         int on = 0;
         for (int a = 0; a < r->napps; a++) on += r->apps[a].granted;
-        snprintf(R->sub[i], sizeof R->sub[i], "%s%s", host_state(k) == 2 ? "Connected · " : host_state(k) == 1 ? "Connecting · " : "", r->computer);
-        R->b[i].sub_role = host_state(k) == 2 ? 1 : 0;
+        int state = host_state(k);
+        const char *status = state == 2 ? fig_tr("Connected") : state == 1 ? fig_tr("Connecting") : "";
+        snprintf(R->sub[i], sizeof R->sub[i], "%s%s%s", status, state ? " · " : "", r->computer);
+        R->b[i].sub_role = state == 2 ? 1 : 0;
     }
     if (!nh) {
         int i = add(R, R_NOTE, -1);
-        snprintf(R->label[i], sizeof R->label[i], "Nothing is paired yet.");
+        snprintf(R->label[i], sizeof R->label[i], "%s", fig_tr("Nothing is paired yet."));
     }
     int i = add(R, R_SUB, -1);
-    snprintf(R->label[i], sizeof R->label[i], "This device");
+    snprintf(R->label[i], sizeof R->label[i], "%s", fig_tr("This device"));
     i = add(R, R_CARD, -2);
     char fp[24];
     fp_str(link_device_fp(), fp, sizeof fp);
     snprintf(R->label[i], sizeof R->label[i], "%s", link_device_name());
-    snprintf(R->sub[i], sizeof R->sub[i], "Key\n%s", fp);
-    fig_list_footer(&R->L, FIG_ICON_ADD, "Pair", false);
+    snprintf(R->sub[i], sizeof R->sub[i], fig_tr("Key\n%s"), fp);
+    fig_list_footer(&R->L, FIG_ICON_ADD, fig_tr("Pair"), false);
     rows_layout(R);
     shownVersion = dev_hash();
 }
@@ -222,21 +229,26 @@ static void host_fill(void)
     char ip[20], fp[24], when[40] = "";
     ip_str(r->ip, ip, sizeof ip);
     fp_str(link_host_fp(k), fp, sizeof fp);
-    if (r->paired_at) { time_t t = r->paired_at; struct tm tm; localtime_r(&t, &tm); strftime(when, sizeof when, "\nPaired %b %e", &tm); }
-    snprintf(R->label[i], sizeof R->label[i], "%s", host_state(k) == 2 ? "Connected" : host_state(k) == 1 ? "Connecting" : "Not connected");
-    snprintf(R->sub[i], sizeof R->sub[i], "On %s\n%s · key\n%s%s", r->computer, ip, fp, when);
+    if (r->paired_at) {
+        static const char *const months[] = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
+        time_t t = r->paired_at;
+        struct tm tm;
+        if (localtime_r(&t, &tm)) snprintf(when, sizeof when, fig_tr("\nPaired %s %2d"), fig_tr(months[tm.tm_mon]), tm.tm_mday);
+    }
+    snprintf(R->label[i], sizeof R->label[i], "%s", host_state(k) == 2 ? fig_tr("Connected") : host_state(k) == 1 ? fig_tr("Connecting") : fig_tr("Not connected"));
+    snprintf(R->sub[i], sizeof R->sub[i], fig_tr("On %s\n%s · key\n%s%s"), r->computer, ip, fp, when);
     i = add(R, R_NOTE, -1);
-    snprintf(R->label[i], sizeof R->label[i], "The name is the one the app gave itself: it isn't verified.");
+    snprintf(R->label[i], sizeof R->label[i], "%s", fig_tr("The name is the one the app gave itself: it isn't verified."));
     i = add(R, R_SUB, -1);
-    snprintf(R->label[i], sizeof R->label[i], "Can reach");
+    snprintf(R->label[i], sizeof R->label[i], "%s", fig_tr("Can reach"));
     for (int a = 0; a < r->napps; a++) {
         const fig_app_t *app = link_installed_app(r->apps[a].id);
         i = add(R, R_BUTTON, 100 + a);
         snprintf(R->label[i], sizeof R->label[i], "%s", app_name(r->apps[a].id));
         if (app) { R->b[i].draw_avatar = app_avatar; R->b[i].ctx = (void *)app; R->b[i].trailing = r->apps[a].granted ? FIG_TRAIL_SWITCH_ON : FIG_TRAIL_SWITCH_OFF; }
-        else snprintf(R->sub[i], sizeof R->sub[i], "Not installed on this device");
+        else snprintf(R->sub[i], sizeof R->sub[i], "%s", fig_tr("Not installed on this device"));
     }
-    fig_list_footer(&R->L, -1, "Forget", false);
+    fig_list_footer(&R->L, -1, fig_tr("Forget"), false);
     rows_layout(R);
     hostShownHash = host_hash(k);
 }
@@ -261,7 +273,7 @@ static void forget_yes(void *ctx)
     if (k < 0) return;
     link_forget(k);
     fig_nav_back();
-    fig_confirm_show(true, "Forgotten", NULL);
+    fig_confirm_show(true, fig_tr("Forgotten"), NULL);
 }
 static void host_tap(float x, float y)
 {
@@ -271,8 +283,8 @@ static void host_tap(float x, float y)
     if (i == FIG_LIST_FOOTER) {
         fig_sfx(FIG_SFX_CLICK);
         char t[96];
-        snprintf(t, sizeof t, "Forget %s?", r->name);
-        fig_alert_open(&(fig_alert_t){ .icon = FIG_ICON_CLOSE, .title = t, .text = "It can't reach this device until you pair it again.", .on_confirm = forget_yes });
+        snprintf(t, sizeof t, fig_tr("Forget %s?"), r->name);
+        fig_alert_open(&(fig_alert_t){ .icon = FIG_ICON_CLOSE, .title = t, .text = fig_tr("It can't reach this device until you pair it again."), .on_confirm = forget_yes });
         return;
     }
     if (i < 1 || Hp->tag[i] < 100) return;
@@ -298,23 +310,23 @@ static void pair_fill(void)
 {
     rows_t *R = Pp;
     const lk_pair_info_t *p = link_pair_info();
-    rows_begin(R, "Pair new device");
+    rows_begin(R, fig_tr("Pair new device"));
     int i = add(R, R_ASK, -1);
-    snprintf(R->label[i], sizeof R->label[i], "%s wants to connect", p->host_name);
-    snprintf(R->sub[i], sizeof R->sub[i], "Name not verified");
+    snprintf(R->label[i], sizeof R->label[i], fig_tr("%s wants to connect"), p->host_name);
+    snprintf(R->sub[i], sizeof R->sub[i], "%s", fig_tr("Name not verified"));
     i = add(R, R_CODE, -1);
     snprintf(R->label[i], sizeof R->label[i], "%.3s %.3s", p->code, p->code + 3);
-    snprintf(R->sub[i], sizeof R->sub[i], link_pair_state() == LP_CONFIRMING ? "Now confirm the code on the computer" : "Check the computer shows the same code");
+    snprintf(R->sub[i], sizeof R->sub[i], "%s", link_pair_state() == LP_CONFIRMING ? fig_tr("Now confirm the code on the computer") : fig_tr("Check the computer shows the same code"));
     i = add(R, R_SUB, -1);
-    snprintf(R->label[i], sizeof R->label[i], "Let it reach");
+    snprintf(R->label[i], sizeof R->label[i], "%s", fig_tr("Let it reach"));
     for (int a = 0; a < p->napps; a++) {
         const fig_app_t *app = link_installed_app(p->apps[a].id);
         i = add(R, R_BUTTON, 100 + a);
         snprintf(R->label[i], sizeof R->label[i], "%s", app_name(p->apps[a].id));
         if (app) { R->b[i].draw_avatar = app_avatar; R->b[i].ctx = (void *)app; R->b[i].trailing = grant[a] ? FIG_TRAIL_SWITCH_ON : FIG_TRAIL_SWITCH_OFF; }
-        else snprintf(R->sub[i], sizeof R->sub[i], "Not installed on this device");
+        else snprintf(R->sub[i], sizeof R->sub[i], "%s", fig_tr("Not installed on this device"));
     }
-    if (!p->napps) { i = add(R, R_NOTE, -1); snprintf(R->label[i], sizeof R->label[i], "It asked for no apps."); }
+    if (!p->napps) { i = add(R, R_NOTE, -1); snprintf(R->label[i], sizeof R->label[i], "%s", fig_tr("It asked for no apps.")); }
     i = add(R, R_CARD, -1);
     char ip[20], fp[24];
     ip_str(p->peer_ip, ip, sizeof ip);
@@ -323,13 +335,13 @@ static void pair_fill(void)
     lk_fingerprint(p->host_pub, hex);
     (void)d;
     fp_str(hex, fp, sizeof fp);
-    snprintf(R->label[i], sizeof R->label[i], "%s", p->computer[0] ? p->computer : "A computer");
-    snprintf(R->sub[i], sizeof R->sub[i], "%s · key\n%s", ip, fp);
+    snprintf(R->label[i], sizeof R->label[i], "%s", p->computer[0] ? p->computer : fig_tr("A computer"));
+    snprintf(R->sub[i], sizeof R->sub[i], fig_tr("%s · key\n%s"), ip, fp);
     if (link_pair_state() == LP_DECIDE) {
         i = add(R, R_BUTTON, 1);
-        snprintf(R->label[i], sizeof R->label[i], "Don't allow");
+        snprintf(R->label[i], sizeof R->label[i], "%s", fig_tr("Don't allow"));
         R->b[i].icon = FIG_ICON_CLOSE;
-        fig_list_footer(&R->L, -1, "Allow", false);
+        fig_list_footer(&R->L, -1, fig_tr("Allow"), false);
     }
     rows_layout(R);
 }
@@ -349,7 +361,7 @@ static void pair_step(float dt)
     const lk_pair_info_t *p = link_pair_info();
     if (s != pairShown || (listed(s) && p->host_confirmed != pairConfShown)) {
         if (listed(s)) { scroll_t sc = scroll_of(&Pp->L); bool keep = listed(pairShown); pair_fill(); if (keep) scroll_to(&Pp->L, sc); }
-        if (s == LP_PAIRED) { fig_sfx(FIG_SFX_SUCCESS); fig_confirm_show(true, "Connected", NULL); pairedAt = fig_now(); }
+        if (s == LP_PAIRED) { fig_sfx(FIG_SFX_SUCCESS); fig_confirm_show(true, fig_tr("Connected"), NULL); pairedAt = fig_now(); }
         if (s == LP_FAILED && listed(pairShown)) fig_sfx(FIG_SFX_FAILURE);
         pairShown = s; pairConfShown = p->host_confirmed;
     }
@@ -377,14 +389,14 @@ static void pair_draw(const fig_xf_t *f, float a)
         fig_gfx_arc(FIG_X(f, C), FIG_Y(f, C), r, 8 * f->k, a0 + gap, a0 + 2 * PI_F - gap, th->surfaceContainer, a);
         if (left > 0.002f) fig_gfx_arc(FIG_X(f, C), FIG_Y(f, C), r, 8 * f->k, a0 + gap, a0 + gap + (2 * PI_F - 2 * gap) * left, th->primary, a);
         fig_icon(f, FIG_ICON_DEVICES, C, 96, 40, th->primary, a);
-        fig_text_c(&FIG_TYPE_TITLE_MEDIUM, "Pair new device", f, C, 126, th->onSurface, a);
-        const fig_text_layer_t *t = fig_text_layer(&FIG_TYPE_BODY_MEDIUM, "Choose this device on your computer.", 360, 2, FIG_TEXT_CENTER);
+        fig_text_c(&FIG_TYPE_TITLE_MEDIUM, fig_tr("Pair new device"), f, C, 126, th->onSurface, a);
+        const fig_text_layer_t *t = fig_text_layer(&FIG_TYPE_BODY_MEDIUM, fig_tr("Choose this device on your computer."), 360, 2, FIG_TEXT_CENTER);
         fig_layer(t, f, C - 180, 166, th->onSurfaceVariant, a);
         float top = 166 + (t ? t->box_h : 60) + FIG_SPACE_S;
         // the device as the computer lists it, and its address for typing in
         fig_rrect(f, C - 150, top, 300, 92, 46, th->surfaceContainer, a);
         fig_text_c(&FIG_TYPE_TITLE_SMALL, link_device_name(), f, C, top + FIG_SPACE_M, th->onSurface, a);
-        snprintf(line, sizeof line, "%s", link_pair_address()[0] ? link_pair_address() : "Joining the network…");
+        snprintf(line, sizeof line, "%s", link_pair_address()[0] ? link_pair_address() : fig_tr("Joining the network…"));
         fig_text_c(&FIG_TYPE_BODY_SMALL, line, f, C, top + FIG_SPACE_M + 36, th->onSurfaceVariant, a);
         return;
     }
@@ -392,8 +404,8 @@ static void pair_draw(const fig_xf_t *f, float a)
     bool locked = s == LP_LOCKED;
     fig_circle(f, C, 140, 40, th->errorContainer, a);
     fig_icon(f, locked ? FIG_ICON_LOCK : FIG_ICON_CLOSE, C, 140, 40, th->onErrorContainer, a);
-    fig_text_c(&FIG_TYPE_TITLE_MEDIUM, locked ? "Too many tries" : "Not paired", f, C, 196, th->onSurface, a);
-    if (locked) snprintf(line, sizeof line, "Pairing opens again in %d s.", (int)ceilf(link_pair_locked_for()));
+    fig_text_c(&FIG_TYPE_TITLE_MEDIUM, locked ? fig_tr("Too many tries") : fig_tr("Not paired"), f, C, 196, th->onSurface, a);
+    if (locked) snprintf(line, sizeof line, fig_tr("Pairing opens again in %d s."), (int)ceilf(link_pair_locked_for()));
     else snprintf(line, sizeof line, "%s", link_pair_failure());
     fig_layer(fig_text_layer(&FIG_TYPE_BODY_MEDIUM, line, 320, 3, FIG_TEXT_CENTER), f, C - 160, 240, th->onSurfaceVariant, a);
 }
@@ -427,8 +439,8 @@ static const char *pair_edge(int *icon, bool *tonal)
 {
     lp_state_t s = link_pair_state();
     *tonal = true; *icon = -1;
-    if (s == LP_FAILED) return "Try again";
-    if (s == LP_WAITING) return "Cancel";
+    if (s == LP_FAILED) return fig_tr("Try again");
+    if (s == LP_WAITING) return fig_tr("Cancel");
     return NULL;
 }
 static void pair_edge_tap(void)

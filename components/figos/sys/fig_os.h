@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文和英文界面。
 // The OS's own headers, for the OS's sources and for a product built with figOS that needs more than the app API
 // (components/figos/include). Nothing here is API: any of it may change in any release.
 #pragma once
@@ -32,3 +33,6 @@
 #include "textview.h"
 #include "top_bar.h"
 #include "widgets.h"
+
+// 内置应用名随界面语言切换，安装的应用保留自己的名字。
+const char *fig__app_label(const fig_app_t *app);

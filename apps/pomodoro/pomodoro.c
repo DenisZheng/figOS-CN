@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文和英文界面。
 // Pomodoro: focus sessions and breaks in cycles (25 min focus, 5 min break, a 15 min break after every 4th focus), with
 // a count of today's finished sessions. figOS's reference app for a timer that lives on the watch face:
 //   main      a dial that drains (a Time Timer wedge in the phase's colour), the time left under it; Start/Pause as the
@@ -110,7 +111,7 @@ static bool left_get(fig_comp_type_t type, fig_comp_data_t *d)
     d->min = 0; d->max = total(); d->value = remaining();
     if (st.running) d->count_to = st.endsAt;
     else fig_comp_time(d->text, remaining_s());
-    snprintf(d->desc, sizeof d->desc, "%s%s", PH_NAME[st.phase], st.running ? ", running" : ", paused");
+    snprintf(d->desc, sizeof d->desc, st.running ? fig_tr("%s, running") : fig_tr("%s, paused"), fig_tr(PH_NAME[st.phase]));
     return true;
 }
 static bool today_get(fig_comp_type_t type, fig_comp_data_t *d)
@@ -119,7 +120,7 @@ static bool today_get(fig_comp_type_t type, fig_comp_data_t *d)
     d->icon = FIG_ICON_TIMELAPSE;
     d->min = 0; d->max = cfg.goal; d->value = st.today < cfg.goal ? st.today : cfg.goal;
     snprintf(d->text, sizeof d->text, "%d", st.today);
-    snprintf(d->desc, sizeof d->desc, "%d of %d sessions today", st.today, cfg.goal);
+    snprintf(d->desc, sizeof d->desc, fig_tr("%d of %d sessions today"), st.today, cfg.goal);
     d->tint = st.today ? FIG_TINT_NORMAL : FIG_TINT_QUIET;
     return true;
 }
@@ -147,7 +148,7 @@ static void face_follow(void)
     if (ongoing >= 0) { fig_ongoing_end(ongoing); ongoing = -1; }
     if (st.running)
         ongoing = fig_ongoing_start(&POMODORO_APP, &(fig_ongoing_t){ .icon = st.phase == PH_FOCUS ? FIG_ICON_TIMELAPSE : FIG_ICON_COFFEE, .progress = remaining() / total(),
-            .status = st.phase == PH_FOCUS ? "Focus %T" : "Break %T", .count_to = st.endsAt, .same_as = "pomodoro.left" });
+            .status = st.phase == PH_FOCUS ? fig_tr("Focus %T") : fig_tr("Break %T"), .count_to = st.endsAt, .same_as = "pomodoro.left" });
 }
 
 // ===== a phase ends =====
@@ -164,7 +165,8 @@ static void open_main(void *data)
 
 static void phase_done(void)
 {
-    char title[32], text[64];
+    const char *title;
+    char text[64];
     phase_t was = st.phase, next;
     if (was == PH_FOCUS) {
         roll_day();
@@ -173,13 +175,13 @@ static void phase_done(void)
         if (!st.day) st.day = today_key();
         st.cycleDone++;
         next = st.cycleDone >= cfg.every ? PH_LONG : PH_SHORT;
-        snprintf(title, sizeof title, "Focus done");
-        snprintf(text, sizeof text, "%d today. Time for a %d min %s.", st.today, cfg.len[next], next == PH_LONG ? "long break" : "break");
+        title = fig_tr("Focus done");
+        snprintf(text, sizeof text, fig_tr("%d today. Time for a %d min %s."), st.today, cfg.len[next], next == PH_LONG ? fig_tr("long break") : fig_tr("break"));
     } else {
         if (was == PH_LONG || st.cycleDone >= cfg.every) st.cycleDone = 0;
         next = PH_FOCUS;
-        snprintf(title, sizeof title, "Break over");
-        snprintf(text, sizeof text, "Focus %d of %d is ready (%d min).", st.cycleDone + 1, cfg.every, cfg.len[PH_FOCUS]);
+        title = fig_tr("Break over");
+        snprintf(text, sizeof text, fig_tr("Focus %d of %d is ready (%d min)."), st.cycleDone + 1, cfg.every, cfg.len[PH_FOCUS]);
     }
     set_phase(next, cfg.autoNext);
     st.ringing = true; st.rings = 0; st.nextRing = fig_now();
@@ -212,9 +214,9 @@ static int menu_count(void) { return PH_N; }
 static void menu_item(int i, fig_menu_item_t *out)
 {
     static char sub[PH_N][24];
-    if (i == PH_FOCUS) snprintf(sub[i], sizeof sub[i], "%d min · %d/%d", cfg.len[i], st.cycleDone + 1, cfg.every);
-    else snprintf(sub[i], sizeof sub[i], "%d min", cfg.len[i]);
-    out->label = PH_NAME[i]; out->sub = sub[i];
+    if (i == PH_FOCUS) snprintf(sub[i], sizeof sub[i], fig_tr("%d min · %d/%d"), cfg.len[i], st.cycleDone + 1, cfg.every);
+    else snprintf(sub[i], sizeof sub[i], fig_tr("%d min"), cfg.len[i]);
+    out->label = fig_tr(PH_NAME[i]); out->sub = sub[i];
     out->icon = i == PH_FOCUS ? FIG_ICON_TIMELAPSE : FIG_ICON_COFFEE;
     out->checked = (int)st.phase == i;
 }
@@ -234,7 +236,7 @@ static fig_top_bar_t bar;
 static const fig_top_bar_t *bar_now(void)
 {
     bar = (fig_top_bar_t){ .n = 2, .slot = {
-        { .kind = FIG_SLOT_BLIND, .icon = st.phase == PH_FOCUS ? FIG_ICON_TIMELAPSE : FIG_ICON_COFFEE, .label = PH_SHORT_NAME[st.phase], .menu = &MENU },
+        { .kind = FIG_SLOT_BLIND, .icon = st.phase == PH_FOCUS ? FIG_ICON_TIMELAPSE : FIG_ICON_COFFEE, .label = fig_tr(PH_SHORT_NAME[st.phase]), .menu = &MENU },
         { .kind = FIG_SLOT_TIME } } };
     return &bar;
 }
@@ -290,9 +292,9 @@ static const char *main_edge(int *icon, bool *tonal)
     // labels alone, in every state (an icon that comes and goes with the label's length would flicker: "Resume" and
     // its icon don't fit the content window together)
     *icon = -1; *tonal = st.running;
-    if (st.running) return "Pause";
-    if (st.left < total() - 0.5f && st.left > 0) return "Resume";
-    return "Start";
+    if (st.running) return fig_tr("Pause");
+    if (st.left < total() - 0.5f && st.left > 0) return fig_tr("Resume");
+    return fig_tr("Start");
 }
 static void main_press(float x, float y, bool down)
 {
@@ -307,13 +309,13 @@ static const fig_screen_t MAIN = { .name = "pomodoro", .app = &POMODORO_APP, .ti
 // ===== Settings: a submenu of the phase blind (its rows come down in place, "‹ Back" above them; nothing is pushed):
 // each length a submenu of its values (radio rows), the auto start a switch =====
 
-typedef struct { const char *label; int *v; int lo, hi, step; const char *unit, *key; } knob_t;
+typedef struct { const char *label; int *v; int lo, hi, step; const char *format, *key; } knob_t;
 static const knob_t KNOBS[] = {
-    { "Focus", &cfg.len[PH_FOCUS], 5, 90, 5, "min", "pom.focus" },
-    { "Short break", &cfg.len[PH_SHORT], 1, 30, 1, "min", "pom.short" },
-    { "Long break", &cfg.len[PH_LONG], 5, 60, 5, "min", "pom.long" },
-    { "Long break after", &cfg.every, 2, 8, 1, "sessions", "pom.every" },
-    { "Daily goal", &cfg.goal, 1, 16, 1, "sessions", "pom.goal" },
+    { "Focus", &cfg.len[PH_FOCUS], 5, 90, 5, "%d min", "pom.focus" },
+    { "Short break", &cfg.len[PH_SHORT], 1, 30, 1, "%d min", "pom.short" },
+    { "Long break", &cfg.len[PH_LONG], 5, 60, 5, "%d min", "pom.long" },
+    { "Long break after", &cfg.every, 2, 8, 1, "%d sessions", "pom.every" },
+    { "Daily goal", &cfg.goal, 1, 16, 1, "%d sessions", "pom.goal" },
 };
 #define NK (int)(sizeof KNOBS / sizeof KNOBS[0])
 
@@ -324,7 +326,7 @@ static void k_item(int k, int i, fig_menu_item_t *o)
 {
     int v = KNOBS[k].lo + i * KNOBS[k].step;
     if (!kvals && !(kvals = heap_caps_calloc(32, sizeof *kvals, MALLOC_CAP_SPIRAM))) return;
-    snprintf(kvals[i & 31], sizeof kvals[0], "%d %s", v, KNOBS[k].unit);
+    snprintf(kvals[i & 31], sizeof kvals[0], fig_tr(KNOBS[k].format), v);
     o->label = kvals[i & 31]; o->kind = FIG_MENU_CHOICE; o->checked = v == *KNOBS[k].v;
 }
 static void k_pick(int k, int i)
@@ -354,9 +356,9 @@ static int set_count(void) { return NK + 1; }
 static void set_item(int i, fig_menu_item_t *o)
 {
     if (i < NK) {
-        snprintf(ksubs[i], sizeof ksubs[i], "%d %s", *KNOBS[i].v, KNOBS[i].unit);
-        o->label = KNOBS[i].label; o->sub = ksubs[i]; o->kind = FIG_MENU_SUBMENU; o->submenu = &KMENU[i];
-    } else { o->label = "Start next on its own"; o->kind = FIG_MENU_SWITCH; o->on = cfg.autoNext; o->apart = true; }
+        snprintf(ksubs[i], sizeof ksubs[i], fig_tr(KNOBS[i].format), *KNOBS[i].v);
+        o->label = fig_tr(KNOBS[i].label); o->sub = ksubs[i]; o->kind = FIG_MENU_SUBMENU; o->submenu = &KMENU[i];
+    } else { o->label = fig_tr("Start next on its own"); o->kind = FIG_MENU_SWITCH; o->on = cfg.autoNext; o->apart = true; }
 }
 static void set_pick(int i) { if (i == NK) { cfg.autoNext = !cfg.autoNext; save_int("pom.auto", cfg.autoNext); } }
 static const fig_menu_t SETTINGS_M = { .app = &POMODORO_APP, .title = "Settings", .count = set_count,
@@ -373,7 +375,7 @@ static void tile_draw(const fig_xf_t *f, float a)
     int s = remaining_s();
     char big[16], sub[40];
     snprintf(big, sizeof big, "%d:%02d", s / 60, s % 60);
-    snprintf(sub, sizeof sub, "%s · %d today", PH_NAME[st.phase], st.today);
+    snprintf(sub, sizeof sub, fig_tr("%s · %d today"), fig_tr(PH_NAME[st.phase]), st.today);
     fig_text_mid(&FIG_TYPE_NUMERAL_SMALL, big, f, FIG_REF_C, 282, th->onSurface, a);
     fig_text_mid(&FIG_TYPE_BODY_SMALL, sub, f, FIG_REF_C, 322, th->onSurfaceVariant, a);
 }

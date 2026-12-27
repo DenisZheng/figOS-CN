@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文和英文界面。
 // 2048: slide the tiles; two of the same number merge into their sum; reach 2048. The game logic follows Gabriele
 // Cirulli's 2048 (MIT; README Credits), written again here in C. figOS's reference app for a game:
 //   - a 4 × 4 board with every cell whole inside the round glass and below TimeText, drawn only from state, so a
@@ -305,10 +306,10 @@ static void game_draw(const fig_xf_t *f, float a)
     float o = overA.value;
     board_draw(f, a, 1 - 0.9f * o);                     // the board recedes to 10 % behind the result
     if (o > 0.01f) {
-        fig_text_c(&FIG_TYPE_TITLE_MEDIUM, "Game over", f, C, 120, th->onSurface, a * o);
+        fig_text_c(&FIG_TYPE_TITLE_MEDIUM, fig_tr("Game over"), f, C, 120, th->onSurface, a * o);
         char s[24], b[24];
         snprintf(s, sizeof s, "%d", score);
-        snprintf(b, sizeof b, "Best %d", best);
+        snprintf(b, sizeof b, fig_tr("Best %d"), best);
         fig_text_c(&FIG_TYPE_NUMERAL_MEDIUM, s, f, C, 164, th->primary, a * o);
         fig_text_c(&FIG_TYPE_BODY_MEDIUM, b, f, C, 256, th->onSurfaceVariant, a * o);
     }
@@ -320,7 +321,7 @@ static const char *game_edge(int *icon, bool *tonal)
     // the label alone: icon and label together don't fit the EdgeButton's content window (2026-10-17: the
     // icon and its spacing were cramped); the OS would drop the icon anyway (fig_edge_layout)
     *icon = -1; *tonal = false;
-    return "New game";
+    return fig_tr("New game");
 }
 static void game_edge_tap(void) { new_game(); }
 
@@ -355,7 +356,7 @@ static void swiped(int dr, int dc)
     if (move(dr, dc)) {
         fig_sfx(FIG_SFX_CLICK);
         lights(true);
-        if (won && !keepPlaying) { keepPlaying = true; fig_confirm_show(true, "2048!", &TILES_APP); fig_sfx(FIG_SFX_SUCCESS); }
+        if (won && !keepPlaying) { keepPlaying = true; fig_confirm_show(true, fig_tr("2048!"), &TILES_APP); fig_sfx(FIG_SFX_SUCCESS); }
         if (over) fig_sfx(FIG_SFX_FAILURE);
     }
 }
@@ -378,8 +379,8 @@ static bool game_top(void)
     fig_sfx(FIG_SFX_CLICK);
     if (over || score == 0) { new_game(); return true; }
     static char text[64];
-    snprintf(text, sizeof text, "This game's score, %d, won't be kept.", score);
-    fig_alert_open(&(fig_alert_t){ .app = &TILES_APP, .icon = FIG_ICON_RESTART, .title = "New game?", .text = text,
+    snprintf(text, sizeof text, fig_tr("This game's score, %d, won't be kept."), score);
+    fig_alert_open(&(fig_alert_t){ .app = &TILES_APP, .icon = FIG_ICON_RESTART, .title = fig_tr("New game?"), .text = text,
                                    .on_confirm = new_yes });
     return true;
 }
@@ -391,7 +392,7 @@ static const fig_top_bar_t *bar_now(void)
     static fig_top_bar_t b;
     const char *s = lead();
     if (!s) return NULL;
-    b = (fig_top_bar_t){ .n = 1, .slot = { { .kind = FIG_SLOT_STATUS, .icon = -1, .label = s, .a11y = "Score" } } };
+    b = (fig_top_bar_t){ .n = 1, .slot = { { .kind = FIG_SLOT_STATUS, .icon = -1, .label = s, .a11y = fig_tr("Score") } } };
     return &b;
 }
 

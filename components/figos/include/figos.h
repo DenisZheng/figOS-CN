@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文和英文界面。
 // figOS: a small-screen OS for the ESP32-S3 AMOLED board, looking and moving like Wear OS 6
 // (Material 3 Expressive). Apps register here and get the OS's services and its UI toolkit.
 //
@@ -35,6 +36,7 @@
 #include "fig_perm.h"
 #include "fig_store.h"
 #include "fig_settings.h"
+#include "fig_i18n.h"
 #include "fig_imu.h"
 #include "fig_http.h"
 #include "fig_place.h"

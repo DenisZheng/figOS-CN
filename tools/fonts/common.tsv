@@ -1,0 +1,179 @@
+%d AM	上午 %d 点	上午 %d 點
+%d PM	下午 %d 点	下午 %d 點
+%d h	%d 小时	%d 小時
+%d min timer	%d 分钟计时器	%d 分鐘計時器
+%d min · %d/%d	%d 分钟 · %d/%d	%d 分鐘 · %d/%d
+%d need you	%d 条通知	%d 則通知
+%d of %d sessions today	今天已完成 %d/%d 个专注时段	今天已完成 %d/%d 個專注時段
+%d today. Time for a %d min %s.	今天已完成 %d 次。休息 %d 分钟：%s。	今天已完成 %d 次。休息 %d 分鐘：%s。
+%d zones	%d 个时区	%d 個時區
+%d-%d-%d %s	%d-%d-%d %s	%d-%d-%d %s
+%d:%02d timer	%d:%02d 计时器	%d:%02d 計時器
+%dh%02d	%d 小时 %02d 分	%d 小時 %02d 分
+%s %d:%02d	%s %d:%02d	%s %d:%02d
+%s %s, %s	%s %s，%s	%s %s，%s
+%s didn't let this device in	%s 未允许此设备连接	%s 不允許此裝置連線
+%s isn't running on %s	%s 未在 %s 上运行	%s 未在 %s 上執行
+%s may be asleep	%s 可能处于睡眠状态	%s 可能處於睡眠狀態
+%s may be busy, or the Wi-Fi is weak here.	%s 可能正忙，或此处 Wi-Fi 信号较弱。	%s 可能正忙，或此處 Wi-Fi 訊號較弱。
+%s on %s	%s，位于 %s	%s，位於 %s
+%s slot	%s位置	%s位置
+%s stopped answering	%s 已停止响应	%s 已停止回應
+%s · %d today	%s · 今天第 %d 次	%s · 今天第 %d 次
+%s · Rings %s %02d:%02d	%s · 将于 %s %02d:%02d 响铃	%s · 將於 %s %02d:%02d 響鈴
+%s · Rings at %02d:%02d	%s · 将于 %02d:%02d 响铃	%s · 將於 %02d:%02d 響鈴
+%s · Rings in %d h %d min	%s · 将于 %d 小时 %d 分钟后响铃	%s · 將於 %d 小時 %d 分鐘後響鈴
+%s · connected	%s · 已连接	%s · 已連線
+%s · daylight saving	%s · 夏令时	%s · 日光節約時間
+%s, paused	%s，已暂停	%s，已暫停
+%s, running	%s，正在运行	%s，正在執行
+%sLevel	%s水平	%s水平
+, charging	，充电中	，充電中
+1 needs you	1 条通知	1 則通知
+2048!	2048！	2048！
+24-hour clock	24 小时制	24 小時制
+A power loss clears it.	断电后将清除。	斷電後會清除。
+A restart keeps it; a power loss clears it.	重启后保留，断电后清除。	重新啟動後會保留，斷電後會清除。
+AM	上午	上午
+AM or PM	上午或下午	上午或下午
+Again	再来一次	再玩一次
+Alarm	闹钟	鬧鐘
+Allow %s to use the microphone?	允许 %s 使用麦克风吗？	允許 %s 使用麥克風嗎？
+BEST	最佳	最佳
+Battery %d%%%s	电量 %d%%%s	電量 %d%%%s
+Best %d	最佳成绩 %d	最佳成績 %d
+Best %s	最佳成绩 %s	最佳成績 %s
+Break %T	休息 %T	休息 %T
+Break over	休息结束	休息結束
+CC BY 4.0	知识共享署名 4.0	創用 CC 姓名標示 4.0
+Calibrate	校准	校準
+Calibrated	校准完成	校準完成
+Clear	晴	晴朗
+Clear all	全部清除	全部清除
+Clear zero?	清除水平校准？	清除水平校準？
+Cloudy	多云	多雲
+Date	日期	日期
+Drag round the rim to guard it. Tap to slow time.	沿圆周拖动来防守，轻点可减慢时间。	沿圓周拖曳來防守，點一下可減慢時間。
+Drizzle	毛毛雨	毛毛雨
+Edge	边缘	邊緣
+Edit	编辑	編輯
+End the tour?	结束教程？	結束教學？
+Entry %02d	第 %02d 项	第 %02d 項
+Fahrenheit	华氏度	華氏溫度
+Flat	平放	平放
+Focus %T	专注 %T	專注 %T
+Focus %d of %d is ready (%d min).	第 %d/%d 个专注时段已就绪（%d 分钟）。	第 %d/%d 個專注時段已就緒（%d 分鐘）。
+Focus done	专注结束	專注結束
+Fog	雾	霧
+From the computer on USB. Wi-Fi replaces it when it connects.	通过 USB 从电脑获取。连接 Wi-Fi 后会改用网络时间。	透過 USB 從電腦取得。連上 Wi-Fi 後會改用網路時間。
+From the internet over Wi-Fi, checked every hour.	通过 Wi-Fi 获取网络时间，每小时校准一次。	透過 Wi-Fi 取得網路時間，每小時校準一次。
+Game over	游戏结束	遊戲結束
+Get louder	逐渐增大音量	逐漸增大音量
+Getting the weather	正在获取天气	正在取得天氣
+Grid view	网格视图	網格檢視
+H %s  L %s	最高 %s  最低 %s	最高 %s  最低 %s
+Held	已锁定	已鎖定
+Held 	已锁定：	已鎖定：
+Home and the top button open %s. Change it in Settings, Apps.	主页和顶部按键会打开 %s。可在“设置”>“应用”中更改。	主畫面和上方按鈕會開啟 %s。可在「設定」>「應用程式」中變更。
+If this device was forgotten on the Mac, pair again in Connected devices.	如果已在 Mac 上移除此设备，请前往“已连接的设备”重新配对。	如果已在 Mac 上移除此裝置，請前往「已連線的裝置」重新配對。
+It needs updating on your Mac.	需要在 Mac 上更新。	需要在 Mac 上更新。
+Joined to %s, but nothing answers. Joining again.	已连接到 %s，但没有收到响应。正在重新连接。	已連線到 %s，但沒有收到回應。正在重新連線。
+Joining again. If it doesn't, check Settings › Wi-Fi.	正在重试连接。如果仍然失败，请检查“设置”>“Wi-Fi”。	正在重新連線。如果仍然失敗，請檢查「設定」>「Wi-Fi」。
+Kept through a restart.	重启后仍会保留。	重新啟動後仍會保留。
+Kept through a restart. A power loss clears it.	重启后保留，断电后清除。	重新啟動後會保留，斷電後會清除。
+Lay the device on a surface you know is level.	将设备放在已确认水平的表面上。	將裝置放在已確認水平的表面上。
+Let %s reach %s in Connected devices.	请在“已连接的设备”中允许 %s 访问 %s。	請在「已連線的裝置」中允許 %s 存取 %s。
+Level %d	第 %d 关	第 %d 關
+Level %d again	重新开始第 %d 关	重新開始第 %d 關
+Level reads against the device's own flat again.	水平仪将重新以设备自身的平面为基准。	水平儀會重新以裝置本身的平面為基準。
+Lock	锁定	鎖定
+Mostly clear	大致晴朗	大致晴朗
+New best	新纪录	新紀錄
+New game	新游戏	新遊戲
+New game?	开始新游戏？	開始新遊戲？
+Next	下一步	下一步
+Next level	下一关	下一關
+No data yet	暂无数据	尚無資料
+No daylight saving	无夏令时	無日光節約時間
+No motion sensor	没有运动传感器	沒有動態感測器
+No notifications	没有通知	沒有通知
+No reading	没有读数	沒有讀數
+Not on the same Wi-Fi as %s	未连接到 %s 所在的同一 Wi-Fi 网络	未連線到 %s 所在的同一 Wi-Fi 網路
+Not set	未设置	未設定
+Nothing	无	無
+Notifications	通知	通知
+Only while you ask it to, with the mic shown at the top.	仅在你主动使用时开启，顶部会显示麦克风状态。	僅在你主動使用時開啟，頂端會顯示麥克風狀態。
+Open it on your Mac.	请在 Mac 上打开。	請在 Mac 上開啟。
+Open it, and turn on Start at Login in its menu.	打开应用，并在菜单中启用“登录时启动”。	開啟應用，並在選單中啟用「登入時啟動」。
+Open-Meteo	Open-Meteo	Open-Meteo
+Orbit	轨道	軌道
+Out of date	信息已过期	資訊已過期
+PM	下午	下午
+Pair your Mac	与 Mac 配对	與 Mac 配對
+Partly cloudy	局部多云	局部多雲
+Pause	暂停	暫停
+Paused	已暂停	已暫停
+Rain	雨	雨
+Reading the sensor	正在读取传感器	正在讀取感測器
+Refresh now	立即刷新	立即重新整理
+Restarting	正在重启	正在重新啟動
+Resume	继续	繼續
+Run %s's host on your Mac, then pair it.	先在 Mac 上运行 %s 主机程序，然后配对。	先在 Mac 上執行 %s 主機程式，然後配對。
+Running	运行中	執行中
+Score	得分	分數
+Send this device's logs to %s?	将此设备的日志发送给 %s？	要將此裝置的記錄傳送給 %s 嗎？
+Set by hand at %s. It can drift; Wi-Fi replaces it when it connects.	手动设置于 %s。时间可能有偏差；连接 Wi-Fi 后会改用网络时间。	手動設定於 %s。時間可能有誤差；連上 Wi-Fi 後會改用網路時間。
+Set by latitude and longitude	按经纬度设置	依經緯度設定
+Set up Wi-Fi in Settings.	请在“设置”中配置 Wi-Fi。	請在「設定」中設定 Wi-Fi。
+Set zero?	设置水平基准？	設定水平基準？
+Settings › Gestures runs it again.	可以在“设置”>“手势”中重新查看。	可以在「設定」>「手勢」中重新查看。
+Showers	阵雨	陣雨
+Skip	跳过	略過
+Snow	雪	雪
+Snow showers	阵雪	陣雪
+Stand the device on an edge you know is level.	将设备的一条已知水平的边缘立起。	將裝置已知水平的一側立起。
+Start	开始	開始
+Start %s on your Mac.	请在 Mac 上启动 %s。	請在 Mac 上啟動 %s。
+Start next on its own	自动开始下一阶段	自動開始下一階段
+Stopwatch	秒表	碼錶
+Stopwatch, running	秒表运行中	碼錶執行中
+TIME NOT SET	时间未设置	時間未設定
+Tap a slot	轻点一个位置	點選一個位置
+Test the sound	测试声音	測試音效
+This device has no clock battery, so a power loss clears the time. Wi-Fi sets it again, or set it below.	此设备没有时钟电池，断电会清除时间。连接 Wi-Fi 后会自动校准，也可在下方手动设置。	此裝置沒有時鐘電池，斷電會清除時間。連上 Wi-Fi 後會自動校準，也可在下方手動設定。
+This device is on %s. Join the Mac's Wi-Fi, or move the Mac to this one.	此设备连接的是 %s。请让 Mac 连接同一 Wi-Fi 网络，或将此设备切换到 Mac 的网络。	此裝置連線至 %s。請讓 Mac 連線至相同 Wi-Fi 網路，或將此裝置切換到 Mac 的網路。
+This device isn't on Wi-Fi	此设备未连接 Wi-Fi	此裝置未連線 Wi-Fi
+This game's score, %d, won't be kept.	当前得分为 %d，开始新游戏后将不会保留。	目前分數為 %d，開始新遊戲後將不會保留。
+Thunderstorm	雷雨	雷雨
+Time	时间	時間
+Time zone	时区	時區
+Time's up	时间到	時間到
+Timer	计时器	計時器
+Timer %T	计时器 %T	計時器 %T
+Timer, done	计时结束	計時結束
+Timer, paused	计时器已暂停	計時器已暫停
+Timer, running	计时器运行中	計時器執行中
+Trying to wake it…	正在尝试唤醒…	正在嘗試喚醒…
+Turn the board to guard the rim. Tap to slow time.	转动设备在边缘防守，轻点可减慢时间。	轉動裝置在邊緣防守，點一下可減慢時間。
+Turn to guard the rim. Tap to slow time.	转动旋钮在边缘防守，轻点可减慢时间。	轉動旋鈕在邊緣防守，點一下可減慢時間。
+Turn to set	转动以设置	轉動以設定
+Turning off	正在关机	正在關機
+UTC · none chosen	UTC · 尚未选择	UTC · 尚未選取
+Updated %d:%02d	更新于 %d:%02d	更新於 %d:%02d
+Updating	正在更新	正在更新
+Use %s as the face?	将 %s 设为表盘？	要將 %s 設為錶面嗎？
+Wake it (a key, or open the lid), then tap Wake.	按任意键或打开上盖唤醒，然后轻点“唤醒”。	按任意鍵或打開上蓋喚醒，然後點選「喚醒」。
+What the system and apps did lately, passwords and keys taken out. For the next 10 minutes.	最近系统和应用的活动记录，已移除密码和密钥。分享有效期为 10 分钟。	最近系統和應用程式的活動記錄，已移除密碼和金鑰。分享有效期為 10 分鐘。
+Wi-Fi isn't working here	此处 Wi-Fi 无法使用	此處 Wi-Fi 無法使用
+Wi-Fi not connected	Wi-Fi 未连接	Wi-Fi 未連線
+Year	年	年
+Zero cleared	已清除水平基准	已清除水平基準
+Zero set	已设置水平基准	已設定水平基準
+Zero the tilt	校准水平	校準水平
+another Wi-Fi	其他 Wi-Fi 网络	其他 Wi-Fi 網路
+break	休息	休息
+long break	长休息	長休息
+now	刚刚	剛剛
+of %d:%02d	共 %d:%02d	共 %d:%02d
+this app	此应用	此應用程式
+your Mac	你的 Mac	你的 Mac

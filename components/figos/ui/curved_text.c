@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文字库支持。
 #include "sem.h"
 #include "fig_os.h"
 #include "curved_text.h"
@@ -202,6 +203,23 @@ static metrics_t metrics(const fig_curved_style_t *st)
     return m;
 }
 
+static float advance(int *id, const metrics_t *m, uint32_t cp)
+{
+    stbtt_fontinfo *fi = font(*id);
+    float scale = m->sc;
+    if (cp >= 0x100 && !stbtt_FindGlyphIndex(fi, cp)) {
+        int fallback = text_cjk_font(cp);
+        if (fallback >= 0) {
+            *id = fallback;
+            fi = font(fallback);
+            scale = stbtt_ScaleForMappingEmToPixels(fi, m->size4 / 4.0f);
+        }
+    }
+    int adv, lsb;
+    stbtt_GetCodepointHMetrics(fi, (int)cp, &adv, &lsb);
+    return adv * scale;
+}
+
 static float width(const fig_curved_style_t *st, const metrics_t *m, const char *s, const char *end)
 {
     stbtt_fontinfo *fi = font(st->font);
@@ -210,9 +228,8 @@ static float width(const fig_curved_style_t *st, const metrics_t *m, const char 
     while (*s && (!end || s < end)) {
         uint32_t cp = utf8(&s);
         if (prev) pen += stbtt_GetCodepointKernAdvance(fi, (int)prev, (int)cp) * m->sc + st->spacing;
-        int adv, lsb;
-        stbtt_GetCodepointHMetrics(fi, (int)cp, &adv, &lsb);
-        pen += adv * m->sc;
+        int id = st->font;
+        pen += advance(&id, m, cp);
         prev = cp;
     }
     return pen;
@@ -285,9 +302,8 @@ void fig_curved_draw(const fig_curved_style_t *st, const char *text, fig_color_t
     while (*s) {
         uint32_t cp = utf8(&s);
         if (prev) pen += stbtt_GetCodepointKernAdvance(fi, (int)prev, (int)cp) * m.sc + st->spacing;
-        int adv_u, lsb;
-        stbtt_GetCodepointHMetrics(fi, (int)cp, &adv_u, &lsb);
-        float adv = adv_u * m.sc;
+        int id = st->font;
+        float adv = advance(&id, &m, cp);
         // the glyph's middle on the baseline circle, and the tangent there
         float th = th0 + dir * (pen + adv / 2) / m.rb;
         float phi = th + dir * (PI / 2);
@@ -300,7 +316,7 @@ void fig_curved_draw(const fig_curved_style_t *st, const char *text, fig_color_t
             int sx = (int)lroundf((ox - ix) * 4), sy = (int)lroundf((oy - iy) * 4);
             if (sx == 4) { sx = 0; ix++; }
             if (sy == 4) { sy = 0; iy++; }
-            blit(glyph(st->font, m.size4, cp, ab, sx, sy), ix, iy, cr, cg, cb, a256);
+            blit(glyph(id, m.size4, cp, ab, sx, sy), ix, iy, cr, cg, cb, a256);
         }
         pen += adv;
         prev = cp;

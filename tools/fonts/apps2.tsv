@@ -1,0 +1,314 @@
+Controller	控制器	控制器
+Asks first	执行前确认	執行前確認
+Not done	未完成	未完成
+The Mac couldn't do it.	Mac 无法完成此操作。	Mac 無法完成此操作。
+Done · %.0f ms	已完成 · %.0f 毫秒	已完成 · %.0f 毫秒
+Didn't hear back from your Mac	Mac 未响应	Mac 沒有回應
+It may have done it or not. Check the Mac before you press again.	无法确定操作是否已执行。再次按下前，请先检查 Mac。	無法確定是否已執行操作。再次按下前，請先檢查 Mac。
+Nothing was sent. %s	未发送任何内容。%s	未傳送任何內容。%s
+Mac busy	Mac 正忙	Mac 忙碌中
+Opened on Mac	已在 Mac 上打开	已在 Mac 上開啟
+Not opened	未打开	未開啟
+%s?	%s？	%s？
+This runs on your Mac.	此操作将在 Mac 上执行。	此操作將在 Mac 上執行。
+Connected	已连接	已連線
+Not connected	未连接	未連線
+Macs	Mac 列表	Mac 列表
+Mac	Mac	Mac
+%d action	%d 个操作	%d 個操作
+%d actions	%d 个操作	%d 個操作
+No Mac	无 Mac	沒有 Mac
+Deck	控制面板	控制面板
+Automation is off	自动化已关闭	自動化已關閉
+Accessibility is off	辅助功能已关闭	輔助使用已關閉
+Open on Mac	在 Mac 上打开	在 Mac 上開啟
+Opening…	正在打开…	正在開啟…
+%s and %s	%s和%s	%s和%s
+Dial	旋钮	旋鈕
+In %s	在 %s 中	在 %s 中
+Sending…	正在发送…	正在傳送…
+Refresh	刷新	重新整理
+Control your Mac	控制你的 Mac	控制你的 Mac
+Run the Controller host on your Mac, then pair it.	在 Mac 上运行控制器主机程序，然后配对。	在 Mac 上執行控制器主機程式，然後配對。
+Let %s reach Controller in Connected devices.	在“已连接的设备”中允许 %s 访问控制器。	在「已連線的裝置」中允許 %s 存取控制器。
+the host app	主机应用	主機 App
+Not allowed yet	尚未允许	尚未允許
+Getting the deck…	正在获取控制面板…	正在取得控制面板…
+Not turned on	尚未启用	尚未啟用
+Turn on this device in the Controller host on the Mac.	在 Mac 的控制器主机程序中启用此设备。	請在 Mac 的控制器主機程式中啟用此裝置。
+Pair	配对	配對
+Allow	允许	允許
+%d	%d	%d
+Pair a Mac	配对 Mac	配對 Mac
+Run the Controller host on your Mac first	请先在 Mac 上运行控制器主机程序	請先在 Mac 上執行控制器主機程式
+Reload the deck	重新加载控制面板	重新載入控制面板
+Your Mac isn't connected	Mac 未连接	Mac 尚未連線
+Last press: %.0f ms there and back	上次按下：往返 %.0f 毫秒	上次按下：往返 %.0f 毫秒
+No press yet	尚未按下	尚未按下
+Speed	速度	速度
+Settings	设置	設定
+Notes	笔记	筆記
+%02d:%02d	%02d:%02d	%02d:%02d
+Sun	周日	週日
+Mon	周一	週一
+Tue	周二	週二
+Wed	周三	週三
+Thu	周四	週四
+Fri	周五	週五
+Sat	周六	週六
+%d Jan	1月%d日	1月%d日
+%d Feb	2月%d日	2月%d日
+%d Mar	3月%d日	3月%d日
+%d Apr	4月%d日	4月%d日
+%d May	5月%d日	5月%d日
+%d Jun	6月%d日	6月%d日
+%d Jul	7月%d日	7月%d日
+%d Aug	8月%d日	8月%d日
+%d Sep	9月%d日	9月%d日
+%d Oct	10月%d日	10月%d日
+%d Nov	11月%d日	11月%d日
+%d Dec	12月%d日	12月%d日
+Microphone off in Settings › Apps	麦克风已在设置 › 应用中关闭	麥克風已在設定 › App 中關閉
+The microphone is busy	麦克风正被占用	麥克風使用中
+Deleted · Undo	已删除 · 撤销	已刪除 · 復原
+Deleted	已删除	已刪除
+Nothing recorded	未录到声音	沒有錄到聲音
+Not saved: storage full	存储空间已满，未保存	儲存空間已滿，未儲存
+%d:%02d	%d:%02d	%d:%02d
+of 0:30	上限 0:30	上限 0:30
+Quick note	快速笔记	快速筆記
+Voice note · %d:%02d	语音笔记 · %d:%02d	語音筆記 · %d:%02d
+Saving	正在保存	正在儲存
+Saved here, waiting for your Mac	已存至本机，等待 Mac 连接	已存到本機，等待 Mac 連線
+Transcribing on Mac	正在 Mac 上转写	正在 Mac 上轉錄
+Untitled	无标题	無標題
+No notes yet	还没有笔记	還沒有筆記
+Tap Quick note and talk. Notes in Apple Notes › figOS show up here too.	轻点“快速笔记”后说话。Apple 备忘录 › figOS 中的笔记也会显示在这里。	點一下「快速筆記」後說話。Apple 備忘錄 › figOS 裡的筆記也會顯示在這裡。
+Notes can't save yet	暂时无法保存笔记	暫時無法儲存筆記
+Notes on your Mac	Mac 上的笔记	Mac 上的筆記
+Run the Notes host on your Mac, then pair it.	在 Mac 上运行笔记主机程序，然后配对。	在 Mac 上執行筆記主機程式，然後配對。
+Let the Notes host reach Notes in Connected devices.	在“已连接的设备”中允许笔记主机程序访问笔记。	在「已連線的裝置」中允許筆記主機程式存取筆記。
+%s · Made on the Mac	%s · 在 Mac 上创建	%s · 在 Mac 上建立
+Made on the Mac	在 Mac 上创建	在 Mac 上建立
+The note changed: say it again	笔记已更改，请再说一次	筆記已變更，請再說一次
+Not on your Mac any more	Mac 上已没有这条笔记	Mac 上已沒有這則筆記
+Your Mac isn't answering	Mac 未响应	Mac 沒有回應
+Too long to edit here	笔记过长，无法在此编辑	筆記太長，無法在此編輯
+Opened in part: read only	仅打开部分内容，只读	僅開啟部分內容，唯讀
+Edit it on your Mac	请在 Mac 上编辑	請在 Mac 上編輯
+Opening the note	正在打开笔记	正在開啟筆記
+Now hold the mic to talk	现在按住麦克风说话	現在按住麥克風說話
+Not sent: storage full	存储空间已满，未发送	儲存空間已滿，未傳送
+Waiting for your Mac	正在等待 Mac	正在等待 Mac
+Didn't hear anything	未听到声音	沒有聽到聲音
+Your Mac is writing it up	Mac 正在整理笔记	Mac 正在整理筆記
+Edit not saved yet: storage full	存储空间已满，修改尚未保存	儲存空間已滿，尚未儲存變更
+Your Mac's Notes, when it answers	Mac 响应后存至备忘录	Mac 回應後存到備忘錄
+On your Mac (Apple Intelligence)	在 Mac 上（Apple 智能）	在 Mac 上（Apple Intelligence）
+On your Mac (rules)	在 Mac 上（按规则）	在 Mac 上（依規則）
+Your Mac's, when it answers	Mac 响应后处理	Mac 回應後處理
+The words as heard	保留原话	保留原話
+Allowed while you talk	说话时允许	說話時允許
+Not allowed: Settings › Apps	未允许：设置 › 应用	未允許：設定 › App
+Where notes go	笔记保存位置	筆記儲存位置
+Show Mac notes	显示 Mac 上的笔记	顯示 Mac 上的筆記
+Read only	只读	唯讀
+Clean up dictation	整理听写内容	整理聽寫內容
+Microphone	麦克风	麥克風
+Changed on your Mac	已在 Mac 上更改	已在 Mac 上變更
+Deleted on your Mac	已在 Mac 上删除	已在 Mac 上刪除
+No transcriber on your Mac	Mac 上没有转写工具	Mac 上沒有轉錄工具
+No speech heard	未检测到语音	未偵測到語音
+Not put in: the note changed	笔记已更改，未插入	筆記已變更，未插入
+Recording stopped	录音已停止	錄音已停止
+Sample UI	界面示例	介面範例
+9:50	9:50	9:50
+Circular	圆形控件	圓形控制項
+Dot dial	圆点转盘	圓點轉盤
+One value round a ring	沿圆环调节一个值	沿圓環調整一個值
+Carousel	轮播选择器	輪播選擇器
+One of many, sideways	左右滑动选择一项	左右滑動選擇一項
+Twin wheels	双滚轮	雙滾輪
+Two lists of numbers	两列数字	兩欄數字
+Mode dial	模式转盘	模式轉盤
+One of 3 to 12 items	从 3 到 12 项中选一项	從 3 到 12 個項目中選一項
+Thermostat	恒温器	恆溫器
+Fine steps, the last value	微调并显示上次的值	微調並顯示上次的值
+Completing ring	进度环	進度環
+A level, 2 to 4 kinds	调节 2 到 4 种参数	調整 2 到 4 種參數
+Slice chart	扇形图	扇形圖
+One value per slice	每个扇区对应一个值	每個扇區對應一個值
+Cross pad	十字触控板	十字觸控板
+Two values, one dot	用一个点调节两个值	用一個點調整兩個值
+Sliders	滑块	滑桿
+Disc	圆盘	圓盤
+A whole page	占满整页	佔滿整頁
+Two halves	双半圆	雙半圓
+Two on a page	一页两个	一頁兩個
+Row (M)	列表行（中）	列表列（中）
+In a list	放在列表中	放在列表中
+Inline (S)	行内（小）	行內（小）
+Beside content	位于内容旁边	位於內容旁邊
+Rim slider	边缘滑块	邊緣滑桿
+Along the rim	沿屏幕边缘滑动	沿螢幕邊緣滑動
+Split card	分栏卡片	分欄卡片
+Card over black	黑色背景上的卡片	黑色背景上的卡片
+Layers	界面层	介面層
+EdgeButton	边缘按钮	邊緣按鈕
+The bottom action	底部操作	底部操作
+EdgeButton, stacked	堆叠式边缘按钮	堆疊式邊緣按鈕
+Its label over its icon	标签位于图标上方	標籤位於圖示上方
+List rows	列表项	列表項目
+Radio, switch, check, action	单选、开关、勾选、操作	單選、開關、勾選、操作
+List sections	列表分组	列表分組
+Subheaders and a footer	小标题和页脚	小標題和頁尾
+Top bar	顶部栏	頂端列
+One capsule, its blind	胶囊按钮及其下拉面板	膠囊按鈕及其下拉面板
+Tool blind	下拉工具面板	下拉工具面板
+One live tool in the blind	下拉面板中的交互工具	下拉面板中的互動工具
+Slide-up sheet	上拉面板	上拉面板
+A list over the screen	覆盖屏幕的列表	覆蓋螢幕的列表
+AlertDialog	提醒对话框	提示對話框
+Title, text, two buttons	标题、正文、两个按钮	標題、內文、兩個按鈕
+Dialog, own buttons	自定义按钮对话框	自訂按鈕對話框
+Its content, then Cancel	内容下方是取消按钮	內容下方是取消按鈕
+Confirmation	确认提示	確認提示
+Done, 4 s	显示“完成”4 秒	顯示「完成」4 秒
+Notification	通知	通知
+A card from the top	从顶部弹出的卡片	從頂端彈出的卡片
+Talk bar	语音栏	語音列
+Cancel, voice, send	取消、语音、发送	取消、語音、傳送
+Link status	Link 连接状态	Link 連線狀態
+This app's connection	此应用的连接状态	此 App 的連線狀態
+Basics	基础	基礎
+Colour	颜色	顏色
+The roles	各类用途	各種用途
+Type	字体	字體
+Motion	动效	動態效果
+The three springs	三种弹簧动画	三種彈簧動畫
+Curved text	弧形文字	弧形文字
+Along the top and bottom	沿顶部和底部排列	沿頂端和底部排列
+App icons	应用图标	App 圖示
+Every app's	各个应用的图标	各個 App 的圖示
+Text view	文本视图	文字檢視
+Text edit	文本编辑	文字編輯
+Cursor, handles, loupe	光标、拖动柄、放大镜	游標、控制點、放大鏡
+Indicators	指示器	指示器
+Page, level, scroll	页码、数值、滚动	頁碼、數值、捲動
+Stepper	步进器	步進器
+Plus and minus	加和减	加和減
+Small controls	小型控件	小型控制項
+Slider, switch, compact	滑块、开关、紧凑按钮	滑桿、開關、精簡按鈕
+primary	主色	主色
+onPrimary	主色上的内容	主色上的內容
+primaryContainer	主色容器	主色容器
+onPrimaryContainer	主色容器上的内容	主色容器上的內容
+surfaceContainerLow	低层容器	低層容器
+surfaceContainer	表面容器	表面容器
+surfaceContainerHigh	高层容器	高層容器
+onSurface	表面上的内容	表面上的內容
+onSurfaceVariant	表面上的次要内容	表面上的次要內容
+outline	轮廓	外框
+outlineVariant	次要轮廓	次要外框
+pillRest	胶囊滑块未填充区	膠囊滑桿未填滿區
+error	错误	錯誤
+42	42	42
+Numeral L	大号数字	大型數字
+Title	标题	標題
+Title L	大号标题	大型標題
+Title M	中号标题	中型標題
+Label	标签	標籤
+Label M	中号标签	中型標籤
+Body text	正文	內文
+Body S	小号正文	小型內文
+Caption	说明文字	說明文字
+Body XS	特小号正文	特小型內文
+Morning	早晨	早晨
+Kitchen on, blinds open	打开厨房灯和百叶窗	打開廚房燈和百葉窗
+Work	工作	工作
+Desk lamp on, 4000 K	打开台灯，色温 4000 K	打開檯燈，色溫 4000 K
+Dinner	晚餐	晚餐
+Dining room at 40 %	餐厅灯亮度 40 %	餐廳燈亮度 40 %
+Music	音乐	音樂
+Living room speakers on	打开客厅音箱	開啟客廳喇叭
+Night	夜晚	夜晚
+All lights off but the hall	只保留走廊灯	只保留走廊燈
+Away	离家	離家
+Lights off, doors locked	关灯并锁门	關燈並鎖門
+Tea	泡茶	泡茶
+Egg	煮蛋	煮蛋
+Pasta	意面	義大利麵
+Pizza	披萨	披薩
+Rice	煮饭	煮飯
+Nap	小睡	小睡
+Bread	面包	麵包
+Custom	自定义	自訂
+min	分钟	分鐘
+Set	设置	設定
+Minutes	分钟	分鐘
+%d%%	%d%%	%d%%
+%d K	%d K	%d K
+Brightness	亮度	亮度
+Warmth	色温	色溫
+Sleep	睡眠	睡眠
+Move	活动	活動
+Read	阅读	閱讀
+Friends	朋友	朋友
+Rest	休息	休息
+Bright	亮	亮
+Warm	暖	暖
+Dim	暗	暗
+Cool	冷	冷
+Card	卡片	卡片
+Seek	调整进度	調整進度
+Small	小	小
+Medium	中	中
+Large	大	大
+Slow	慢	慢
+Normal	正常	正常
+Fast	快	快
+A switch	开关	開關
+An action	操作	操作
+A fact: rows are one target each	说明：每行都是一个点按区域	說明：每列都是一個點按區域
+Size	大小	大小
+The screen's bottom action	屏幕底部的操作	螢幕底部的操作
+Its blind holds the choices, then Settings	下拉面板先列出选项，最后是设置	下拉面板先列出選項，最後是設定
+Done	完成	完成
+A check	勾选项	勾選項目
+Logs a line	写入一行日志	寫入一行記錄
+Default	默认	預設
+Tap to run	轻点运行	點一下執行
+The launcher's List view and Grid view	启动器的列表视图和网格视图	啟動器的列表顯示和格狀顯示
+List view	列表视图	列表顯示
+07:00, every day	每天 07:00	每天 07:00
+Coffee	咖啡	咖啡
+Needs you	需要你处理	需要你處理
+Studio Mac	工作室的 Mac	工作室的 Mac
+Tonal	色调按钮	色調按鈕
+Sections	分组	分組
+Today	今天	今天
+Earlier	更早	更早
+Add	添加	加入
+Added	已添加	已加入
+Count	计数	計數
+Counted %d	已计数 %d 次	已計數 %d 次
+A swipe up, or a tap on the handle, brings the sheet	向上滑动或轻点拖动柄，即可打开面板	向上滑動或點一下控制柄，即可開啟面板
+First	第一项	第一項
+Second	第二项	第二項
+Third	第三项	第三項
+Fourth	第四项	第四項
+Fifth	第五项	第五項
+A sheet	面板	面板
+Hold to talk	按住说话	按住說話
+Along the top	沿着顶部	沿著頂端
+and the bottom	和底部排列	和底部排列
+A text view\nLines wrap at spaces in a fixed column, and near the glass they shrink and fade; they never reflow as the text scrolls.\nA tap puts the cursor at the nearer edge of a word. A double tap or a hold selects the word, with a handle at each end and the loupe over the finger while a handle moves.\nUndo and delete come with a cursor or a selection.	文本视图\n文字在固定宽度的栏内遇到空格时换行，靠近屏幕边缘时会缩小、淡出。滚动时不会重新排版。\n轻点一个词，光标会移到较近的一端。轻点两下或长按即可选中这个词，两端各有一个拖动柄。拖动时，手指上方会显示放大镜。\n出现光标或选中文字后，就可以撤销或删除。	文字檢視\n文字在固定寬度的欄內遇到空格時換行，靠近螢幕邊緣時會縮小、淡出。捲動時不會重新排版。\n點一下詞語，游標會移到較近的一端。點兩下或按住即可選取詞語，兩端各有一個控制點。拖移時，手指上方會顯示放大鏡。\n出現游標或選取文字後，就可以復原或刪除。
+Editable	可编辑	可編輯
+Page indicator	页码指示器	頁碼指示器
+Level indicator	数值指示器	數值指示器
+Scroll indicator	滚动指示器	捲動指示器
+Page %d of 3	第 %d 页，共 3 页	第 %d 頁，共 3 頁
+Volume	音量	音量
+An AlertDialog	提醒对话框	提示對話框
+A title, a line of text, and two buttons.	一个标题、一行文字和两个按钮。	一個標題、一行文字和兩個按鈕。
+A notification, with its app's icon	带应用图标的通知	附有 App 圖示的通知

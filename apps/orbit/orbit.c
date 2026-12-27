@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文和英文界面。
 // Orbit: a game made for a dial and a tap on a round glass (the CrowPanel's knob; on a board without one, a finger
 // dragged round the rim). A ball flies inside the glass; you guard the rim with a paddle, an arc you turn round it.
 //
@@ -175,7 +176,7 @@ static void collect(ball_t *b)
     }
     case G_LIFE: if (lives < 3) lives++; lights(); break;
     }
-    note.s = names[gem.kind]; note.k = 1;
+    note.s = fig_tr(names[gem.kind]); note.k = 1;
 }
 
 static void start(void)
@@ -354,16 +355,20 @@ static void draw(const fig_xf_t *f, float a)
                 fig_circle(f, C + (i - 1) * 14, C - 66, 4, i < lives ? th->onSurfaceVariant : th->surfaceContainer, a);
     }
     if (state == S_READY) {
-        fig_text_c(&FIG_TYPE_TITLE_LARGE, "Orbit", f, C, 120, th->onSurface, a);
-        fig_layer(fig_text_layer(&FIG_TYPE_BODY_MEDIUM, fig_has(FIG_HW_KNOB) ? "Turn to guard the rim. Tap to slow time." : tiltMode ? "Turn the board to guard the rim. Tap to slow time." : "Drag round the rim to guard it. Tap to slow time.", 280, 3, FIG_TEXT_CENTER),
+        fig_text_c(&FIG_TYPE_TITLE_LARGE, fig_tr("Orbit"), f, C, 120, th->onSurface, a);
+        const char *hint = fig_has(FIG_HW_KNOB) ? fig_tr("Turn to guard the rim. Tap to slow time.")
+                           : tiltMode ? fig_tr("Turn the board to guard the rim. Tap to slow time.")
+                                      : fig_tr("Drag round the rim to guard it. Tap to slow time.");
+        fig_layer(fig_text_layer(&FIG_TYPE_BODY_MEDIUM, hint, 280, 3, FIG_TEXT_CENTER),
                   f, C - 140, 290, th->onSurfaceVariant, a);
-        if (best) fig_text_c(&FIG_TYPE_LABEL_SMALL, "BEST", f, C, 182, th->onSurfaceVariant, a);
+        if (best) fig_text_c(&FIG_TYPE_LABEL_SMALL, fig_tr("BEST"), f, C, 182, th->onSurfaceVariant, a);
     }
     if (state == S_OVER) {
-        fig_text_c(&FIG_TYPE_TITLE_MEDIUM, "Game over", f, C, 110, th->onSurfaceVariant, a);
+        fig_text_c(&FIG_TYPE_TITLE_MEDIUM, fig_tr("Game over"), f, C, 110, th->onSurfaceVariant, a);
         fig_text_mid(&FIG_TYPE_NUMERAL_MEDIUM, sc, f, C, C - 10, th->onSurface, a);
         char b[24];
-        snprintf(b, sizeof b, score >= best && score ? "New best" : "Best %d", best);
+        if (score >= best && score) snprintf(b, sizeof b, "%s", fig_tr("New best"));
+        else snprintf(b, sizeof b, fig_tr("Best %d"), best);
         fig_text_c(&FIG_TYPE_BODY_MEDIUM, b, f, C, 290, score >= best && score ? th->tertiary : th->onSurfaceVariant, a);
     }
 }
@@ -557,7 +562,7 @@ static bool drag(int phase, int axis, float dx, float dy, float v)
     return true;
 }
 
-static const char *edge(int *icon, bool *tonal) { (void)icon; *tonal = false; return state == S_OVER ? "Again" : NULL; }
+static const char *edge(int *icon, bool *tonal) { (void)icon; *tonal = false; return state == S_OVER ? fig_tr("Again") : NULL; }
 static void edge_tap(void) { start(); }
 
 static void enter(void)

@@ -1,3 +1,4 @@
+# figOS-CN 修改：双语界面和表盘测试。
 # The way out when an app is the watch face: the app takes every touch on its face (a long press is its
 # own), so the picker is reached from the power menu's Change face (the bottom button is always the OS's) and from
 # Settings › Face; put away without a choice, the app stays the face; a watch face chosen there replaces it; and
@@ -22,13 +23,15 @@ shot picker-from-power
 press top
 wait 1.2
 shot put-away-app-still-face
-# again, and pick Modular (the first face: three pages back)
+# again, and pick Modular (the first face: four pages back)
 button bottom down
 wait 0.6
 button bottom up
 wait 0.8
 tap 233 102
 wait 1.2
+drag 120 200 380 200 0.25
+wait 0.6
 drag 120 200 380 200 0.25
 wait 0.6
 drag 120 200 380 200 0.25

@@ -1,6 +1,8 @@
+// figOS-CN 修改：简体中文和英文界面。
 // The system's Settings (the prototype's SCREENS.settings, wifi, volume, brightness, battery, about; sheet 25–30): a
 // list of the device's settings, each opening its own screen.
 #include "fig_os.h"
+#include "i18n.h"
 #include "fig_hw.h"
 #include "board.h"
 #include "fig_version.h"
@@ -120,12 +122,14 @@ static rows_t *Sp;                        // PSRAM
 #define S (*Sp)
 extern const fig_screen_t FIG_SCREEN_WIFI, FIG_SCREEN_VOLUME, FIG_SCREEN_BRIGHTNESS, FIG_SCREEN_BATTERY, FIG_SCREEN_ABOUT, FIG_SCREEN_APPS,
                           FIG_SCREEN_LINK, FIG_SCREEN_DISPLAY;
-static void off_after_name(char *out, size_t n, int sec) { if (sec >= 60) snprintf(out, n, "%d min", (sec / 60) % 100); else snprintf(out, n, "%d s", sec % 100); }
+static void off_after_name(char *out, size_t n, int sec) { if (sec >= 60) snprintf(out, n, fig_tr("%d min"), (sec / 60) % 100); else snprintf(out, n, fig_tr("%d s"), sec % 100); }
 extern int link_host_count(void);
 
 // The rows this board shows (fig_hw.h): Volume is Lights on a board with LEDs and no speaker; Battery only with one.
 // sRow[k] is the row shown k-th (1…), sN how many with the header.
-static int sRow[12], sN;
+static uint8_t sRow[13], sN;
+static const char *const lang_name[FIG_LANG_COUNT] = { "简体中文", "English" };
+static const fig_screen_t language_screen;
 static bool lightsRow(void) { return !fig_has(FIG_HW_SPEAKER) && fig_has(FIG_HW_LEDS); }
 static void settings_rows(void)
 {
@@ -135,7 +139,8 @@ static void settings_rows(void)
         if (i == 5 && !fig_has(FIG_HW_BATTERY)) continue;
         sRow[sN++] = i;
     }
-    sRow[sN++] = 11;                                     // Date & time, last (sys/datetime_ui.c)
+    sRow[sN++] = 11;
+    sRow[sN++] = 12;
 }
 static const char *const LIGHTS_NAME[4] = { "Off", "Low", "Medium", "High" };
 extern int fig__leds_strength(void);
@@ -147,33 +152,34 @@ static void settings_fill(void)
     settings_get("ssid", ssid, sizeof ssid);
     int bat = board_battery(NULL, NULL);
     memset(S.kind, 0, sizeof S.kind);
-    S.head = "Settings";
-    snprintf(S.sub[1], sizeof S.sub[1], "%s", net_up() ? (ssid[0] ? ssid : "Connected") : "Not connected");
+    S.head = fig_tr("Settings");
+    snprintf(S.sub[1], sizeof S.sub[1], "%s", net_up() ? (ssid[0] ? ssid : fig_tr("Connected")) : fig_tr("Not connected"));
     int nh = link_host_count();
-    if (nh) snprintf(S.sub[2], sizeof S.sub[2], nh == 1 ? "1 app on a computer" : "%d apps on computers", nh);
-    else snprintf(S.sub[2], sizeof S.sub[2], "None paired");
-    snprintf(S.sub[3], sizeof S.sub[3], volume ? "%d of 10" : "Muted", volume);
+    if (nh) snprintf(S.sub[2], sizeof S.sub[2], nh == 1 ? fig_tr("1 app on a computer") : fig_tr("%d apps on computers"), nh);
+    else snprintf(S.sub[2], sizeof S.sub[2], "%s", fig_tr("None paired"));
+    snprintf(S.sub[3], sizeof S.sub[3], volume ? fig_tr("%d of 10") : fig_tr("Muted"), volume);
     char off[12];
     off_after_name(off, sizeof off, fig_screen_off_after());
-    if (fig_screen_off_after() > 0) snprintf(S.sub[4], sizeof S.sub[4], "%d of 8 · off after %s", brightness, off);
-    else snprintf(S.sub[4], sizeof S.sub[4], "%d of 8", brightness);
+    if (fig_screen_off_after() > 0) snprintf(S.sub[4], sizeof S.sub[4], fig_tr("%d of 8 · off after %s"), brightness, off);
+    else snprintf(S.sub[4], sizeof S.sub[4], fig_tr("%d of 8"), brightness);
     snprintf(S.sub[5], sizeof S.sub[5], "%d%%", bat < 0 ? 0 : bat);
     const struct { int icon; const char *label; } rows[] = { { 0 }, { FIG_ICON_WIFI, "Wi-Fi" }, { FIG_ICON_DEVICES, "Connected devices" },
         { FIG_ICON_VOLUME, "Volume" }, { FIG_ICON_LIGHT_MODE, "Display" }, { FIG_ICON_BATTERY, "Battery" }, { FIG_ICON_PLAY, "Gestures" },
         { FIG_ICON_INFO, "About" }, { FIG_ICON_WATCH, "Face" }, { FIG_ICON_APPS, "Apps" }, { FIG_ICON_SETTINGS, "System" },
-        { FIG_ICON_SCHEDULE, "Date & time" } };
+        { FIG_ICON_SCHEDULE, "Date & time" }, { FIG_ICON_KEYBOARD, "Language" } };
+    snprintf(S.sub[12], sizeof S.sub[12], "%s", lang_name[fig_language()]);
     { extern void fig__datetime_row_line(char *out, size_t n); fig__datetime_row_line(S.sub[11], sizeof S.sub[11]); }
-    snprintf(S.sub[6], sizeof S.sub[6], "Take the tour");
+    snprintf(S.sub[6], sizeof S.sub[6], "%s", fig_tr("Take the tour"));
     snprintf(S.sub[8], sizeof S.sub[8], "%s", fig__face_name());            // Face: the current one (an app's name too)
     const fig_app_t *fa = fig_face_app();
-    if (fa) snprintf(S.sub[9], sizeof S.sub[9], "%s is the face", fa->name);
-    snprintf(S.sub[10], sizeof S.sub[10], "Safe mode, reset");
-    if (lightsRow()) snprintf(S.sub[3], sizeof S.sub[3], "%s", LIGHTS_NAME[fig__leds_strength()]);
+    if (fa) snprintf(S.sub[9], sizeof S.sub[9], fig_tr("%s is the face"), fig__app_label(fa));
+    snprintf(S.sub[10], sizeof S.sub[10], "%s", fig_tr("Safe mode, reset"));
+    if (lightsRow()) snprintf(S.sub[3], sizeof S.sub[3], "%s", fig_tr(LIGHTS_NAME[fig__leds_strength()]));
     settings_rows();
     for (int k = 1; k < sN; k++) {
         int i = sRow[k];
         bool lights = i == 3 && lightsRow();
-        S.b[k] = (fig_button_t){ .icon = lights ? FIG_ICON_LIGHTBULB : rows[i].icon, .label = lights ? "Lights" : rows[i].label,
+        S.b[k] = (fig_button_t){ .icon = lights ? FIG_ICON_LIGHTBULB : rows[i].icon, .label = fig_tr(lights ? "Lights" : rows[i].label),
                                  .sub = i < 7 || i == 8 || (i == 9 && fa) || i >= 10 ? S.sub[i] : NULL, .trailing = FIG_TRAIL_NONE };
     }
 }
@@ -191,7 +197,7 @@ static void settings_tap(float x, float y)
     extern const fig_screen_t FIG_SCREEN_SYSTEM;
     extern const fig_screen_t FIG_SCREEN_LIGHTS;
     extern const fig_screen_t FIG_SCREEN_DATETIME;
-    static const fig_screen_t *to[] = { NULL, &FIG_SCREEN_WIFI, &FIG_SCREEN_LINK, &FIG_SCREEN_VOLUME, &FIG_SCREEN_DISPLAY, &FIG_SCREEN_BATTERY, NULL, &FIG_SCREEN_ABOUT, NULL, &FIG_SCREEN_APPS, &FIG_SCREEN_SYSTEM, &FIG_SCREEN_DATETIME };
+    static const fig_screen_t *to[] = { NULL, &FIG_SCREEN_WIFI, &FIG_SCREEN_LINK, &FIG_SCREEN_VOLUME, &FIG_SCREEN_DISPLAY, &FIG_SCREEN_BATTERY, NULL, &FIG_SCREEN_ABOUT, NULL, &FIG_SCREEN_APPS, &FIG_SCREEN_SYSTEM, &FIG_SCREEN_DATETIME, &language_screen };
     int k = fig_list_hit(&S.L, x, y);
     if (k < 1 || k >= sN) return;
     int i = sRow[k];
@@ -204,6 +210,42 @@ static void settings_tap(float x, float y)
 static bool settings_drag(int p, int axis, float dx, float dy, float v) { return fig_list_drag(&S.L, p, axis, dy); }
 const fig_screen_t FIG_SCREEN_SETTINGS = { .name = "settings", .time = true, .enter = settings_enter, .step = settings_step,
                                          .draw = settings_draw, .press = settings_press, .tap = settings_tap, .drag = settings_drag };
+
+static rows_t *languages;
+
+static void language_enter(void)
+{
+    if (!languages) languages = heap_caps_calloc(1, sizeof(rows_t), MALLOC_CAP_SPIRAM);
+    if (!languages) return;
+    languages->head = fig_tr("Language");
+    for (int i = 0; i < FIG_LANG_COUNT; i++) {
+        bool selected = i == fig_language();
+        languages->b[i + 1] = (fig_button_t){ .icon = -1, .label = lang_name[i],
+            .kind = selected ? FIG_BTN_TONAL : FIG_BTN_CONTAINER,
+            .trailing = selected ? FIG_TRAIL_RADIO_ON : FIG_TRAIL_RADIO_OFF };
+    }
+    rows_layout(languages, FIG_LANG_COUNT + 1);
+}
+static void language_tap(float x, float y)
+{
+    if (!languages) return;
+    int i = fig_list_hit(&languages->L, x, y) - 1;
+    if (i < 0 || i >= FIG_LANG_COUNT) return;
+    if (i != fig_language() && !i18n_set((fig_language_t)i)) {
+        fig_notify(NULL, fig_tr("Settings"), fig_tr("Couldn't save language"), NULL, NULL);
+        return;
+    }
+    fig_sfx(FIG_SFX_CLICK);
+    settings_fill();
+    rows_layout(&S, sN);
+    fig_nav_back();
+}
+static void language_step(float dt) { if (languages) fig_list_step(&languages->L, dt); }
+static void language_draw(const fig_xf_t *f, float a) { if (languages) fig_list_draw(&languages->L, f, a); }
+static void language_press(float x, float y, bool d) { if (languages) fig_list_press(&languages->L, x, y, d); }
+static bool language_drag(int p, int axis, float dx, float dy, float v) { return languages && fig_list_drag(&languages->L, p, axis, dy); }
+static const fig_screen_t language_screen = { .name = "language", .time = true, .enter = language_enter,
+    .step = language_step, .draw = language_draw, .press = language_press, .tap = language_tap, .drag = language_drag };
 
 // ----- Wi-Fi: sys/wifi_ui.c -----
 
@@ -224,10 +266,10 @@ static void bright_changed(float v, bool done, void *ctx)
 static void display_fill(void)
 {
     memset(Dsp.kind, 0, sizeof Dsp.kind);
-    Dsp.head = "Display";
-    Dsp.kind[1] = 1; Dsp.b[1].label = "Brightness";
+    Dsp.head = fig_tr("Display");
+    Dsp.kind[1] = 1; Dsp.b[1].label = fig_tr("Brightness");
     Dsp.kind[ROW_PILL] = 3;
-    Dsp.kind[3] = 1; Dsp.b[3].label = "Screen off after";
+    Dsp.kind[3] = 1; Dsp.b[3].label = fig_tr("Screen off after");
     for (int k = 0; k < NOFF; k++) {
         bool on = fig_screen_off_after() == OFF_AFTER[k];
         off_after_name(Dsp.sub[ROW_OFF + k], sizeof Dsp.sub[ROW_OFF + k], OFF_AFTER[k]);
@@ -325,7 +367,7 @@ const fig_screen_t FIG_SCREEN_BRIGHTNESS = { .name = "brightness", .enter = brig
 
 static float lightsV;
 static fig_pill_t lightsP;
-static void lights_format(float v, char *out, int n) { snprintf(out, n, "%s", LIGHTS_NAME[(int)roundf(v * 3)]); }
+static void lights_format(float v, char *out, int n) { snprintf(out, n, "%s", fig_tr(LIGHTS_NAME[(int)roundf(v * 3)])); }
 static void lights_changed(float v, bool done, void *ctx) { fig__leds_strength_set((int)roundf(v * 3)); }
 static const float LIGHTS_AT[4] = { 0, 1 / 3.0f, 2 / 3.0f, 1 };
 static void lights_enter(void)
@@ -367,8 +409,8 @@ static void battery_draw(const fig_xf_t *f, float a)
     char b[16];
     snprintf(b, sizeof b, "%d%%", bat < 0 ? 0 : bat);
     fig_text_c(&FIG_TYPE_NUMERAL_LARGE, b, f, C, 186, th->onSurface, a);
-    fig_text_c(&FIG_TYPE_BODY_MEDIUM, usb ? "On USB power" : "On battery", f, C, 282, th->onSurface, a);
-    fig_text_c(&FIG_TYPE_BODY_SMALL, charging ? "Charging" : "Not charging", f, C, 318, th->onSurfaceVariant, a);
+    fig_text_c(&FIG_TYPE_BODY_MEDIUM, usb ? fig_tr("On USB power") : fig_tr("On battery"), f, C, 282, th->onSurface, a);
+    fig_text_c(&FIG_TYPE_BODY_SMALL, charging ? fig_tr("Charging") : fig_tr("Not charging"), f, C, 318, th->onSurfaceVariant, a);
 }
 const fig_screen_t FIG_SCREEN_BATTERY = { .name = "battery", .time = true, .enter = battery_enter, .step = battery_step, .draw = battery_draw };
 
@@ -400,9 +442,9 @@ static const char *about_value(int i)
 static void about_item(fig_list_t *L, int i, const fig_xf_t *f, float a, float w, float h, float r, bool pressed)
 {
     const fig_theme_t *th = fig_theme();
-    if (i == 0) { fig_list_header(f, a, "About", w / 2, 32); return; }
+    if (i == 0) { fig_list_header(f, a, fig_tr("About"), w / 2, 32); return; }
     fig_rrect(f, 0, 0, w, h, r, th->surfaceContainer, a);
-    fig_text(&FIG_TYPE_TITLE_MEDIUM, AB[i - 1][0], f, 28, 24, th->onSurface, a);
+    fig_text(&FIG_TYPE_TITLE_MEDIUM, fig_tr(AB[i - 1][0]), f, 28, 24, th->onSurface, a);
     fig_layer(fig_text_layer(&FIG_TYPE_BODY_LARGE, about_value(i), 358, 4, FIG_TEXT_LEFT), f, 28, 24 + 36 + 4, th->onSurfaceVariant, a);
 }
 static void about_enter(void)
@@ -449,13 +491,13 @@ static void apps_enter(void)
     if (!Ap) Ap = heap_caps_calloc(1, sizeof(rows_t), MALLOC_CAP_SPIRAM);
     if (!Ap) return;
     memset(Ap->kind, 0, sizeof Ap->kind);
-    Ap->head = "Apps";
+    Ap->head = fig_tr("Apps");
     int n = 1;
     const fig_app_t *fa = fig_face_app();
     for (int i = 0; i < fig_app_count() && n < MAXROWS; i++, n++) {
         const fig_app_t *a = fig_app_at(i);
         appRow[n] = a;
-        Ap->b[n] = (fig_button_t){ .icon = -1, .draw_avatar = app_avatar, .ctx = (void *)a, .label = a->name, .sub = a == fa ? "Face" : NULL };
+        Ap->b[n] = (fig_button_t){ .icon = -1, .draw_avatar = app_avatar, .ctx = (void *)a, .label = fig__app_label(a), .sub = a == fa ? fig_tr("Face") : NULL };
     }
     rows_layout(Ap, n);
 }
@@ -480,21 +522,21 @@ static void app_fill(void)
 {
     const fig_app_t *a = appShown;
     memset(Pp->kind, 0, sizeof Pp->kind);
-    Pp->head = a->name;
+    Pp->head = fig__app_label(a);
     int n = 1;
     rowFace = rowOpen = rowMic = -1;
     if (a->face_screen) {
         bool on = fig_face_app() == a;
         rowFace = n;
-        Pp->b[n++] = (fig_button_t){ .icon = -1, .label = "Use as face", .sub = on ? "Home opens it" : NULL, .trailing = on ? FIG_TRAIL_SWITCH_ON : FIG_TRAIL_SWITCH_OFF };
+        Pp->b[n++] = (fig_button_t){ .icon = -1, .label = fig_tr("Use as face"), .sub = on ? fig_tr("Home opens it") : NULL, .trailing = on ? FIG_TRAIL_SWITCH_ON : FIG_TRAIL_SWITCH_OFF };
     }
     fig_perm_t mic = fig_permission(a, FIG_PERM_MIC);
     if (mic != FIG_PERM_ASK) {           // it asked: the answer, and the switch to change it
         rowMic = n;
-        Pp->b[n++] = (fig_button_t){ .icon = FIG_ICON_MIC, .label = "Microphone", .sub = mic == FIG_PERM_ALLOWED ? "Allowed while you use it" : "Not allowed",
+        Pp->b[n++] = (fig_button_t){ .icon = FIG_ICON_MIC, .label = fig_tr("Microphone"), .sub = mic == FIG_PERM_ALLOWED ? fig_tr("Allowed while you use it") : fig_tr("Not allowed"),
                                      .trailing = mic == FIG_PERM_ALLOWED ? FIG_TRAIL_SWITCH_ON : FIG_TRAIL_SWITCH_OFF };
     }
-    if (a->on_open) { rowOpen = n; Pp->b[n++] = (fig_button_t){ .icon = FIG_ICON_PLAY, .label = "Open" }; }
+    if (a->on_open) { rowOpen = n; Pp->b[n++] = (fig_button_t){ .icon = FIG_ICON_PLAY, .label = fig_tr("Open") }; }
     Pp->L.n = n;
 }
 static void app_enter(void)

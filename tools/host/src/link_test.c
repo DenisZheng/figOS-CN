@@ -4,6 +4,8 @@
 #include <stdio.h>
 #include <string.h>
 
+// figOS-CN 修改：分别验证两种语言的错误文案。
+#include "i18n.h"
 #include "fig_os.h"
 #include "link_int.h"
 
@@ -100,6 +102,8 @@ static void test_public_boundaries(void)
         ok += e == FIG_OK; full += e == FIG_ERR_FULL;
     }
     CHECK(fig_app_count() == 32 && full == 40 - ok, "the 33rd app is refused (32: built-in and installed): %d apps, %d refused", fig_app_count(), full);
+    CHECK(i18n_set(FIG_LANG_CN) && !strcmp(fig_err_str(FIG_ERR_FULL), "FIG_ERR_FULL: 空间不足"), "fig_err_str zh-Hans");
+    CHECK(i18n_set(FIG_LANG_EN), "select English");
     CHECK(!strcmp(fig_err_str(FIG_ERR_FULL), "FIG_ERR_FULL: no room") && fig_err_str(-999), "fig_err_str");
 
     // settings are per app, and an app reaches only its own

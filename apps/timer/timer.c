@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文和英文界面。
 // Timer: the clock tools in one app (2026-10-17: Timer and Stopwatch were consolidated; 2026-11-03:
 // the Alarm is its third page). Three pages side by side, Pixel Device's way: one strong element (the digits), two
 // round buttons under them in the same places on the first two (the secondary on the left, the primary on the right),
@@ -100,15 +101,18 @@ static int minutes_to(void)
 }
 static void al_status(char *o, int n)
 {
-    if (rep == 0) { snprintf(o, n, "Off"); return; }
+    if (rep == 0) { snprintf(o, n, "%s", fig_tr("Off")); return; }
     static const char *const DAY[] = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
     int m = minutes_to();
     struct tm t;
-    const char *r = REPEAT[rep];                         // the repeat first: "Mon–Fri · Rings in 5 h 16 min"
-    if (m < 0) snprintf(o, n, "%s · Rings at %02d:%02d", r, hh, mm);
-    else if (m < 1440) snprintf(o, n, "%s · Rings in %d h %d min", r, m / 60, m % 60);
-    else if (now_local(&t)) snprintf(o, n, "%s · Rings %s %02d:%02d", r, DAY[(t.tm_wday + (t.tm_hour * 60 + t.tm_min + m) / 1440) % 7], hh, mm);
-    else snprintf(o, n, "%s · Rings at %02d:%02d", r, hh, mm);
+    const char *r = fig_tr(REPEAT[rep]);                         // the repeat first: "Mon–Fri · Rings in 5 h 16 min"
+    if (m < 0) snprintf(o, n, fig_tr("%s · Rings at %02d:%02d"), r, hh, mm);
+    else if (m < 1440) snprintf(o, n, fig_tr("%s · Rings in %d h %d min"), r, m / 60, m % 60);
+    else if (now_local(&t)) {
+        int day = (t.tm_wday + (t.tm_hour * 60 + t.tm_min + m) / 1440) % 7;
+        snprintf(o, n, fig_tr("%s · Rings %s %02d:%02d"), r, fig_tr(DAY[day]), hh, mm);
+    }
+    else snprintf(o, n, fig_tr("%s · Rings at %02d:%02d"), r, hh, mm);
 }
 static void stop_ringing(void) { ringing = false; }
 static void open_alarm(void *ctx);
@@ -116,7 +120,7 @@ static void ring_now(void)
 {
     ringing = true; rings = 0; nextRing = fig_now();
     char s[32]; snprintf(s, sizeof s, "%02d:%02d", hh, mm);
-    fig_notify(&TIMER_APP, "Alarm", s, open_alarm, NULL);
+    fig_notify(&TIMER_APP, fig_tr("Alarm"), s, open_alarm, NULL);
     ESP_LOGI(TAG, "Alarm ringing: %s", s);
 }
 static volatile bool ringAsked, saveAsked;   // the console's `alarm …` (its own task): acted on on the frame loop
@@ -161,7 +165,7 @@ static bool comp_get(fig_comp_type_t type, fig_comp_data_t *d)
     d->min = 0; d->max = total; d->value = r;
     if (running) d->count_to = endsAt;
     else fig_comp_time(d->text, (int)(r + 0.999f));
-    snprintf(d->desc, sizeof d->desc, "Timer%s", running ? ", running" : r <= 0 ? ", done" : ", paused");
+    snprintf(d->desc, sizeof d->desc, "%s", running ? fig_tr("Timer, running") : r <= 0 ? fig_tr("Timer, done") : fig_tr("Timer, paused"));
     (void)type;
     return true;
 }
@@ -173,7 +177,7 @@ static bool sw_comp_get(fig_comp_type_t type, fig_comp_data_t *d)
     d->icon = FIG_ICON_STOPWATCH;
     if (swRunning) d->count_from = swStart - swElapsed;
     else { fig_comp_time(d->text, (int)t); d->tint = FIG_TINT_QUIET; }
-    snprintf(d->desc, sizeof d->desc, "Stopwatch%s", swRunning ? ", running" : "");
+    snprintf(d->desc, sizeof d->desc, "%s", swRunning ? fig_tr("Stopwatch, running") : fig_tr("Stopwatch"));
     (void)type;
     return true;
 }
@@ -193,7 +197,7 @@ static void face_follow(void)
         if (ongoing >= 0) { fig_ongoing_end(ongoing); ongoing = -1; }      // a new end time: the activity again, on it
         if (running)
             ongoing = fig_ongoing_start(&TIMER_APP, &(fig_ongoing_t){ .icon = FIG_ICON_HOURGLASS,
-                                        .progress = total > 0 ? remaining() / total : 0, .status = "Timer %T", .count_to = endsAt });
+                                        .progress = total > 0 ? remaining() / total : 0, .status = fig_tr("Timer %T"), .count_to = endsAt });
     } else if (running && ongoing >= 0) fig_ongoing_update(ongoing, total > 0 ? remaining() / total : 0, NULL);
     static bool swWas; static double swWasT = -1, swWasStart;
     if (swRunning != swWas || (swRunning ? swStart - swElapsed != swWasStart : sw_shown() != swWasT)) {
@@ -209,7 +213,7 @@ static void on_frame(float dt)
     if (running && remaining() <= 0) {
         running = false; left_ = 0;
         fig_sfx(FIG_SFX_SUCCESS);
-        fig_notify(&TIMER_APP, "Timer", "Time's up", open_main, NULL);
+        fig_notify(&TIMER_APP, fig_tr("Timer"), fig_tr("Time's up"), open_main, NULL);
     }
     // the screen off: on_frame at the timer's end or the alarm's next ring, whichever comes first (API 1.17: one per app)
     double wake = al_frame();
@@ -258,12 +262,12 @@ static void draw_timer(const fig_xf_t *f, float a)
         fig_gfx_arc(FIG_X(f, FIG_REF_C), FIG_Y(f, FIG_REF_C), 225 * k, FIG_STROKE_TRACK * k, a0, a0 + sweep, th->surfaceContainer, a);
         if (frac > 0.002f) fig_gfx_arc(FIG_X(f, FIG_REF_C), FIG_Y(f, FIG_REF_C), 225 * k, FIG_STROKE_TRACK * k, a0, a0 + sweep * frac, th->primary, a);
     }
-    char cap[24], big[16];
+    char cap[32], big[16];
     int s = (int)(r + 0.999f), m = (int)(total + 0.5f) / 60;
-    if (!armed) snprintf(cap, sizeof cap, "Timer");
-    else if (r <= 0) snprintf(cap, sizeof cap, "Time's up");
-    else if (!running) snprintf(cap, sizeof cap, "Paused");
-    else snprintf(cap, sizeof cap, "%d min timer", m);
+    if (!armed) snprintf(cap, sizeof cap, "%s", fig_tr("Timer"));
+    else if (r <= 0) snprintf(cap, sizeof cap, "%s", fig_tr("Time's up"));
+    else if (!running) snprintf(cap, sizeof cap, "%s", fig_tr("Paused"));
+    else snprintf(cap, sizeof cap, fig_tr("%d min timer"), m);
     if (s >= 3600) snprintf(big, sizeof big, "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60);
     else snprintf(big, sizeof big, "%d:%02d", s / 60, s % 60);
     fig_text_mid(&FIG_TYPE_TITLE_SMALL, cap, f, FIG_REF_C, 112, armed && r <= 0 ? th->primary : th->onSurfaceVariant, a);
@@ -282,7 +286,7 @@ static void draw_stopwatch(const fig_xf_t *f, float a)
     if (s >= 3600) snprintf(big, sizeof big, "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60);
     else snprintf(big, sizeof big, "%d:%02d", s / 60, s % 60);
     snprintf(small, sizeof small, ".%02d", cs);
-    fig_text_mid(&FIG_TYPE_TITLE_SMALL, "Stopwatch", f, FIG_REF_C, 112, th->onSurfaceVariant, a);
+    fig_text_mid(&FIG_TYPE_TITLE_SMALL, fig_tr("Stopwatch"), f, FIG_REF_C, 112, th->onSurfaceVariant, a);
     // the minutes and seconds and the hundredths as one group, centred; the hundredths sit on the same baseline
     const fig_text_style_t *bs = &FIG_TYPE_NUMERAL_LARGE, *ss = &FIG_TYPE_NUMERAL_EXTRA_SMALL;
     float wb = fig_text_width(bs, big), ws = fig_text_width(ss, small), x = FIG_REF_C - (wb + FIG_SPACE_XXS + ws) / 2;
@@ -333,8 +337,8 @@ static void draw_alarm(const fig_xf_t *f, float a)
 static int set_count(void) { return 2; }
 static void set_item(int i, fig_menu_item_t *o)
 {
-    if (i == 0) { o->label = "Get louder"; o->kind = FIG_MENU_SWITCH; o->on = louder; }
-    else { o->label = "Test the sound"; o->kind = FIG_MENU_ACTION; }
+    if (i == 0) { o->label = fig_tr("Get louder"); o->kind = FIG_MENU_SWITCH; o->on = louder; }
+    else { o->label = fig_tr("Test the sound"); o->kind = FIG_MENU_ACTION; }
 }
 static void set_pick(int i)
 {
@@ -343,7 +347,7 @@ static void set_pick(int i)
 }
 static const fig_menu_t AL_SETTINGS = { .app = &TIMER_APP, .title = "Settings", .count = set_count, .item = set_item, .pick = set_pick };
 static int rep_count(void) { return 4; }
-static void rep_item(int i, fig_menu_item_t *o) { o->label = REPEAT[i]; o->checked = i == rep; }
+static void rep_item(int i, fig_menu_item_t *o) { o->label = fig_tr(REPEAT[i]); o->checked = i == rep; }
 static void rep_pick(int i) { rep = i; al_save(); }
 static const fig_menu_t REPEAT_M = { .app = &TIMER_APP, .title = "Repeat", .count = rep_count, .item = rep_item, .pick = rep_pick,
                                      .settings_menu = &AL_SETTINGS };
@@ -351,7 +355,7 @@ static fig_top_bar_t bar;
 static const fig_top_bar_t *bar_now(void)
 {
     if (pg.value - (NPAGES - 2) <= 0.002f) return NULL;
-    bar = (fig_top_bar_t){ .n = 2, .slot = { { .kind = FIG_SLOT_BLIND, .label = REPEAT[rep], .menu = &REPEAT_M }, { .kind = FIG_SLOT_TIME } },
+    bar = (fig_top_bar_t){ .n = 2, .slot = { { .kind = FIG_SLOT_BLIND, .label = fig_tr(REPEAT[rep]), .menu = &REPEAT_M }, { .kind = FIG_SLOT_TIME } },
                            .hidden = 1 };
     return &bar;
 }
@@ -512,10 +516,10 @@ static void draw_preset(const fig_xf_t *f, float a, int i, float x, float y, flo
         char s[8];
         snprintf(s, sizeof s, "%d", MINUTES[i]);
         fig_circ_text(&nc, s, f, x, y - 6 * k, k, ink, al);
-        fig_circ_text(&FIG_TYPE_BODY_SMALL, "min", f, x, y + 44 * k, k, th->onSurfaceVariant, al);
+        fig_circ_text(&FIG_TYPE_BODY_SMALL, fig_tr("min"), f, x, y + 44 * k, k, th->onSurfaceVariant, al);
     } else {
         fig_icon(f, FIG_ICON_ADD, x, y - 4 * k, FIG_ICON_SIZE_XL * k, ink, al);
-        fig_circ_text(&FIG_TYPE_BODY_SMALL, "Custom", f, x, y + 46 * k, k, th->onSurfaceVariant, al);
+        fig_circ_text(&FIG_TYPE_BODY_SMALL, fig_tr("Custom"), f, x, y + 46 * k, k, th->onSurfaceVariant, al);
     }
 }
 extern const fig_screen_t TIMER_RUN;
@@ -549,7 +553,7 @@ static void p_press(float x, float y, bool d) { fig_carousel_press(&K, x, y, d);
 static void p_tap(float x, float y) { fig_carousel_tap(&K, x, y); }
 static bool p_drag(int ph, int ax, float dx, float dy, float v) { return fig_carousel_drag(&K, ph, ax, dx, dy, v); }
 static bool p_claim(float x, float y) { return fig_carousel_claim(&K, x, y); }
-static const char *p_edge(int *icon, bool *tonal) { *icon = -1; return MINUTES[pk] ? "Start" : "Set"; }
+static const char *p_edge(int *icon, bool *tonal) { *icon = -1; return MINUTES[pk] ? fig_tr("Start") : fig_tr("Set"); }
 static void p_edge_tap(void) { p_start(pk, FIG_REF_C, FIG_REF_C, 100); }
 const fig_screen_t TIMER_PRESETS = { .name = "timer presets", .app = &TIMER_APP, .time = true, .enter = p_enter, .step = p_step,
                                      .draw = p_draw, .draw_moving = p_moving, .moving_box = p_box, .press = p_press, .tap = p_tap,
@@ -563,8 +567,8 @@ static fig_dot_dial_t RD;
 static void run_text(float deg, bool held, char *v, int nv, char *s, int ns, void *ctx)
 {
     int m = (int)roundf(deg / 6);
-    if (held || m > 0) { snprintf(v, nv, "%d min", m); snprintf(s, ns, "Timer"); return; }
-    snprintf(v, nv, "0:00"); snprintf(s, ns, "Turn to set");
+    if (held || m > 0) { snprintf(v, nv, fig_tr("%d min"), m); snprintf(s, ns, "%s", fig_tr("Timer")); return; }
+    snprintf(v, nv, "0:00"); snprintf(s, ns, "%s", fig_tr("Turn to set"));
 }
 static void run_changed(float deg, bool done, void *ctx)
 {
@@ -620,7 +624,7 @@ static bool set_box(int b[4]) { return fig_pill_moving_box(&setP, b); }
 static void set_press(float x, float y, bool d) { fig_pill_press(&setP, x, y, d); }
 static void set_tap(float x, float y) { fig_pill_tap(&setP, x, y); }
 static bool set_drag(int p, int axis, float dx, float dy, float v) { return fig_pill_drag(&setP, p, axis, dx, dy, v); }
-static const char *set_edge(int *icon, bool *tonal) { *icon = -1; return "Start"; }
+static const char *set_edge(int *icon, bool *tonal) { *icon = -1; return fig_tr("Start"); }
 static void set_start(void) { toggle(); fig_nav_back(); }
 const fig_screen_t TIMER_SET = { .name = "timer setting", .app = &TIMER_APP, .time = true, .enter = set_enter, .step = set_step, .draw = set_still,
                                  .draw_moving = set_moving, .moving_box = set_box, .press = set_press, .tap = set_tap, .drag = set_drag,
@@ -635,9 +639,9 @@ static void tile_draw(const fig_xf_t *f, float a)
     int s = (int)(r + 0.999f), m = (int)(total + 0.5f);
     char big[16], of[24];
     snprintf(big, sizeof big, "%d:%02d", s / 60, s % 60);
-    if (running) snprintf(of, sizeof of, "of %d:%02d", m / 60, m % 60);
-    else if (armed && r > 0) snprintf(of, sizeof of, "Paused");
-    else snprintf(of, sizeof of, "%d:%02d timer", m / 60, m % 60);
+    if (running) snprintf(of, sizeof of, fig_tr("of %d:%02d"), m / 60, m % 60);
+    else if (armed && r > 0) snprintf(of, sizeof of, "%s", fig_tr("Paused"));
+    else snprintf(of, sizeof of, fig_tr("%d:%02d timer"), m / 60, m % 60);
     fig_text_mid(&FIG_TYPE_NUMERAL_LARGE, big, f, FIG_REF_C, 200, running || !armed ? th->onSurface : th->onSurfaceVariant, a);
     fig_text_mid(&FIG_TYPE_BODY_MEDIUM, of, f, FIG_REF_C, 270, th->onSurfaceVariant, a);
 }
@@ -645,7 +649,7 @@ static const char *tile_button(int *icon)
 {
     float r = remaining();
     *icon = -1;                                          // labels alone in every state ("Resume" doesn't fit with its icon)
-    return running ? "Pause" : r < total && r > 0 ? "Resume" : "Start";
+    return running ? fig_tr("Pause") : r < total && r > 0 ? fig_tr("Resume") : fig_tr("Start");
 }
 static void tile_tap(float x, float y) { fig_sfx(FIG_SFX_CLICK); page = 0; fig_nav_open_from(FIG_REF_C, FIG_REF_C, 120); fig_nav_push(&TIMER_MAIN, FIG_ENTER_PUSH); }
 static const fig_tile_t TIMER_TILE = { .draw = tile_draw, .tap = tile_tap,

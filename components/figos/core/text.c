@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文字库支持。
 #include "fig_os.h"
 #include "text.h"
 #include "esp_timer.h"
@@ -106,6 +107,14 @@ static int glyph_index(font_t *f, uint32_t cp)
         return f->lgi[cp];
     }
     return stbtt_FindGlyphIndex(&f->info, (int)cp);
+}
+
+// 普通文字和弧形文字共用简体字库。
+int text_cjk_font(uint32_t cp)
+{
+    init();
+    font_t *f = font_of(TF_CJK_SC);
+    return f && glyph_index(f, cp) ? TF_CJK_SC : -1;
 }
 
 // Kerning between two glyphs of one font, in font units.
@@ -313,6 +322,12 @@ static float run(const fig_text_style_t *st, const char *s, int n, place_fn plac
         if (!gi && fb && f != fb) {
             int g2 = glyph_index(fb, cp);
             if (g2) { fid = TF_MONO; gi = g2; gf = fb; gsc = scb; }
+        }
+        if (!gi && cp >= 0x100) {
+            int id = text_cjk_font(cp);
+            if (id >= 0) {
+                fid = id; gf = font_of(id); gi = glyph_index(gf, cp); gsc = em_scale(gf, q);
+            }
         }
         if (prev >= 0 && gf == f && fid == st->font) pen += kern(f, prev, gi) * sc;
         int adv, lsb;

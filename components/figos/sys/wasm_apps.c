@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文和英文界面。
 // Installed apps: WebAssembly modules run by WAMR (components/wamr), installed from a computer into the store, each in
 // a sandbox (design/os/installable-apps.md; the app's side: tools/wasm/figos_app.h, ABI 1).
 //
@@ -453,12 +454,12 @@ static bool call(slot_t *s, int x, int argc, uint32_t *args)
     if (!ok) {
         const char *ex = wasm_runtime_get_exception(s->inst);
         ex = ex ? ex : "?";
-        const char *why = strstr(ex, "out of bounds") ? "It went outside its memory."
-                        : strstr(ex, "unreachable") ? "It hit an error it can't get past."
-                        : strstr(ex, "stack overflow") || strstr(ex, "stack exhausted") ? "It ran out of stack."
-                        : strstr(ex, "instruction limit") || strstr(ex, "past its time") ? "It took too long to answer."
-                        : strstr(ex, "divide by zero") || strstr(ex, "integer overflow") ? "It divided by zero."
-                        : "It stopped with an error.";
+        const char *why = strstr(ex, "out of bounds") ? fig_tr("It went outside its memory.")
+                        : strstr(ex, "unreachable") ? fig_tr("It hit an error it can't get past.")
+                        : strstr(ex, "stack overflow") || strstr(ex, "stack exhausted") ? fig_tr("It ran out of stack.")
+                        : strstr(ex, "instruction limit") || strstr(ex, "past its time") ? fig_tr("It took too long to answer.")
+                        : strstr(ex, "divide by zero") || strstr(ex, "integer overflow") ? fig_tr("It divided by zero.")
+                        : fig_tr("It stopped with an error.");
         snprintf(s->why, sizeof s->why, "%s", why);
         ESP_LOGW(TAG, "%s: trap in %s() after %lu us: %s", s->m.id, XNAME[x], (unsigned long)us, ex);
         s->trapped = true;
@@ -473,7 +474,7 @@ static void t_step(slot_t *s, float dt) { uint32_t a[1] = { fbits(dt) }; call(s,
 static void t_draw(slot_t *s, const fig_xf_t *f, float a)
 {
     if (!s->inst || s->trapped) {                     // (a damaged module, or the frame before it closes)
-        fig_text_c(&FIG_TYPE_BODY_MEDIUM, s->damaged ? "This app is damaged. Install it again." : "", f, 233, 220, fig_theme()->onSurfaceVariant, a);
+        fig_text_c(&FIG_TYPE_BODY_MEDIUM, s->damaged ? fig_tr("This app is damaged. Install it again.") : "", f, 233, 220, fig_theme()->onSurfaceVariant, a);
         return;
     }
     curF = f; curA = a;
@@ -503,7 +504,7 @@ static void t_frame(slot_t *s, float dt)
         }
         if (trapped) {
             char title[48];
-            snprintf(title, sizeof title, "%s stopped", s->m.name);
+            snprintf(title, sizeof title, fig_tr("%s stopped"), s->m.name);
             fig_notify(NULL, title, s->why, NULL, NULL);
             unload(s);
         }
@@ -648,7 +649,7 @@ static const char *open_module(slot_t *s, uint8_t *code, uint32_t size, bool run
     s->trapped = false;
     if (run_start && s->fn[X_START]) {
         call(s, X_START, 0, NULL);
-        if (s->trapped) snprintf(s->why, sizeof s->why, "It stopped as it started.");
+        if (s->trapped) snprintf(s->why, sizeof s->why, "%s", fig_tr("It stopped as it started."));
     }
     return NULL;
 }

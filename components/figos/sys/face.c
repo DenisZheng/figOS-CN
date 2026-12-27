@@ -1,11 +1,12 @@
+// figOS-CN 修改：墨刻表盘和双语界面。
 // The watch faces (design/os/face-model.md): four faces after the Pixel Device 4
 // defaults (Modular, the default; Bold; Companion, the face with an app's hero, offered only when an app has one; Card,
-// after "Reveal"), typed complication data from registered providers, the renderers that fit any data into its slot,
+// after "Reveal"), Ink Dial with a seconds display, typed complication data from registered providers, the renderers that fit any data into its slot,
 // the digit roll on the minute, the wake motion, the ongoing-activity chip at 6 o'clock, the face picker (long press)
 // and the slot editor with its provider list.
 //
 // Cost (design/os/performance.md): a face is drawn from state only, so the frame loop's probe skips every frame
-// between minutes. What changes the frame: the minute (the digit roll: the time's box), a value (its slot), a running
+// between ticks. What changes the frame: Ink Dial's seconds, the minute (the digit roll: the time's box), a value (its slot), a running
 // countdown's slot (once a second), the ongoing chip's turning ring (64 × 64 px a frame), the hero while it animates
 // (its box), the picker and the editor while they move.
 #include "sem.h"
@@ -83,7 +84,7 @@ static bool battery_get(fig_comp_type_t type, fig_comp_data_t *d)
     d->icon = charging ? FIG_ICON_BOLT : FIG_ICON_BATTERY;
     d->value = (float)b; d->min = 0; d->max = 100;
     d->tint = b <= 15 && !charging ? FIG_TINT_ERROR : FIG_TINT_NORMAL;
-    snprintf(d->desc, sizeof d->desc, "Battery %d%%%s", b, charging ? ", charging" : "");
+    snprintf(d->desc, sizeof d->desc, fig_tr("Battery %d%%%s"), b, charging ? fig_tr(", charging") : "");
     (void)type;
     return true;
 }
@@ -105,7 +106,7 @@ static bool short_fill(int i, fig_comp_data_t *d)
 {
     d->type = FIG_COMP_SMALL_IMAGE; d->draw_image = short_draw;
     memcpy(d->image_ctx, &shorts[i].app, sizeof shorts[i].app);
-    snprintf(d->desc, sizeof d->desc, "%s", shorts[i].app->name);
+    snprintf(d->desc, sizeof d->desc, "%s", fig__app_label(shorts[i].app));
     return true;
 }
 #define SHORT_GET(n) static bool short_get##n(fig_comp_type_t t, fig_comp_data_t *d) { (void)t; return short_fill(n, d); }
@@ -167,7 +168,7 @@ static const fig_app_t *hero_app(const char *id)
 
 // ===== the faces: their layout (face-model.md §2; faces.js FACES) =====
 
-enum { SH_CIRCLE, SH_INLINE, SH_CHIP };
+enum { SH_CIRCLE, SH_INLINE, SH_CHIP, SH_INK };
 typedef struct {
     const char *id, *label;
     uint8_t shape;
@@ -181,7 +182,7 @@ typedef struct {
     slot_t s[3];
     bool hero;                     // its hero box: (135, 214) 196 × 146, the caption under it at y 362
 } face_t;
-enum { F_MODULAR, F_BOLD, F_COMPANION, F_CARD, NFACES };
+enum { F_MODULAR, F_BOLD, F_COMPANION, F_CARD, F_INK, NFACES };
 #define RV FIG_COMP_RANGED_VALUE
 #define ST FIG_COMP_SHORT_TEXT
 #define SI FIG_COMP_SMALL_IMAGE
@@ -198,6 +199,9 @@ static const face_t FACES[NFACES] = {
         { "c", "In the card", SH_CHIP, 233, 262, 200, { ST, RV, SI }, { "sys.battery" } },
         { "l", "Left", SH_CIRCLE, 140, 362, 84, { ST, SI, RV }, { "stopwatch.time" } },
         { "r", "Right", SH_CIRCLE, 326, 362, 84, { RV, ST, SI }, { "timer.left", "stopwatch.time" } } } },
+    { "ik", "Ink Dial", 2, {
+        { "t", "Top", SH_INK, 233, 104, 116, { ST, RV, SI }, { "weather.now" } },
+        { "b", "Bottom", SH_INK, 233, 318, 116, { ST, RV, SI }, { "sys.battery" } } }, false },
 };
 #define HERO_X 135.0f
 #define HERO_Y 214.0f
@@ -224,7 +228,7 @@ static int offered(int *out)
     for (int i = 0; i < fig_app_count() && n < MAXOFFER; i++) if (fig_app_at(i)->face_screen) out[n++] = NFACES + i;
     return n;
 }
-static const char *entry_name(int e) { return e < NFACES ? FACES[e].name : fig_app_at(e - NFACES)->name; }
+static const char *entry_name(int e) { return e < NFACES ? fig_tr(FACES[e].name) : fig__app_label(fig_app_at(e - NFACES)); }
 
 // ===== slots: who fills each (settings fc.<face>.<slot>; "none": Nothing), and their data =====
 
@@ -351,7 +355,7 @@ static void fmt_short(char *b, size_t n, int s)
     char t[32];
     if (s < 0) s = 0;
     if (s > 359999) s = 359999;                                  // 99h59 at most: it always fits
-    if (s >= 3600) snprintf(t, sizeof t, "%dh%02d", s / 3600, s % 3600 / 60);
+    if (s >= 3600) snprintf(t, sizeof t, fig_tr("%dh%02d"), s / 3600, s % 3600 / 60);
     else snprintf(t, sizeof t, "%d:%02d", s / 60, s % 60);
     size_t l = strnlen(t, n - 1);
     memcpy(b, t, l); b[l] = 0;
@@ -794,13 +798,19 @@ static void draw_time(const fig_xf_t *f, float a, const fig_text_style_t *st, co
     if (R->rolling) gfx_cov_clip(cy0, cy1);
 }
 
+static const char *weekday(int wday)
+{
+    static const char *const DAYS[] = { "SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT" };
+    return fig_tr(DAYS[wday]);
+}
+
 /// The date: the day's name and its number in a tonal chip (as Pixel), centred on the face, its top at top.
 static void draw_date(const fig_xf_t *f, float a, float top)
 {
     time_t t = time(NULL);
     if (t < FIG_CLOCK_MIN) {                        // no time: the date's place says so, in tertiary (needs you)
         fig_text_style_t st = fig_text_scaled(&FIG_TYPE_TITLE_SMALL, 26.0f / 28);
-        const fig_text_layer_t *l = fig_text_layer(&st, "Time not set", 0, 1, FIG_TEXT_LEFT);
+        const fig_text_layer_t *l = fig_text_layer(&st, fig_tr("Time not set"), 0, 1, FIG_TEXT_LEFT);
         float dt, dh;
         digit_box(&st, &dt, &dh);
         if (l) fig_layer(l, f, C - l->box_w / 2, top + 18 - dt - dh / 2, TER, a);
@@ -808,17 +818,17 @@ static void draw_date(const fig_xf_t *f, float a, float top)
     }
     struct tm tm;
     localtime_r(&t, &tm);
-    static const char *DAYS[] = { "SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT" };
+    const char *day = weekday(tm.tm_wday);
     char dn[4];
     snprintf(dn, sizeof dn, "%d", tm.tm_mday);
     fig_text_style_t st = fig_text_scaled(&FIG_TYPE_TITLE_SMALL, 26.0f / 28);
     st.tracking = 1;
-    const fig_text_layer_t *dl = fig_text_layer(&st, DAYS[tm.tm_wday], 0, 1, FIG_TEXT_LEFT);
+    const fig_text_layer_t *dl = fig_text_layer(&st, day, 0, 1, FIG_TEXT_LEFT);
     fig_text_style_t sn = fig_text_scaled(&FIG_TYPE_TITLE_SMALL, 26.0f / 28);
     const fig_text_layer_t *nl = fig_text_layer(&sn, dn, 0, 1, FIG_TEXT_LEFT);
     if (!dl || !nl) return;
     float chipW = nl->box_w + 16, w = dl->box_w + 10 + chipW, x = C - w / 2, cy = top + 18;
-    dl = fig_text_layer(&st, DAYS[tm.tm_wday], 0, 1, FIG_TEXT_LEFT);
+    dl = fig_text_layer(&st, day, 0, 1, FIG_TEXT_LEFT);
     float dt, dh;
     digit_box(&st, &dt, &dh);
     fig_layer(dl, f, x, cy - dt - dh / 2, FC[FC_INK], a);
@@ -902,6 +912,135 @@ static void draw_ongoing(int fi, const fig_xf_t *f, float a, bool live)
     }
 }
 
+// 墨刻：角度从十二点起顺时针计，所有坐标都跟随表盘选择器缩放。
+static void ink_arc(const fig_xf_t *f, float a, float r, float width, float start, float end, fig_color_t col)
+{
+    fig_gfx_arc(FIG_X(f, C), FIG_Y(f, C), r * f->k, width * f->k,
+                (start - 90) * PI_F / 180, (end - 90) * PI_F / 180, col, a);
+}
+
+static void ink_label(const fig_xf_t *f, float a, float x, float y, const char *s,
+                      const fig_text_style_t *base, float size, float maxW, fig_color_t col)
+{
+    fig_text_style_t st = fig_text_scaled(base, size / base->size);
+    float w = fig_text_width(&st, s);
+    if (w > maxW) st = fig_text_scaled(&st, maxW / w);
+    const fig_text_layer_t *l = fig_text_layer(&st, s, 0, 1, FIG_TEXT_LEFT);
+    layer_c(f, a, l, &st, x, y, col);
+}
+
+// 五边形面片和接缝构成六点钟位置的足球徽章。
+static void ink_ball(const fig_xf_t *f, float a, fig_color_t dark)
+{
+    const float y = 372;
+    fig_circle(f, C, y + 2, 25, dark, a * 0.25f);
+    fig_circle(f, C, y, 24, dark, a);
+    fig_circle(f, C, y, 22, fig_hex(0xfff8e8), a);
+    float centre[10];
+    for (int i = 0; i < 5; i++) {
+        float t = i * (2 * PI_F / 5), dx = sinf(t), dy = -cosf(t);
+        centre[2*i] = FIG_X(f, C + 10 * dx);
+        centre[2*i+1] = FIG_Y(f, y + 10 * dy);
+        fig_gfx_line(centre[2*i], centre[2*i+1], FIG_X(f, C + 19 * dx), FIG_Y(f, y + 19 * dy), 1.5f * f->k, dark, a);
+        float patch[] = {
+            FIG_X(f, C + 16*dx), FIG_Y(f, y + 16*dy),
+            FIG_X(f, C + 21*dx - 8*dy), FIG_Y(f, y + 21*dy + 8*dx),
+            FIG_X(f, C + 23*dx), FIG_Y(f, y + 23*dy),
+            FIG_X(f, C + 21*dx + 8*dy), FIG_Y(f, y + 21*dy - 8*dx)
+        };
+        fig_gfx_fill_poly(patch, 4, dark, a);
+    }
+    fig_gfx_fill_poly(centre, 5, dark, a);
+}
+
+static void draw_ink(const fig_xf_t *f, float a, bool ongoing)
+{
+    const fig_color_t dark = fig_hex(0x242424), soft = fig_hex(0x897c6b), paper = fig_hex(0xefe6d6);
+    struct tm tm;
+    bool known = fig__clock_now(&tm);
+    fig_circle(f, C, C, 233, paper, a);
+    ink_arc(f, a, 230, 2, 0, 360, soft);
+    for (int i = 0; i < 60; i++) {
+        float t = i * (PI_F / 30), x = sinf(t), y = -cosf(t);
+        bool major = i % 5 == 0;
+        float r = major ? 213 : 220;
+        fig_gfx_line(FIG_X(f, C + r*x), FIG_Y(f, C + r*y), FIG_X(f, C + 224*x), FIG_Y(f, C + 224*y),
+                     (major ? 2.5f : 1.6f) * f->k, dark, a);
+    }
+    ink_arc(f, a, 204, 1.6f, 278, 442, dark);
+    ink_arc(f, a, 199, 7, 279, 324, soft);
+    ink_arc(f, a, 209, 7, 1, 58, dark);
+    ink_arc(f, a, 199, 7, 31, 81, dark);
+    ink_arc(f, a, 204, 1.6f, 98, 262, dark);
+    ink_arc(f, a, 209, 7, 115, 166, dark);
+    ink_arc(f, a, 209, 7, 194, 245, dark);
+    for (int q = 0; q < 4; q++) {
+        float start = q * 90 + 14, end = q * 90 + 76;
+        ink_arc(f, a, 141, 1.5f, start, end, soft);
+        ink_arc(f, a, 136, 3, start + 7, end - 1, q % 2 ? dark : soft);
+        ink_arc(f, a, 130, 1.5f, start, end - 6, dark);
+        ink_arc(f, a, 117, 1.4f, start, end, soft);
+    }
+    // 左侧星期按周一到周日排列，右侧刻度显示本小时的分钟进度。
+    for (int i = 0; i < 7; i++) {
+        float t = (284 + 10 * i) * PI_F / 180, x = C + 169 * sinf(t), y = C - 169 * cosf(t);
+        bool today = known && (tm.tm_wday + 6) % 7 == i;
+        if (today) fig_circle(f, x, y, 13, dark, a);
+        char n[] = { (char)('1' + i), 0 };
+        ink_label(f, a, x, y, n, &FIG_TYPE_LABEL_SMALL, 19, 20, today ? paper : dark);
+    }
+    for (int i = 0; i <= 20; i++) {
+        float t = (14 + 3 * i) * PI_F / 180, x = sinf(t), y = -cosf(t);
+        float r = i % 5 == 0 ? 171 : 165;
+        fig_gfx_line(FIG_X(f, C + 159*x), FIG_Y(f, C + 159*y), FIG_X(f, C + r*x), FIG_Y(f, C + r*y),
+                     1.8f * f->k, dark, a);
+    }
+    ink_arc(f, a, 181, 3, 14, 74, soft);
+    if (known) {
+        float m = 14 + tm.tm_min;
+        if (tm.tm_min) ink_arc(f, a, 181, 4, 14, m, dark);
+        fig_circle(f, C + 181 * sinf(m * PI_F / 180), C - 181 * cosf(m * PI_F / 180), 5, dark, a);
+    }
+
+    char hm[8] = "--:--", date[12] = "--/--", sec[4] = "--";
+    if (known) {
+        fig__clock_hm(&tm, hm, sizeof hm, false);
+        snprintf(date, sizeof date, "%02d/%02d", (tm.tm_mon + 1) % 100, tm.tm_mday % 100);
+        snprintf(sec, sizeof sec, "%02d", tm.tm_sec % 100);
+    }
+    ink_label(f, a, C, C, sec, &FIG_TYPE_FACE_BOLD, 144, 164, dark);
+    // 选择器两侧只露出表圈，等预览滑进屏幕后再显示两端的数字。
+    if (M.mode != 1 || fabsf(FIG_X(f, C) - C) <= C) {
+        ink_label(f, a, 81, C, hm, &FIG_TYPE_NUMERAL_SMALL_PROMINENT, 38, 114, dark);
+        ink_label(f, a, 385, C, date, &FIG_TYPE_NUMERAL_SMALL_PROMINENT, 38, 114, dark);
+    }
+    bool showPeriod = known && !fig__clock_24h();
+    fig_icon(f, fig_http_online() ? FIG_ICON_WIFI : FIG_ICON_WIFI_OFF, 76, showPeriod ? 291 : 302, 28, dark, a);
+    if (showPeriod) ink_label(f, a, 76, 318, tm.tm_hour < 12 ? fig_tr("AM") : fig_tr("PM"), &FIG_TYPE_LABEL_MEDIUM, 20, 44, dark);
+    fig_icon(f, FIG_ICON_NOTIFICATIONS, 390, 291, 26, dark, a);
+    char count[12];
+    snprintf(count, sizeof count, "%d", fig_notes_unread());
+    ink_label(f, a, 390, 318, count, &FIG_TYPE_LABEL_MEDIUM, 23, 45, dark);
+    ink_ball(f, a, dark);
+    if (!ongoing) ink_label(f, a, C, 414, known ? weekday(tm.tm_wday) : fig_tr("Time not set"),
+                            &FIG_TYPE_TITLE_SMALL, 22, 102, dark);
+}
+
+static void ink_slot(const fig_xf_t *f, float a, const slot_t *s, const fig_comp_data_t *d)
+{
+    if (d->type == FIG_COMP_EMPTY) return;
+    fig_color_t ink = fig_hex(d->tint == FIG_TINT_ERROR ? 0xa22617 : 0x242424);
+    bool top = s->y < C;
+    float iy = top ? 65 : 318;
+    bool withText = d->type != FIG_COMP_SMALL_IMAGE;
+    float ix = top || !withText ? C : 188;
+    if (d->draw_image) d->draw_image(f, a, ix, iy, 36, d->image_ctx);
+    else if (d->icon > 0) fig_icon(f, d->icon, ix, iy, top ? 38 : 27, ink, a);
+    if (!withText) return;
+    const char *value = d->type == FIG_COMP_NO_DATA ? "--" : d->text;
+    ink_label(f, a, top || (!d->draw_image && d->icon <= 0) ? C : 250, top ? 144 : 318, value, &FIG_TYPE_TITLE_LARGE, top ? 30 : 26, top ? s->d : 82, ink);
+}
+
 /// One face through f at a. live: the face that shows (its motion: roll, wake, pops, the chip's scale); editing: the
 /// editor's slot outlines.
 static void draw_face(int fi, const fig_xf_t *f, float a, bool live, float outlineA)
@@ -922,6 +1061,9 @@ static void draw_face(int fi, const fig_xf_t *f, float a, bool live, float outli
     bool known = fig__clock_known();
     fig_color_t ink = known ? FC[FC_INK] : FC[FC_DIM], bold = known ? FC[FC_BOLD] : FC[FC_DIM];
     switch (fi) {
+    case F_INK:
+        draw_ink(f, a, ongoing_for(fi) >= 0 || (live && ogScale.value > 0.01f));
+        break;
     case F_MODULAR: {
         fig_xf_t g = about(f, tk, C, 167);
         draw_date(&g, a, 62);
@@ -961,6 +1103,8 @@ static void draw_face(int fi, const fig_xf_t *f, float a, bool live, float outli
             fig_xf_t g = about(f, sk, sx, s->y);
             render_circle(&g, sa, sx, s->y, s->d, &D, live ? c : NULL);
             if (live && M.pressedSlot == si && D.type != FIG_COMP_EMPTY) fig_circle(&g, sx, s->y, s->d / 2, FC[FC_INK], sa * FIG_STATE_PRESSED);
+        } else if (s->shape == SH_INK) {
+            ink_slot(f, sa, s, &D);
         } else if (s->shape == SH_CHIP) {
             fig_xf_t g = about(f, sk, s->x, s->y);
             render_chip(&g, sa, s->x, s->y, s->d, &D);
@@ -972,10 +1116,9 @@ static void draw_face(int fi, const fig_xf_t *f, float a, bool live, float outli
         time_t t = time(NULL);
         struct tm tm;
         localtime_r(&t, &tm);
-        static const char *DAYS[] = { "SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT" };
-        char ds[16] = "";
-        if (t >= FIG_CLOCK_MIN) snprintf(ds, sizeof ds, "%s %d", DAYS[tm.tm_wday], tm.tm_mday);
-        else snprintf(ds, sizeof ds, "TIME NOT SET");      // (in tertiary: needs you)
+        char ds[32] = "";
+        if (t >= FIG_CLOCK_MIN) snprintf(ds, sizeof ds, "%s %d", weekday(tm.tm_wday), tm.tm_mday);
+        else snprintf(ds, sizeof ds, "%s", fig_tr("TIME NOT SET"));      // (in tertiary: needs you)
         fig_text_style_t st = FIG_TYPE_TITLE_MEDIUM;
         st.tracking = 1;
         const fig_text_layer_t *dl = ds[0] ? fig_text_layer(&st, ds, 0, 1, FIG_TEXT_LEFT) : NULL;
@@ -1007,6 +1150,10 @@ static void draw_face(int fi, const fig_xf_t *f, float a, bool live, float outli
         for (int si = 0; si < F->n; si++) {
             const slot_t *s = &F->s[si];
             if (s->shape == SH_CIRCLE) dashed_ring(f, a * outlineA * 0.8f, s->x, s->y, s->d / 2 + 4.5f, th->primary);
+            else if (s->shape == SH_INK) {
+                float h = s->y < C ? 124 : 48;
+                dashed_rrect(f, a * outlineA, C - 62, s->y - h / 2, 124, h, 24, fig_hex(0x634028));
+            }
             else if (s->shape == SH_CHIP) dashed_rrect(f, a * outlineA * 0.8f, s->x - s->d / 2 - 3, s->y - 27, s->d + 6, 54, 27, th->primary);
             else dashed_rrect(f, a * outlineA * 0.8f, C - 120, s->y - 27, 240, 54, 17, th->primary);
         }
@@ -1063,7 +1210,7 @@ void fig__face_draw(const fig_xf_t *f, float a)
     }
     if (ek > 0.004f) {
         fig__set_theme(th);
-        fig_text_c(&FIG_TYPE_BODY_MEDIUM, "Tap a slot", f, C, 412, th->onSurfaceVariant, a * ek);
+        fig_text_c(&FIG_TYPE_BODY_MEDIUM, fig_tr("Tap a slot"), f, C, 412, th->onSurfaceVariant, a * ek);
         fig__set_theme(NULL);
     }
 }
@@ -1195,7 +1342,7 @@ const char *fig__face_name(void)
 {
     init();
     const fig_app_t *fa = fig_face_app();
-    return fa ? fa->name : FACES[curFace].name;
+    return fa ? fig__app_label(fa) : fig_tr(FACES[curFace].name);
 }
 
 /// A watch face chosen in the picker or its editor: no app is the face any more.
@@ -1220,7 +1367,7 @@ const char *fig__face_edge(int *icon, bool *tonal)
     int off[MAXOFFER], n = offered(off), i = (int)roundf(M.pos.value);
     if (i < 0 || i >= n || off[i] >= NFACES) return NULL;          // an app as the face has no slots
     *icon = FIG_ICON_EDIT; *tonal = true;
-    return "Edit";
+    return fig_tr("Edit");
 }
 void fig__face_edge_tap(void)
 {
@@ -1243,7 +1390,8 @@ static int slot_at(int fi, float x, float y, float k, float ty)
     for (int si = 0; si < F->n; si++) {
         const slot_t *s = &F->s[si];
         float hw, hh, sx = slot_x(fi, si);
-        if (s->shape == SH_CIRCLE) hw = hh = s->d / 2 + 14;
+        if (s->shape == SH_INK) { hw = s->d / 2 + 8; hh = s->y < C ? 64 : 32; }
+        else if (s->shape == SH_CIRCLE) hw = hh = s->d / 2 + 14;
         else { hw = s->d / 2 + 14; hh = 34; if (s->shape == SH_INLINE) { sx = C; hw = 140; } }
         if (fabsf(X - sx) < hw && fabsf(Y - s->y) < hh) return si;
     }
@@ -1386,12 +1534,13 @@ static void pl_item(fig_list_t *L, int i, const fig_xf_t *f, float a, float w, f
 {
     if (i == 0) { fig_list_header(f, a, PL->head, w / 2, 32); return; }
     const void *p = PL->prov[i];
-    const char *name = "Nothing", *by = NULL;
-    if (M.listSlot < 0) { if (p) name = ((const fig_app_t *)p)->name; }
+    const char *name = fig_tr("Nothing"), *by = NULL;
+    if (M.listSlot < 0) { if (p) name = fig__app_label(p); }
     else if (p) {
         const fig_comp_provider_t *pr = p;
         const fig_app_t *ap = owner_of(pr);
-        name = pr->name; by = ap ? ap->name : "System";
+        by = ap ? fig__app_label(ap) : fig_tr("System");
+        name = ap && pr->name == ap->name ? by : fig_tr(pr->name);
         if (!strcmp(by, name)) by = NULL;                       // (Timer by Timer: once)
     }
     bool cur = PL->cur == p;
@@ -1407,9 +1556,9 @@ static void pl_enter(void)
     if (!PL->L) return;
     resolve();                                                  // (the registry as it is now)
     fig_list_t *L = PL->L;
-    snprintf(PL->head, sizeof PL->head, "%s slot", slot_label());
+    snprintf(PL->head, sizeof PL->head, fig_tr("%s slot"), fig_tr(slot_label()));
     L->n = 1; L->h[0] = FIG_LIST_HEADER_H; L->w[0] = FIG_LIST_HEADER_W; L->r0[0] = 0;
-    fig_button_t b = { .icon = -1, .label = "Battery", .sub = "System" };
+    fig_button_t b = { .icon = -1, .label = fig_tr("Battery"), .sub = fig_tr("System") };
     int16_t rowH = (int16_t)fig_button_height(&b, FIG_ROW_W);
     if (M.listSlot < 0) {
         PL->cur = heroId[M.listFace][0] ? hero_app(heroId[M.listFace]) : NULL;
@@ -1460,7 +1609,7 @@ static bool pl_drag(int phase, int axis, float dx, float dy, float v) { return P
 const fig_screen_t FIG_SCREEN_COMPLICATIONS = { .name = "complications", .time = true, .enter = pl_enter, .step = pl_step,
     .draw = pl_draw, .press = pl_press, .tap = pl_tap, .drag = pl_drag };
 
-// ===== the console: face md|bd|co|cd, the picker, the editor (the developer kit's words; scenarios use them too) =====
+// ===== the console: face md|bd|co|cd|ik, the picker, the editor (the developer kit's words; scenarios use them too) =====
 // (face.c's state for tests: fig__face_set)
 void fig__face_set(const char *code)
 {
@@ -1520,9 +1669,10 @@ void fig_face_app_request(const fig_app_t *app, void (*on_answer)(bool yes))
         return;
     }
     ask.app = app; ask.cb = on_answer;
-    char title[64], text[160];
-    snprintf(title, sizeof title, "Use %s as the face?", app->name);
-    snprintf(text, sizeof text, "Home and the top button open %s. Change it in Settings, Apps.", app->name);
+    char title[96], text[160];
+    const char *name = fig__app_label(app);
+    snprintf(title, sizeof title, fig_tr("Use %s as the face?"), name);
+    snprintf(text, sizeof text, fig_tr("Home and the top button open %s. Change it in Settings, Apps."), name);
     fig_alert_open(&(fig_alert_t){ .app = NULL, .icon = FIG_ICON_APPS, .title = title, .text = text, .on_confirm = ask_yes, .on_dismiss = ask_no });
 }
 

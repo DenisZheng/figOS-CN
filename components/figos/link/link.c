@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文和英文界面。
 // figOS Link, the frame loop's side (link_int.h): the device's identity and paired host apps (in the secret store), the
 // grants, the apps' API (fig_link.h), which sessions to hold, requests and their deadlines, and pairing's state for the
 // system UI. Every call here runs on the frame loop; the network task (link_net.c) does sockets and cryptography.
@@ -333,7 +334,7 @@ int fig_link_hosts(const fig_app_t *app, fig_link_host_t *out, int max)
 /// "Sam's MacBook Pro" → "MacBook Pro" (the Mac's own name is what people recognise; the owner's takes the room)
 static void computer_short(const char *computer, char *out, size_t n)
 {
-    const char *c = computer && computer[0] ? computer : "your Mac";
+    const char *c = computer && computer[0] ? computer : fig_tr("your Mac");
     const char *q = strstr(c, "'s "), *q2 = strstr(c, "\xE2\x80\x99s ");
     if (q2 && (!q || q2 < q)) c = q2 + 5; else if (q) c = q + 3;
     snprintf(out, n, "%s", c);
@@ -357,11 +358,11 @@ fig_link_state_t fig_link_status(const fig_app_t *app, uint32_t host, fig_link_s
             if (score > bscore) hi = i;
         }
     }
-    const char *an = app && app->name ? app->name : "this app";
+    const char *an = app && app->name ? fig__app_label(app) : fig_tr("this app");
     if (hi < 0) {
         st.state = FIG_LINK_ST_NO_HOST;
-        snprintf(st.title, sizeof st.title, "Pair your Mac");
-        snprintf(st.body, sizeof st.body, "Run %s's host on your Mac, then pair it.", an);
+        snprintf(st.title, sizeof st.title, "%s", fig_tr("Pair your Mac"));
+        snprintf(st.body, sizeof st.body, fig_tr("Run %s's host on your Mac, then pair it."), an);
         st.action = "Pair";
         if (o) *o = st;
         return st.state;
@@ -398,57 +399,66 @@ fig_link_state_t fig_link_status(const fig_app_t *app, uint32_t host, fig_link_s
     if (st.state == FIG_LINK_ST_NO_WIFI || st.state == FIG_LINK_ST_OTHER_WIFI) settings_get("ssid", ssid, sizeof ssid);
     switch (st.state) {
     case FIG_LINK_ST_DENIED:
-        snprintf(st.title, sizeof st.title, "Not allowed yet");
-        snprintf(st.body, sizeof st.body, "Let %s reach %s in Connected devices.", st.host_name, an);
+        snprintf(st.title, sizeof st.title, "%s", fig_tr("Not allowed yet"));
+        snprintf(st.body, sizeof st.body, fig_tr("Let %s reach %s in Connected devices."), st.host_name, an);
         st.action = "Allow";
         break;
     case FIG_LINK_ST_CONNECTED:
-        snprintf(st.title, sizeof st.title, "Connected");
-        snprintf(st.body, sizeof st.body, "%s on %s", who, mac);
+        snprintf(st.title, sizeof st.title, "%s", fig_tr("Connected"));
+        snprintf(st.body, sizeof st.body, fig_tr("%s on %s"), who, mac);
         break;
     case FIG_LINK_ST_CONNECTING:
-        snprintf(st.title, sizeof st.title, "Connecting");
+        snprintf(st.title, sizeof st.title, "%s", fig_tr("Connecting"));
         snprintf(st.body, sizeof st.body, "%s", mac);
         break;
     case FIG_LINK_ST_NO_WIFI:
         if (net_up()) {
-            snprintf(st.title, sizeof st.title, "Wi-Fi isn't working here");
-            snprintf(st.body, sizeof st.body, "Joined to %s, but nothing answers. Joining again.", ssid[0] ? ssid : "Wi-Fi");
+            snprintf(st.title, sizeof st.title, "%s", fig_tr("Wi-Fi isn't working here"));
+            snprintf(st.body, sizeof st.body, fig_tr("Joined to %s, but nothing answers. Joining again."), ssid[0] ? ssid : "Wi-Fi");
         } else {
-            snprintf(st.title, sizeof st.title, "This device isn't on Wi-Fi");
-            snprintf(st.body, sizeof st.body, "%s", ssid[0] ? "Joining again. If it doesn't, check Settings \xE2\x80\xBA Wi-Fi." : "Set up Wi-Fi in Settings.");
+            snprintf(st.title, sizeof st.title, "%s", fig_tr("This device isn't on Wi-Fi"));
+            snprintf(st.body, sizeof st.body, "%s", ssid[0] ? fig_tr("Joining again. If it doesn't, check Settings › Wi-Fi.") : fig_tr("Set up Wi-Fi in Settings."));
         }
         st.action = "Retry";
         break;
-    case FIG_LINK_ST_APP_NOT_RUNNING:
-        snprintf(st.title, sizeof st.title, "%s isn't running on %s", who, mac);
+    case FIG_LINK_ST_APP_NOT_RUNNING: {
+        // Two 47-byte names can overflow the public title. Cut only between UTF-8 characters.
+        char title[128];
+        snprintf(title, sizeof title, fig_tr("%s isn't running on %s"), who, mac);
+        size_t n = sizeof st.title - 1;
+        if (strlen(title) > n) {
+            while (n && ((unsigned char)title[n] & 0xc0) == 0x80) n--;
+            title[n] = 0;
+        }
+        snprintf(st.title, sizeof st.title, "%s", title);
         if (st.app_name[0])
-            snprintf(st.body, sizeof st.body, "%s", st.login ? "Open it on your Mac." : "Open it, and turn on Start at Login in its menu.");
-        else snprintf(st.body, sizeof st.body, "Start %s on your Mac.", st.host_name);
+            snprintf(st.body, sizeof st.body, "%s", st.login ? fig_tr("Open it on your Mac.") : fig_tr("Open it, and turn on Start at Login in its menu."));
+        else snprintf(st.body, sizeof st.body, fig_tr("Start %s on your Mac."), st.host_name);
         st.action = "Retry";
         break;
+    }
     case FIG_LINK_ST_ASLEEP:
         st.waking = waking;
         // (it doesn't answer and the router does: asleep, most likely; a firewall that drops everything looks the same)
-        snprintf(st.title, sizeof st.title, "%s may be asleep", mac);
-        snprintf(st.body, sizeof st.body, "%s", st.waking ? "Trying to wake it\xE2\x80\xA6" : "Wake it (a key, or open the lid), then tap Wake.");
+        snprintf(st.title, sizeof st.title, fig_tr("%s may be asleep"), mac);
+        snprintf(st.body, sizeof st.body, "%s", st.waking ? fig_tr("Trying to wake it…") : fig_tr("Wake it (a key, or open the lid), then tap Wake."));
         st.action = st.waking ? NULL : "Wake";
         break;
     case FIG_LINK_ST_OTHER_WIFI:
-        snprintf(st.title, sizeof st.title, "Not on the same Wi-Fi as %s", mac);
+        snprintf(st.title, sizeof st.title, fig_tr("Not on the same Wi-Fi as %s"), mac);
         snprintf(st.here, sizeof st.here, "%s", ssid);
-        snprintf(st.body, sizeof st.body, "This device is on %s. Join the Mac's Wi-Fi, or move the Mac to this one.", ssid[0] ? ssid : "another Wi-Fi");
+        snprintf(st.body, sizeof st.body, fig_tr("This device is on %s. Join the Mac's Wi-Fi, or move the Mac to this one."), ssid[0] ? ssid : fig_tr("another Wi-Fi"));
         st.action = "Retry";
         break;
     case FIG_LINK_ST_REFUSED:
-        snprintf(st.title, sizeof st.title, "%s didn't let this device in", who);
-        snprintf(st.body, sizeof st.body, "%s", d == LK_DOWN_VERSION ? "It needs updating on your Mac."
-                 : "If this device was forgotten on the Mac, pair again in Connected devices.");
+        snprintf(st.title, sizeof st.title, fig_tr("%s didn't let this device in"), who);
+        snprintf(st.body, sizeof st.body, "%s", d == LK_DOWN_VERSION ? fig_tr("It needs updating on your Mac.")
+                 : fig_tr("If this device was forgotten on the Mac, pair again in Connected devices."));
         st.action = d == LK_DOWN_VERSION ? NULL : "Retry";
         break;
     default:
-        snprintf(st.title, sizeof st.title, "%s stopped answering", mac);
-        snprintf(st.body, sizeof st.body, "%s may be busy, or the Wi-Fi is weak here.", who);
+        snprintf(st.title, sizeof st.title, fig_tr("%s stopped answering"), mac);
+        snprintf(st.body, sizeof st.body, fig_tr("%s may be busy, or the Wi-Fi is weak here."), who);
         st.action = "Retry";
         break;
     }
@@ -858,9 +868,9 @@ static void logs_ask(int hi)
     logsAsk.hi = hi; logsAsk.gen = L->hosts[hi].gen;
     memcpy(logsAsk.h8, L->hosts[hi].h8, LKS_HOST);
     char title[96];
-    snprintf(title, sizeof title, "Send this device's logs to %s?", L->hosts[hi].r.name);
+    snprintf(title, sizeof title, fig_tr("Send this device's logs to %s?"), L->hosts[hi].r.name);
     fig_alert_open(&(fig_alert_t){ .icon = FIG_ICON_INFO, .title = title,
-        .text = "What the system and apps did lately, passwords and keys taken out. For the next 10 minutes.",
+        .text = fig_tr("What the system and apps did lately, passwords and keys taken out. For the next 10 minutes."),
         .on_confirm = logs_yes });
 }
 
@@ -1002,7 +1012,7 @@ const lk_pair_info_t *link_pair_info(void) { return L ? &L->pinfo : NULL; }
 const char *link_pair_address(void) { return L ? L->pair_addr : ""; }
 float link_pair_left(void) { return L && L->pst != LP_CLOSED ? (float)(L->pair_until - now()) : 0; }
 float link_pair_locked_for(void) { return L && now() < L->lock_until ? (float)(L->lock_until - now()) : 0; }
-const char *link_pair_failure(void) { return L ? L->pair_why : ""; }
+const char *link_pair_failure(void) { return L ? fig_tr(L->pair_why) : ""; }
 
 void link_pair_allow(const char *const *g, int n)
 {

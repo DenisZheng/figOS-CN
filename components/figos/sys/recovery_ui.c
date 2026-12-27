@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文和英文界面。
 // The recovery screens (sys/recovery.h): safe mode (the root when it's on), a reset's progress (the root while one
 // runs), and Settings › System (restart in safe mode, apps turned off after crashes, the three resets). Drawn with the
 // toolkit and the fonts inside the firmware image only: nothing here reads the store, an asset bank or the network.
@@ -9,6 +10,7 @@
 #include "fig_dialog.h"
 #include "esp_heap_caps.h"
 #include "figos.h"
+#include "fig_wasm.h"
 #include "fig_list.h"
 #include "recovery.h"
 #include "settings.h"
@@ -21,7 +23,7 @@ typedef struct {
     fig_list_t L;
     fig_button_t b[MAXROWS];
     int kind[MAXROWS], act[MAXROWS];
-    char text[MAXROWS][96];
+    char text[MAXROWS][160];
     char id[MAXROWS][RECOVERY_ID];
     const char *head;
     int n;
@@ -71,9 +73,8 @@ static void layout(rows_t *R)
 
 static const char *app_name(const char *id)
 {
-    extern const fig_app_t *fig__app_any(const char *id);
     const fig_app_t *a = fig__app_any(id);
-    return a ? a->name : id;
+    return !a ? id : fig__app_label(a);
 }
 
 /// The rows both screens share: the apps turned off, then the resets.
@@ -81,17 +82,17 @@ static void common_rows(rows_t *R)
 {
     for (int k = 0; k < recovery_quarantine_count(); k++) {
         const char *id = recovery_quarantine_at(k);
-        char t[64];
-        snprintf(t, sizeof t, "Turn on %s", app_name(id));
-        int i = add(R, K_BUTTON, t, FIG_ICON_APPS, "Turned off after crashes", A_UNQ);
+        char t[96];
+        snprintf(t, sizeof t, fig_tr("Turn on %s"), app_name(id));
+        int i = add(R, K_BUTTON, t, FIG_ICON_APPS, fig_tr("Turned off after crashes"), A_UNQ);
         if (i >= 0) snprintf(R->id[i], sizeof R->id[i], "%s", id);
     }
-    add(R, K_SUB, "Reset", 0, NULL, A_NONE);
+    add(R, K_SUB, fig_tr("Reset"), 0, NULL, A_NONE);
     if (!settings_failure()[0]) {                   // (unreadable settings: only a factory reset can clear them)
-        add(R, K_BUTTON, "Reset network", FIG_ICON_WIFI_OFF, "Forgets Wi-Fi", A_RESET_NET);
-        add(R, K_BUTTON, "Reset app data", FIG_ICON_APPS, "Keeps Wi-Fi and pairings", A_RESET_APPS);
+        add(R, K_BUTTON, fig_tr("Reset network"), FIG_ICON_WIFI_OFF, fig_tr("Forgets Wi-Fi"), A_RESET_NET);
+        add(R, K_BUTTON, fig_tr("Reset app data"), FIG_ICON_APPS, fig_tr("Keeps Wi-Fi and pairings"), A_RESET_APPS);
     }
-    add(R, K_BUTTON, "Factory reset", FIG_ICON_RESTART, "Erases everything", A_RESET_ALL);
+    add(R, K_BUTTON, fig_tr("Factory reset"), FIG_ICON_RESTART, fig_tr("Erases everything"), A_RESET_ALL);
 }
 
 // ----- confirming a reset -----
@@ -99,16 +100,16 @@ static void common_rows(rows_t *R)
 static void reset_now(void *ctx)
 {
     if (fig_reset_start((fig_reset_t)(intptr_t)ctx)) return;      // (it restarts)
-    fig_alert_open(&(fig_alert_t){ .icon = FIG_ICON_CLOSE, .title = "Couldn't start the reset",
-        .text = "This device has no system record: its partition table is older than this firmware's. Flash figOS again over USB.", .dismiss_only = true });
+    fig_alert_open(&(fig_alert_t){ .icon = FIG_ICON_CLOSE, .title = fig_tr("Couldn't start the reset"),
+        .text = fig_tr("This device has no system record: its partition table is older than this firmware's. Flash figOS again over USB."), .dismiss_only = true });
 }
 static void reset_retry(void *ctx) { (void)ctx; recovery_reset_resolve(true); }
 static void reset_cancel(void *ctx) { (void)ctx; recovery_reset_resolve(false); }
 static void factory_second(void *ctx)
 {
     (void)ctx;
-    fig_alert_open(&(fig_alert_t){ .icon = FIG_ICON_RESTART, .title = "Erase everything?",
-        .text = "Settings, Wi-Fi, apps' data, pairings with computers and notes not yet on your Mac are erased. This can't be undone.",
+    fig_alert_open(&(fig_alert_t){ .icon = FIG_ICON_RESTART, .title = fig_tr("Erase everything?"),
+        .text = fig_tr("Settings, Wi-Fi, apps' data, pairings with computers and notes not yet on your Mac are erased. This can't be undone."),
         .on_confirm = reset_now, .ctx = (void *)(intptr_t)FIG_RESET_FACTORY });
 }
 static void restart_now(void *ctx) { (void)ctx; fig_sfx(FIG_SFX_CLICK); fig_restart_safe(false); }
@@ -120,45 +121,45 @@ static void act(rows_t *R, int i)
 {
     switch (R->act[i]) {
     case A_RESTART:                                  // asked first: a drag that lands as a tap mustn't restart it
-        fig_alert_open(&(fig_alert_t){ .icon = FIG_ICON_RESTART, .title = "Restart normally?",
-            .text = "It leaves safe mode and starts the apps again.", .on_confirm = restart_now });
+        fig_alert_open(&(fig_alert_t){ .icon = FIG_ICON_RESTART, .title = fig_tr("Restart normally?"),
+            .text = fig_tr("It leaves safe mode and starts the apps again."), .on_confirm = restart_now });
         break;
     case A_SAFE:
-        fig_alert_open(&(fig_alert_t){ .icon = FIG_ICON_RESTART, .title = "Restart in safe mode?",
-            .text = "Only the system starts: no apps, Wi-Fi or Link. Restart from there to leave it.",
+        fig_alert_open(&(fig_alert_t){ .icon = FIG_ICON_RESTART, .title = fig_tr("Restart in safe mode?"),
+            .text = fig_tr("Only the system starts: no apps, Wi-Fi or Link. Restart from there to leave it."),
             .on_confirm = safe_now });
         break;
     case A_UNQ:
         snprintf(unqId, sizeof unqId, "%s", R->id[i]);
         {
-            char t[96];
-            snprintf(t, sizeof t, "Turn %s back on?", app_name(unqId));
+            char t[160];
+            snprintf(t, sizeof t, fig_tr("Turn %s back on?"), app_name(unqId));
             fig_alert_open(&(fig_alert_t){ .icon = FIG_ICON_APPS, .title = t,
-                .text = "It was turned off because it crashed twice. It starts after a restart.",
+                .text = fig_tr("It was turned off because it crashed twice. It starts after a restart."),
                 .on_confirm = unq_now, .ctx = unqId });
         }
         break;
     case A_RESET_NET:
-        fig_alert_open(&(fig_alert_t){ .icon = FIG_ICON_WIFI_OFF, .title = "Reset network?",
-            .text = "Wi-Fi networks are forgotten. Apps, their data and pairings stay. It restarts.",
+        fig_alert_open(&(fig_alert_t){ .icon = FIG_ICON_WIFI_OFF, .title = fig_tr("Reset network?"),
+            .text = fig_tr("Wi-Fi networks are forgotten. Apps, their data and pairings stay. It restarts."),
             .on_confirm = reset_now, .ctx = (void *)(intptr_t)FIG_RESET_NETWORK });
         break;
     case A_RESET_APPS:
-        fig_alert_open(&(fig_alert_t){ .icon = FIG_ICON_APPS, .title = "Reset app data?",
-            .text = "Every app's data and settings are erased. Wi-Fi, pairings and the device's settings stay. It restarts.",
+        fig_alert_open(&(fig_alert_t){ .icon = FIG_ICON_APPS, .title = fig_tr("Reset app data?"),
+            .text = fig_tr("Every app's data and settings are erased. Wi-Fi, pairings and the device's settings stay. It restarts."),
             .on_confirm = reset_now, .ctx = (void *)(intptr_t)FIG_RESET_APP_DATA });
         break;
     case A_RESET_ALL:
-        fig_alert_open(&(fig_alert_t){ .icon = FIG_ICON_RESTART, .title = "Factory reset?",
-            .text = "It goes back to how it came: nothing you set or saved is kept.", .on_confirm = factory_second });
+        fig_alert_open(&(fig_alert_t){ .icon = FIG_ICON_RESTART, .title = fig_tr("Factory reset?"),
+            .text = fig_tr("It goes back to how it came: nothing you set or saved is kept."), .on_confirm = factory_second });
         break;
     case A_RESET_RETRY:
-        fig_alert_open(&(fig_alert_t){ .icon = FIG_ICON_RESTART, .title = "Try the reset again?",
-            .text = "It stopped with an error. It starts again where it stopped.", .on_confirm = reset_retry });
+        fig_alert_open(&(fig_alert_t){ .icon = FIG_ICON_RESTART, .title = fig_tr("Try the reset again?"),
+            .text = fig_tr("It stopped with an error. It starts again where it stopped."), .on_confirm = reset_retry });
         break;
     case A_RESET_CANCEL:
-        fig_alert_open(&(fig_alert_t){ .icon = FIG_ICON_CLOSE, .title = "Cancel the reset?",
-            .text = "What it already erased stays erased; the rest is kept.", .on_confirm = reset_cancel });
+        fig_alert_open(&(fig_alert_t){ .icon = FIG_ICON_CLOSE, .title = fig_tr("Cancel the reset?"),
+            .text = fig_tr("What it already erased stays erased; the rest is kept."), .on_confirm = reset_cancel });
         break;
     default: break;
     }
@@ -171,17 +172,17 @@ static void safe_enter(void)
 {
     if (!Sf) Sf = heap_caps_calloc(1, sizeof *Sf, MALLOC_CAP_SPIRAM);
     if (!Sf) return;
-    Sf->n = 1; Sf->head = "Safe mode";
-    char t[96];
-    snprintf(t, sizeof t, "%s. Apps, Wi-Fi and Link are off.", recovery_why()[0] ? recovery_why() : "Safe mode");
+    Sf->n = 1; Sf->head = fig_tr("Safe mode");
+    char t[160];
+    snprintf(t, sizeof t, fig_tr("%s. Apps, Wi-Fi and Link are off."), recovery_why()[0] ? recovery_why() : fig_tr("Safe mode"));
     add(Sf, K_NOTE, t, 0, NULL, A_NONE);
     if (recovery_reset_pending()) {
-        add(Sf, K_BUTTON, "Try the reset again", FIG_ICON_RESTART, "It stopped with an error", A_RESET_RETRY);
-        add(Sf, K_BUTTON, "Cancel the reset", FIG_ICON_CLOSE, "Keep what's left", A_RESET_CANCEL);
+        add(Sf, K_BUTTON, fig_tr("Try the reset again"), FIG_ICON_RESTART, fig_tr("It stopped with an error"), A_RESET_RETRY);
+        add(Sf, K_BUTTON, fig_tr("Cancel the reset"), FIG_ICON_CLOSE, fig_tr("Keep what's left"), A_RESET_CANCEL);
     }
-    add(Sf, K_BUTTON, "Restart", FIG_ICON_RESTART, "Start normally", A_RESTART);
+    add(Sf, K_BUTTON, fig_tr("Restart"), FIG_ICON_RESTART, fig_tr("Start normally"), A_RESTART);
     common_rows(Sf);
-    snprintf(t, sizeof t, "Last restart: %s.", recovery_last_boot());
+    snprintf(t, sizeof t, fig_tr("Last restart: %s."), recovery_last_boot());
     add(Sf, K_NOTE, t, 0, NULL, A_NONE);
     layout(Sf);
 }
@@ -200,11 +201,11 @@ static void system_enter(void)
 {
     if (!Sy) Sy = heap_caps_calloc(1, sizeof *Sy, MALLOC_CAP_SPIRAM);
     if (!Sy) return;
-    Sy->n = 1; Sy->head = "System";
-    add(Sy, K_BUTTON, "Restart in safe mode", FIG_ICON_RESTART, "No apps, for when one misbehaves", A_SAFE);
+    Sy->n = 1; Sy->head = fig_tr("System");
+    add(Sy, K_BUTTON, fig_tr("Restart in safe mode"), FIG_ICON_RESTART, fig_tr("No apps, for when one misbehaves"), A_SAFE);
     common_rows(Sy);
-    char t[96];
-    snprintf(t, sizeof t, "Last restart: %s.", recovery_last_boot());
+    char t[160];
+    snprintf(t, sizeof t, fig_tr("Last restart: %s."), recovery_last_boot());
     add(Sy, K_NOTE, t, 0, NULL, A_NONE);
     layout(Sy);
 }
@@ -226,8 +227,8 @@ static void resetting_draw(const fig_xf_t *f, float a)
     fig_gfx_arc(FIG_X(f, 233), FIG_Y(f, 233), 200 * f->k, 10 * f->k, -1.5708f, 4.7124f, th->track, a);
     if (progress > 0.001f) fig_gfx_arc(FIG_X(f, 233), FIG_Y(f, 233), 200 * f->k, 10 * f->k, -1.5708f, -1.5708f + 6.2832f * progress, th->primary, a);
     const char *err = recovery_reset_error();
-    fig_text_c(&FIG_TYPE_TITLE_MEDIUM, err[0] ? "Reset stopped" : "Resetting", f, 233, 190, err[0] ? th->error : th->onSurface, a);
-    fig_layer(fig_text_layer(&FIG_TYPE_BODY_SMALL, err[0] ? err : "Don't turn it off. It restarts when it's done.", 300, 4, FIG_TEXT_CENTER), f, 83, 240,
+    fig_text_c(&FIG_TYPE_TITLE_MEDIUM, err[0] ? fig_tr("Reset stopped") : fig_tr("Resetting"), f, 233, 190, err[0] ? th->error : th->onSurface, a);
+    fig_layer(fig_text_layer(&FIG_TYPE_BODY_SMALL, err[0] ? err : fig_tr("Don't turn it off. It restarts when it's done."), 300, 4, FIG_TEXT_CENTER), f, 83, 240,
               th->onSurfaceVariant, a);
 }
 const fig_screen_t FIG_SCREEN_RESETTING = { .name = "resetting", .time = false, .draw = resetting_draw };

@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文和英文界面。
 // The OS's view of a Link app's connection (link_status.h).
 #include "fig_os.h"
 #include "fig_link_status.h"
@@ -64,10 +65,10 @@ void fig_link_status_draw(const fig_xf_t *f, float a, const fig_link_status_t *s
 static const char *tap_line(const fig_link_status_t *st)
 {
     if (!st->action) return NULL;
-    if (!strcmp(st->action, "Wake")) return "Tap to wake it";
-    if (!strcmp(st->action, "Retry")) return "Tap to try again";        // (steady: it tries again on its own meanwhile)
-    if (!strcmp(st->action, "Pair")) return "Tap to pair";
-    if (!strcmp(st->action, "Allow")) return "Tap to allow";
+    if (!strcmp(st->action, "Wake")) return fig_tr("Tap to wake it");
+    if (!strcmp(st->action, "Retry")) return fig_tr("Tap to try again");        // (steady: it tries again on its own meanwhile)
+    if (!strcmp(st->action, "Pair")) return fig_tr("Tap to pair");
+    if (!strcmp(st->action, "Allow")) return fig_tr("Tap to allow");
     return NULL;
 }
 

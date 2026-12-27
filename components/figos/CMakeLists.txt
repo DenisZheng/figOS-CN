@@ -1,3 +1,4 @@
+# figOS-CN 修改：简体中文和英文界面。
 # figOS: the device OS. core/ services, ui/ toolkit, sys/ system UI and the app API (sys/figos.h).
 include(${CMAKE_CURRENT_LIST_DIR}/assets/fonts/fonts.cmake)
 
@@ -8,7 +9,7 @@ if(figos_board STREQUAL "crowpanel-1.28")
 else()
   set(FIGOS_BOARD_SRCS "core/board.c" "core/qspi_io.c")
 endif()
-idf_component_register(SRCS ${FIGOS_BOARD_SRCS} "core/gfx.c" "core/shapes.c" "core/shapes_ref.c" "core/text.c" "core/text_fonts.c"
+idf_component_register(SRCS ${FIGOS_BOARD_SRCS} "core/gfx.c" "core/shapes.c" "core/shapes_ref.c" "core/text.c" "core/text_fonts.c" "core/i18n.c"
                             "core/theme.c" "core/audio.c" "core/settings.c" "core/net.c" "core/imu.c" "core/http.c" "core/place.c" "core/console.c" "core/perf.c" "core/pm.c" "core/hwinfo.c"
                             "ui/spring.c" "ui/curved_text.c" "ui/scaling_list.c" "ui/icons.c" "ui/list.c" "ui/widgets.c" "ui/pill.c" "ui/circ.c" "ui/carousel.c" "ui/dot_dial.c" "ui/wheels.c" "ui/mode_dial.c" "ui/thermo.c" "ui/ring.c" "ui/slices.c" "ui/pad.c" "ui/dialog.c" "ui/sheet.c" "ui/talkbar.c" "ui/text_edit.c" "ui/textview.c" "ui/link_status.c" "ui/loading.c"
                             "sys/nav.c" "sys/rotary.c" "sys/leds.c" "sys/os.c" "sys/home.c" "sys/qs.c" "sys/settings_app.c" "sys/clock.c" "sys/datetime_ui.c" "sys/notify.c" "sys/power.c" "sys/launcher.c" "sys/tour.c" "sys/face.c" "ui/menu.c" "ui/top_bar.c" "ui/app_icon.c" "sys/settings_icon.c"

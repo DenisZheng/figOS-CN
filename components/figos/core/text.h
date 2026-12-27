@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文字库支持。
 // (the OS's own side of fig_text.h)
 #pragma once
 #include "fig_text.h"
@@ -12,6 +13,7 @@ typedef struct {
     size_t layer_bytes;
 } text_stats_t;
 void text_stats(text_stats_t *out);
+int text_cjk_font(uint32_t cp);
 /// Drops every cached glyph and layer.
 void text_flush(void);
 

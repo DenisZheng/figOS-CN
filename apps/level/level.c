@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文和英文界面。
 // Level: a spirit level from the IMU service (imu.h), drawn on the cross pad (fig_pad_t, in its cream field: two
 // orange lines and one orange dot, 2026-11-02). Lying flat the dot goes to the raised side (10° at the pad's edge)
 // and sits on the crossing within 0.5°; stood on an edge it reads
@@ -100,16 +101,16 @@ static void save_zero(void)
 }
 static bool zeroed(void) { return zx != 0 || zy != 0 || ze != 0; }
 
-static void clear_yes(void *ctx) { (void)ctx; zx = zy = ze = 0; save_zero(); fig_confirm_show(true, "Zero cleared", &LEVEL_APP); }
+static void clear_yes(void *ctx) { (void)ctx; zx = zy = ze = 0; save_zero(); fig_confirm_show(true, fig_tr("Zero cleared"), &LEVEL_APP); }
 static void zero_yes(void *ctx)
 {
     (void)ctx;
-    if (!have) { fig_confirm_show(false, "No reading", &LEVEL_APP); return; }
+    if (!have) { fig_confirm_show(false, fig_tr("No reading"), &LEVEL_APP); return; }
     // the zero is what it reads now (plus the old zero): this surface is level from now on
     if (edgeNow) ze += fold45(rawEdge); else { zx += tx; zy += ty; }
     save_zero();
     frozen = false;
-    fig_confirm_show(true, "Zero set", &LEVEL_APP);
+    fig_confirm_show(true, fig_tr("Zero set"), &LEVEL_APP);
     fig_sfx(FIG_SFX_SUCCESS);
 }
 
@@ -119,7 +120,7 @@ static void menu_item(int i, fig_menu_item_t *o)
     static const char *const L[] = { "Auto", "Flat", "Edge", "Set zero", "Clear zero" };
     static const char *const S[] = { "As you hold it", "Bubble level", "Edge angle", "On a level surface", "Factory zero" };
     static const int I[] = { FIG_ICON_REFRESH, FIG_ICON_TARGET, FIG_ICON_STRAIGHTEN, FIG_ICON_CENTER_FOCUS, FIG_ICON_RESTART };
-    o->label = L[i]; o->sub = S[i]; o->icon = I[i];
+    o->label = fig_tr(L[i]); o->sub = fig_tr(S[i]); o->icon = I[i];
     o->checked = i == mode;
     if (i >= 3) { o->kind = FIG_MENU_ACTION; o->apart = i == 3; }   // the zero: set apart from the modes
 }
@@ -130,13 +131,13 @@ static void menu_pick(int i)
         char b[12]; snprintf(b, sizeof b, "%d", mode); fig_settings_set(&LEVEL_APP, "lvl.mode", b);
         if (mode != MODE_AUTO) edgeNow = mode == MODE_EDGE;
     } else if (i == 3) {
-        fig_alert_open(&(fig_alert_t){ .app = &LEVEL_APP, .icon = FIG_ICON_CENTER_FOCUS, .title = "Set zero?",
-                                       .text = edgeNow ? "Stand the device on an edge you know is level."
-                                                       : "Lay the device on a surface you know is level.",
+        fig_alert_open(&(fig_alert_t){ .app = &LEVEL_APP, .icon = FIG_ICON_CENTER_FOCUS, .title = fig_tr("Set zero?"),
+                                       .text = edgeNow ? fig_tr("Stand the device on an edge you know is level.")
+                                                       : fig_tr("Lay the device on a surface you know is level."),
                                        .on_confirm = zero_yes });
     } else {
-        fig_alert_open(&(fig_alert_t){ .app = &LEVEL_APP, .icon = FIG_ICON_CENTER_FOCUS, .title = "Clear zero?",
-                                       .text = "Level reads against the device's own flat again.", .on_confirm = clear_yes });
+        fig_alert_open(&(fig_alert_t){ .app = &LEVEL_APP, .icon = FIG_ICON_CENTER_FOCUS, .title = fig_tr("Clear zero?"),
+                                       .text = fig_tr("Level reads against the device's own flat again."), .on_confirm = clear_yes });
     }
 }
 static const fig_menu_t MENU = { .app = &LEVEL_APP, .title = "Modes", .count = menu_count,
@@ -149,7 +150,7 @@ static const fig_top_bar_t *bar_now(void)
 {
     bool edge = frozen ? fEdge : edgeNow;
     bar = (fig_top_bar_t){ .n = 1, .slot = {
-        { .kind = FIG_SLOT_BLIND, .label = frozen ? "Held" : edge ? "Edge" : "Flat", .menu = &MENU } } };
+        { .kind = FIG_SLOT_BLIND, .label = frozen ? fig_tr("Held") : edge ? fig_tr("Edge") : fig_tr("Flat"), .menu = &MENU } } };
     return &bar;
 }
 
@@ -187,7 +188,7 @@ static void deg_text(char *b, size_t n, float d)
 // nothing.
 static fig_pad_t P;
 static float padX, padY;
-static char reading[24];
+static char reading[32];
 static bool readingLv;                     // the reading is "Level": in the field's orange
 static int readingChg;
 static fig_spring_t edgeK;                 // 0 flat … 1 on an edge: the vertical line out, the marks in
@@ -220,10 +221,10 @@ static void pad_follow(float dt)
     fig_spring_to(&edgeK, edge ? 1 : 0);
     fig_spring_step(&edgeK, dt);
     fig_pad_step(&P, dt);
-    char t[24], d[16];
-    if (!have && !frozen) snprintf(t, sizeof t, "%s", fig_imu_present() ? "Reading the sensor" : "No motion sensor");
-    else if (lv) snprintf(t, sizeof t, "%sLevel", frozen ? "Held " : "");
-    else { deg_text(d, sizeof d, edge ? fabsf(fold45(r)) : sqrtf(x * x + y * y)); snprintf(t, sizeof t, "%s%s", frozen ? "Held " : "", d); }
+    char t[sizeof reading], d[16];
+    if (!have && !frozen) snprintf(t, sizeof t, "%s", fig_imu_present() ? fig_tr("Reading the sensor") : fig_tr("No motion sensor"));
+    else if (lv) snprintf(t, sizeof t, fig_tr("%sLevel"), frozen ? fig_tr("Held ") : "");
+    else { deg_text(d, sizeof d, edge ? fabsf(fold45(r)) : sqrtf(x * x + y * y)); snprintf(t, sizeof t, "%s%s", frozen ? fig_tr("Held ") : "", d); }
     if (strcmp(t, reading) || lv != readingLv) { strcpy(reading, t); readingLv = lv; readingChg = 2; } else if (readingChg) readingChg--;
 }
 

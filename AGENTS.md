@@ -202,6 +202,11 @@ Reference apps:
 
 ## The API
 
+**figOS-CN 修改说明：** 界面文字用 `fig_tr("English text")`，语言由 `fig_language()` 返回
+`FIG_LANG_CN`（默认）或 `FIG_LANG_EN`。不要翻译用户输入、设置键或协议字段。
+在 `tools/fonts/*.tsv` 更新词条后运行 `python3 tools/fonts/build-i18n.py`；
+如需新汉字，用该脚本的 `--fonts` 指向指定版本的本地 Google Fonts 仓库，重建简体字库。
+
 The API below covers what an app uses most. The headers in `components/figos/include` are the complete reference, and
 they declare more public functions than this file describes. Include `figos.h`, and nothing else from the OS: it
 brings the whole app API, the headers in `components/figos/include`.
@@ -217,7 +222,7 @@ or unloaded: its statics, its Link registration, its HTTP callbacks and its `on_
 no "app closed" callback. A screen has `.enter` (pushed) and no leave: a screen going away is the app noticing it, in
 `on_frame` or `.step`, with `fig_nav_showing` or `fig_nav_on_stack`; `on_lock` says the screen turned off. Keep what must
 survive a restart in the store; statics are lost on a restart. The OS holds up to 32 apps in all, built-in and
-installed, and at most 16 of them installed. This repository's `main/` registers 11. `fig_app_register` returns an
+installed, and at most 16 of them installed. `main/` registers 10 apps, 9 on the 1.75C (no Lamp). Sample UI is source-only. `fig_app_register` returns an
 error for a duplicate, a bad id or one app too many, and the OS shows that error at boot. Apps run in one address space
 with the OS. Ids organise storage and routing, and they are no security boundary between native apps.
 

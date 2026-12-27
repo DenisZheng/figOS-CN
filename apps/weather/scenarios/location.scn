@@ -1,0 +1,55 @@
+http reply api.open-meteo.com 200 data/day.json
+http reply ipwho.is 200 data/ip-city.json
+wait 0.6
+open weather
+wait 1
+tap 233 26
+wait 1
+tap 233 120
+wait 1
+expect setting place.name Hangzhou
+# 回到天气主页面后断网重连，定位失败应继续使用上次成功的地点。
+drag 233 440 233 120 0.3
+wait 1
+http fail ipwho.is
+http offline on
+wait 2
+http offline off
+wait 3
+expect setting place.name Hangzhou
+# 挂起新的定位回复，手选深圳之后再送达。
+http reply ipwho.is 200 data/ip-city.json
+http offline on
+wait 1
+http hold
+http offline off
+wait 0.5
+tap 233 26
+wait 1
+tap 233 230
+wait 1
+tap 233 172
+wait 1
+expect screen weather cities
+tap 233 320
+wait 1.5
+expect screen weather
+http release
+wait 1
+expect setting place.name Shenzhen
+tap 233 26
+wait 1
+tap 233 338
+wait 1
+expect screen weather coordinates
+shot latitude
+tap 312 290
+wait 1
+tap 233 410
+wait 1
+tap 233 410
+wait 1
+expect screen weather
+expect setting place.name Custom
+expect setting place.lat 22.5500
+expect setting place.lon 114.0600

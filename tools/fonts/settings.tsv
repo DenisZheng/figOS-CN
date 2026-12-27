@@ -1,0 +1,48 @@
+Language	语言	語言
+Couldn't save language	无法保存语言设置	無法儲存語言設定
+Settings	设置	設定
+Connected	已连接	已連線
+Not connected	未连接	未連線
+1 app on a computer	已配对 1 个应用	已配對 1 個應用程式
+%d apps on computers	已配对 %d 个应用	已配對 %d 個應用程式
+None paired	尚未配对	尚未配對
+%d of 10	%d / 10	%d / 10
+Muted	已静音	已靜音
+%d of 8 · off after %s	%d / 8 · %s后息屏	%d / 8 · %s後關閉螢幕
+%d of 8	%d / 8	%d / 8
+%d min	%d 分钟	%d 分鐘
+%d s	%d 秒	%d 秒
+Connected devices	已连接的设备	已連線的裝置
+Volume	音量	音量
+Display	显示	顯示
+Battery	电池	電池
+Gestures	手势	手勢
+About	关于	關於
+Face	表盘	錶面
+Apps	应用	應用程式
+System	系统	系統
+Date & time	日期和时间	日期與時間
+Take the tour	查看手势教程	查看手勢教學
+%s is the face	当前表盘：%s	目前錶面：%s
+Safe mode, reset	安全模式、重置	安全模式、重設
+Lights	灯光	燈光
+Off	关闭	關閉
+Low	低	低
+Medium	中	中
+High	高	高
+Brightness	亮度	亮度
+Screen off after	自动息屏时间	自動關閉螢幕
+On USB power	USB 供电	USB 供電
+On battery	电池供电	電池供電
+Charging	充电中	充電中
+Not charging	未充电	未充電
+Name	名称	名稱
+Device	设备	裝置
+Screen	屏幕	螢幕
+Use as face	用作表盘	設為錶面
+Home opens it	返回主页时打开	回到主畫面時開啟
+Microphone	麦克风	麥克風
+Allowed while you use it	仅使用时允许	使用時允許
+Not allowed	不允许	不允許
+Open	打开	開啟
+An app wasn't added	应用添加失败	無法加入應用程式

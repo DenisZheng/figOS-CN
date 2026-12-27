@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文和英文界面。
 // Tilt Maze: roll a ball through a round maze by tilting the device, into the hole at the centre. figOS's reference app
 // for a game driven by the IMU service and for a screen's moving part (API 1.9):
 //   - the maze is a theta maze made for the round glass: concentric rings cut into cells (a ring splits its cells in
@@ -409,23 +410,23 @@ static void on_frame(float dt) { (void)dt; if (M) sensor_follow(); }
 
 static void calibrate(void)
 {
-    if (!have) { fig_confirm_show(false, "No reading", &TILTMAZE_APP); return; }
+    if (!have) { fig_confirm_show(false, fig_tr("No reading"), &TILTMAZE_APP); return; }
     zx = m.ax; zy = m.ay;
     char b[12];
     snprintf(b, sizeof b, "%d", (int)lroundf(zx * 1000)); fig_settings_set(&TILTMAZE_APP, "tmz.zx", b);
     snprintf(b, sizeof b, "%d", (int)lroundf(zy * 1000)); fig_settings_set(&TILTMAZE_APP, "tmz.zy", b);
-    fig_confirm_show(true, "Calibrated", &TILTMAZE_APP);
+    fig_confirm_show(true, fig_tr("Calibrated"), &TILTMAZE_APP);
     fig_sfx(FIG_SFX_SUCCESS);
 }
 
 static int menu_count(void) { return 5; }
 static void menu_item(int i, fig_menu_item_t *o)
 {
-    static char sub[24];
+    static char sub[32];
     static const char *const DS[3] = { "3 to 4 rings", "4 to 5 rings", "5 to 6 rings" };
-    if (i == 0) { snprintf(sub, sizeof sub, "Level %d again", level); o->label = "Restart"; o->sub = sub; o->icon = FIG_ICON_RESTART; o->kind = FIG_MENU_ACTION; }
-    else if (i <= 3) { o->label = DIFF_NAME[i - 1]; o->sub = DS[i - 1]; o->icon = FIG_ICON_GRID; o->checked = diff == i - 1; o->apart = i == 1; }
-    else { o->label = "Calibrate"; o->sub = "Zero the tilt"; o->icon = FIG_ICON_CENTER_FOCUS; o->kind = FIG_MENU_ACTION; o->apart = true; }
+    if (i == 0) { snprintf(sub, sizeof sub, fig_tr("Level %d again"), level); o->label = fig_tr("Restart"); o->sub = sub; o->icon = FIG_ICON_RESTART; o->kind = FIG_MENU_ACTION; }
+    else if (i <= 3) { o->label = fig_tr(DIFF_NAME[i - 1]); o->sub = fig_tr(DS[i - 1]); o->icon = FIG_ICON_GRID; o->checked = diff == i - 1; o->apart = i == 1; }
+    else { o->label = fig_tr("Calibrate"); o->sub = fig_tr("Zero the tilt"); o->icon = FIG_ICON_CENTER_FOCUS; o->kind = FIG_MENU_ACTION; o->apart = true; }
 }
 static void menu_pick(int i)
 {
@@ -443,8 +444,8 @@ static const fig_menu_t MENU = { .app = &TILTMAZE_APP, .title = "Tilt Maze",
 static fig_top_bar_t bar;
 static const fig_top_bar_t *bar_now(void)
 {
-    static char label[16];
-    snprintf(label, sizeof label, "Level %d", level);
+    static char label[24];
+    snprintf(label, sizeof label, fig_tr("Level %d"), level);
     bar = (fig_top_bar_t){ .n = 1, .slot = {
         { .kind = FIG_SLOT_BLIND, .icon = -1, .label = label, .menu = &MENU } } };
     return &bar;
@@ -508,13 +509,13 @@ static void game_draw(const fig_xf_t *f, float a)
                  wc, a);
     }
     if (o > 0.01f) {
-        char t[16], s[24];
-        snprintf(s, sizeof s, "Level %d", level);
+        char t[16], s[32];
+        snprintf(s, sizeof s, fig_tr("Level %d"), level);
         fig_text_c(&FIG_TYPE_TITLE_MEDIUM, s, f, C, 128, th->onSurface, a * o);
         time_text(t, sizeof t, (int)(elapsed * 100 + 0.5f));
         fig_text_c(&FIG_TYPE_NUMERAL_MEDIUM, t, f, C, 170, th->tertiary, a * o);
-        if (newBest) snprintf(s, sizeof s, "New best");
-        else { char bt[16]; time_text(bt, sizeof bt, bestCs); snprintf(s, sizeof s, "Best %s", bt); }
+        if (newBest) snprintf(s, sizeof s, "%s", fig_tr("New best"));
+        else { char bt[16]; time_text(bt, sizeof bt, bestCs); snprintf(s, sizeof s, fig_tr("Best %s"), bt); }
         fig_text_c(&FIG_TYPE_BODY_MEDIUM, s, f, C, 262, newBest ? th->success : th->onSurfaceVariant, a * o);
     }
 }
@@ -545,7 +546,7 @@ static const char *game_edge(int *icon, bool *tonal)
 {
     if (state != DONE || doneA.value < 0.5f) return NULL;
     *icon = -1; *tonal = false;            // the label alone (an icon beside it wouldn't fit: fig_edge_layout)
-    return "Next level";
+    return fig_tr("Next level");
 }
 static void game_edge_tap(void)
 {

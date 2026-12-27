@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文和英文界面。
 // The time of day (fig_clock.h; design/os/time-setting.md). The boards have no RTC: after a power loss the clock counts
 // from 1970 until SNTP (Wi-Fi), a computer on USB (`clock`, from figos-board serial) or the user (Settings › Date & time)
 // sets it. ESP-IDF's system time keeps counting through a software reset (CONFIG_LIBC_TIME_SYSCALL_USE_RTC_HRT: the RTC
@@ -5,6 +6,7 @@
 // memory, so the OS can still say where it came from.
 #include "esp_heap_caps.h"
 #include "fig_clock.h"
+#include "fig_i18n.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -101,7 +103,7 @@ static const char *const REGION[FIG_REGION_N] = { "UTC", "Americas", "Europe", "
 
 int fig__zone_count(void) { return NZONES; }
 const fig_zone_t *fig__zone_at(int i) { return i >= 0 && i < NZONES ? &ZONES[i] : NULL; }
-const char *fig__zone_region_name(int r) { return r >= 0 && r < FIG_REGION_N ? REGION[r] : ""; }
+const char *fig__zone_region_name(int r) { return r >= 0 && r < FIG_REGION_N ? fig_tr(REGION[r]) : ""; }
 
 // ----- the state -----
 
@@ -238,7 +240,7 @@ void fig__zone_offset(const char *posix, char *out, size_t n)
     if (!s) snprintf(o, sizeof o, "UTC");
     else if (a % 3600) snprintf(o, sizeof o, "UTC%s%d:%02d", s < 0 ? "\xE2\x88\x92" : "+", a / 3600, a % 3600 / 60);
     else snprintf(o, sizeof o, "UTC%s%d", s < 0 ? "\xE2\x88\x92" : "+", a / 3600);
-    snprintf(out, n, dst ? "%s \xC2\xB7 daylight saving" : "%s", o);
+    snprintf(out, n, dst ? fig_tr("%s · daylight saving") : "%s", o);
 }
 
 // ----- formats -----
@@ -246,16 +248,28 @@ void fig__zone_offset(const char *posix, char *out, size_t n)
 static const char *const MON[12] = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
 static const char *const DAY[7] = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
 
-void fig__clock_hm(const struct tm *tm, char *out, size_t n, bool ampm)
+// The console keeps the English order and names regardless of the display language.
+static void clock_hm(const struct tm *tm, char *out, size_t n, bool ampm, bool english)
 {
     if (h24) { snprintf(out, n, "%02d:%02d", tm->tm_hour, tm->tm_min); return; }
     int h = tm->tm_hour % 12 ? tm->tm_hour % 12 : 12;
-    if (ampm) snprintf(out, n, "%d:%02d %s", h, tm->tm_min, tm->tm_hour < 12 ? "AM" : "PM");
-    else snprintf(out, n, "%d:%02d", h, tm->tm_min);
+    const char *period = tm->tm_hour < 12 ? "AM" : "PM";
+    if (!ampm) snprintf(out, n, "%d:%02d", h, tm->tm_min);
+    else if (english) snprintf(out, n, "%d:%02d %s", h, tm->tm_min, period);
+    else snprintf(out, n, fig_tr("%s %d:%02d"), fig_tr(period), h, tm->tm_min);
+}
+void fig__clock_hm(const struct tm *tm, char *out, size_t n, bool ampm)
+{
+    clock_hm(tm, out, n, ampm, !ampm || fig_language() == FIG_LANG_EN);
+}
+static void date_en(const struct tm *tm, char *out, size_t n)
+{
+    snprintf(out, n, "%s %d %s %d", DAY[tm->tm_wday % 7], tm->tm_mday, MON[tm->tm_mon % 12], tm->tm_year + 1900);
 }
 void fig__clock_date(const struct tm *tm, char *out, size_t n)
 {
-    snprintf(out, n, "%s %d %s %d", DAY[tm->tm_wday % 7], tm->tm_mday, MON[tm->tm_mon % 12], tm->tm_year + 1900);
+    if (fig_language() == FIG_LANG_EN) date_en(tm, out, n);
+    else snprintf(out, n, fig_tr("%d-%d-%d %s"), tm->tm_year + 1900, tm->tm_mon + 1, tm->tm_mday, fig_tr(DAY[tm->tm_wday % 7]));
 }
 bool fig__clock_now(struct tm *tm)
 {
@@ -334,7 +348,7 @@ static void cmd_time(const char *a, const char *b)
     } else if (w[0]) { printf("@ERR time [unset | set YYYY-MM-DD HH:MM | 24h on|off | zone IANA]\n"); return; }
     struct tm tm;
     char hm[16] = "", d[24] = "";
-    if (fig__clock_now(&tm)) { fig__clock_hm(&tm, hm, sizeof hm, true); fig__clock_date(&tm, d, sizeof d); }
+    if (fig__clock_now(&tm)) { clock_hm(&tm, hm, sizeof hm, true, true); date_en(&tm, d, sizeof d); }
     printf("@OK time %s %s · %s%s · %s · %s\n", hm[0] ? hm : "-", d[0] ? d : "-", SRC_NAME[fig__clock_source()],
            fig__clock_kept() ? " (kept through a restart)" : "", fig__zone_name(), h24 ? "24h" : "12h");
 }

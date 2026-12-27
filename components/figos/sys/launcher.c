@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文和英文界面。
 // The app launcher (design/round-shell/nav-model.md §7: the Wear OS 6 app grid), raised from the
 // face with a swipe up (or the bottom button's press, from anywhere), put away with a pull down at its top.
 //
@@ -53,9 +54,10 @@ static const char *ent_name(int i)
 {
     static char ph[2][16];                 // two: the A–Z sort compares two names
     static int w;
-    if (ent_ph(i)) { w ^= 1; snprintf(ph[w], sizeof ph[w], "Entry %02d", i - fig_app_count()); return ph[w]; }
+    if (ent_ph(i)) { w ^= 1; snprintf(ph[w], sizeof ph[w], fig_tr("Entry %02d"), i - fig_app_count()); return ph[w]; }
     const fig_app_t *a = ent_app(i);
-    return a ? a->name : "Settings";
+    if (!a) return fig_tr("Settings");
+    return fig__app_label(a);
 }
 static const fig_theme_t *ent_theme(int i) { const fig_app_t *a = ent_app(i); return fig_theme_for_seed(a ? fig_app_seed(a) : fig_system_seed()); }
 
@@ -238,7 +240,7 @@ static void grid_draw(const fig_xf_t *f, float a)
         }
     }
     // "List view": the EdgeButton, its label above a three-bar icon (reference 3)
-    fig_edge_button_stacked(f, a, G.edgeH * (1 - K.ring.value), FIG_ICON_LIST, "List view", false, G.edgePressed);
+    fig_edge_button_stacked(f, a, G.edgeH * (1 - K.ring.value), FIG_ICON_LIST, fig_tr("List view"), false, G.edgePressed);
     float m = vmax();
     if (m > 0) {
         float pos = clamp01(G.v / m), size = FIG_REF_H / (m + FIG_REF_H);
@@ -287,8 +289,9 @@ static void list_item(fig_list_t *l, int i, const fig_xf_t *f, float a, float w,
     int b = app && app->badge ? app->badge() : 0;
     float p = app && app->progress ? app->progress() : -1;
     char st[32] = "";
-    if (b > 0) snprintf(st, sizeof st, b == 1 ? "1 needs you" : "%d need you", b);
-    else if (p >= 0) snprintf(st, sizeof st, "Running");
+    if (b == 1) snprintf(st, sizeof st, "%s", fig_tr("1 needs you"));
+    else if (b > 1) snprintf(st, sizeof st, fig_tr("%d need you"), b);
+    else if (p >= 0) snprintf(st, sizeof st, "%s", fig_tr("Running"));
     const fig_text_layer_t *nl = fig_text_layer(&FIG_TYPE_TITLE_MEDIUM, ent_name(e), w - 140, 1, FIG_TEXT_LEFT);
     float nh = nl ? nl->box_h : 30;
     const fig_text_layer_t *sl = st[0] ? fig_text_layer(&FIG_TYPE_BODY_SMALL, st, w - 140, 1, FIG_TEXT_LEFT) : NULL;
@@ -352,7 +355,7 @@ static void l_draw(const fig_xf_t *f, float a)
     if (!listMode) { grid_draw(f, a); return; }
     if (!L) return;
     fig_list_draw(L, f, a);
-    fig_edge_button_stacked(f, a, listEdgeH, FIG_ICON_APPS, "Grid view", false, listEdgePressed);
+    fig_edge_button_stacked(f, a, listEdgeH, FIG_ICON_APPS, fig_tr("Grid view"), false, listEdgePressed);
 }
 
 static void l_press(float x, float y, bool down)

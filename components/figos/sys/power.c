@@ -1,3 +1,4 @@
+// figOS-CN 修改：简体中文和英文界面。
 // The power menu (nav-model §1: the bottom button's hold): an AlertDialog with three buttons in its content block,
 // Change face, Restart and Turn off (the Material icons), and Cancel as the EdgeButton at the bottom. Change face is the
 // way out that always works: the bottom button is the OS's, so the picker is reached even when an app is the face and
@@ -47,7 +48,7 @@ static void draw_content(const fig_xf_t *f, float a, float top, float scroll, vo
     bool noOff = !fig_has(FIG_HW_POWER_OFF);     // (the CrowPanel runs while it has 5 V: Lock instead of Turn off)
     for (int i = 0; i < NB; i++) {
         fig_button_t b = { .icon = i == 0 && fig_safe_mode() ? FIG_ICON_RESTART : i == 2 && noOff ? FIG_ICON_LOCK : icons[i],
-                           .label = i == 2 && noOff ? "Lock" : L[i], .kind = i == 2 ? FIG_BTN_FILLED : FIG_BTN_TONAL };
+                           .label = i == 2 && noOff ? fig_tr("Lock") : fig_tr(L[i]), .kind = i == 2 ? FIG_BTN_FILLED : FIG_BTN_TONAL };
         fig_button_draw(f, a, &b, BX, btn_y(i, top), BW, BH, BH / 2, 1, down == i);
     }
 }
@@ -67,7 +68,7 @@ static void content_tap(float x, float y, void *ctx)
     pending = i == 2 ? PW_OFF : PW_RESTART;
     at = fig_now() + 1.2;
     open_ = false;
-    fig_confirm_show(true, i == 2 ? "Turning off" : "Restarting", NULL);
+    fig_confirm_show(true, i == 2 ? fig_tr("Turning off") : fig_tr("Restarting"), NULL);
 }
 
 void fig_power_menu(void)
