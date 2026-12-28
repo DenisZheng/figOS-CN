@@ -1,12 +1,13 @@
 <h1 align="center">figOS-CN</h1>
 
 <p align="center">
-  为 ESP32-S3 圆屏手表打造的中英双语系统，带来全新的「墨刻」表盘。<br>
-  A bilingual OS for round ESP32-S3 watches, featuring <b>Ink Dial</b>.
+  为 ESP32-S3 圆屏手表打造的中英双语系统，内置「墨刻」表盘、任务灯和小智语音助手。<br>
+  A bilingual OS for round ESP32-S3 watches with <b>Ink Dial</b>, <b>Agent Lamp</b> and <b>Xiaozhi</b> voice chat.
 </p>
 
 <p align="center">
   <a href="#简体中文">简体中文</a> · <a href="#english">English</a> ·
+  <a href="#应用截图-app-screenshots">应用截图 / Screenshots</a> ·
   <a href="#适配开发板-supported-boards">适配开发板 / Supported boards</a> ·
   <a href="#quick-start">快速开始 / Quick start</a> ·
   <a href="https://github.com/lcoutodemos/figOS">上游 / Upstream</a>
@@ -18,12 +19,35 @@
   <sub>Waveshare ESP32-S3-Touch-AMOLED-1.75C · 466 × 466 · 实机屏幕回读 / Device capture</sub>
 </p>
 
+## 应用截图 App screenshots
+
+### 任务灯 · Agent Lamp
+
 <p align="center">
-  <img src="docs/images/readme/cn/ink-picker.png" width="29%" alt="在表盘选择器中找到墨刻 / Find Ink Dial in the picker">
-  <img src="docs/images/readme/cn/ink-editor.png" width="29%" alt="编辑天气和电池两个位置 / Edit the weather and battery slots">
-  <img src="docs/images/readme/cn/ink-en.png" width="29%" alt="英文版墨刻表盘 / Ink Dial in English"><br>
-  <sub>选择表盘 · 编辑信息位 · 英文显示 &nbsp; / &nbsp; Face picker · Slot editor · English preview</sub>
+  <img src="docs/images/readme/cn/agentlamp-working.png" width="23%" alt="任务灯：Codex 已运行 1 分 18 秒，另有一个活跃会话 / Agent Lamp: Codex running for 1:18 with one other active session">
+  <img src="docs/images/readme/cn/agentlamp-waiting.png" width="23%" alt="任务灯：锅铲托起煎蛋，pi 正在等你回答 / Agent Lamp: a spatula lifts the egg while pi waits for input">
+  <img src="docs/images/readme/cn/agentlamp-error.png" width="23%" alt="任务灯：煎蛋焦黑冒烟，Claude Code 任务出错 / Agent Lamp: a burnt egg signals a Claude Code error">
+  <img src="docs/images/readme/cn/agentlamp-done.png" width="23%" alt="任务灯：煎蛋撒上葱花，绿色对勾表示 WorkBuddy 已完成任务 / Agent Lamp: a garnished egg and green check mark show that WorkBuddy finished"><br>
+  <sub>运行中 · 等待操作 · 出错 · 已完成 &nbsp; / &nbsp; Working · Needs input · Error · Done</sub>
 </p>
+
+[通过 figOS Link 连接电脑](link/examples/agent-lamp/README.md)后，看一眼锅里的煎蛋就知道 AI 助手的任务进度。看到锅铲和问号时，请回电脑回答问题或审批。
+
+[Connect your computer via figOS Link](link/examples/agent-lamp/README.md) to follow your AI agents on the watch. The spatula and question mark mean an agent needs an answer or approval on your computer.
+
+### 小智 · Xiaozhi
+
+<p align="center">
+  <img src="docs/images/readme/cn/xiaozhi-ready.png" width="23%" alt="小智：微笑等待，点「说话」开始对话 / Xiaozhi: smiling and ready to talk">
+  <img src="docs/images/readme/cn/xiaozhi-listening.png" width="23%" alt="小智：正在听，顶部亮起绿色麦克风 / Xiaozhi: the green microphone shows that Xiaozhi is listening">
+  <img src="docs/images/readme/cn/xiaozhi-thinking.png" width="23%" alt="小智：抬眼思考，右上角显示加载动画 / Xiaozhi: looking up while preparing a reply">
+  <img src="docs/images/readme/cn/xiaozhi-speaking.png" width="23%" alt="小智：正在回答，底部可点「打断」 / Xiaozhi: speaking with an Interrupt button at the bottom"><br>
+  <sub>已就绪 · 正在听 · 思考中 · 正在说 &nbsp; / &nbsp; Ready · Listening · Thinking · Speaking</sub>
+</p>
+
+在 Waveshare 1.75C 上[启用小智](#使用小智)后，等绿色麦克风亮起再说话。小智回答时，短按上键就能打断它，接着提问。
+
+[Set up Xiaozhi](#talk-to-xiaozhi) on the Waveshare 1.75C. Speak when the green microphone appears. Press the top button during a reply to interrupt and ask a follow-up question.
 
 ## 适配开发板 Supported boards
 
@@ -69,6 +93,13 @@ Both clips show upstream figOS on real hardware. Neither board has a dedicated r
 ### 戴上「墨刻」
 
 长按当前表盘，左右滑到 **墨刻**，轻点预览即可启用。想换回原来的表盘，重复这一步就行。
+
+<p align="center">
+  <img src="docs/images/readme/cn/ink-picker.png" width="29%" alt="在表盘选择器中找到墨刻 / Find Ink Dial in the picker">
+  <img src="docs/images/readme/cn/ink-editor.png" width="29%" alt="编辑天气和电池两个位置 / Edit the weather and battery slots">
+  <img src="docs/images/readme/cn/ink-en.png" width="29%" alt="英文版墨刻表盘 / Ink Dial in English"><br>
+  <sub>选择表盘 · 编辑信息位 · 英文显示 &nbsp; / &nbsp; Face picker · Slot editor · English preview</sub>
+</p>
 
 米白底上，中央的大数字每秒跳动一次。左边读时分，右边看日期，左上角的数字圈出今天是星期几。六点钟方向藏了一颗小足球。
 
@@ -184,9 +215,9 @@ Windows：使用 `bin\figos` 和 `bin\figos-board`。On Windows, use the `.cmd` 
 | 应用 / Apps | [教程 / Tutorial](docs/tutorial.md) · [应用开发 / Writing apps](docs/apps.md) · [控件 / Components](docs/components.md) · [API](AGENTS.md) |
 | 维护 / Maintenance | [恢复 / Recovery](docs/recovery.md) · [已知问题 / Known issues](docs/known-issues.md) · [贡献 / Contributing](CONTRIBUTING.md) · [安全 / Security](SECURITY.md) |
 
-本版基于 figOS 0.1 开发预览版，暂不支持蓝牙、手机通知或 OTA 更新。「墨刻」主图来自 1.75C 实机，其余静态截图来自模拟器。
+本版基于 figOS 0.1 开发预览版，暂不支持蓝牙、手机通知或 OTA 更新。「墨刻」主图和小智截图来自 Waveshare 1.75C 实机屏幕回读，任务灯等其余静态截图来自模拟器。
 
-Based on the figOS 0.1 developer preview. Bluetooth, phone notifications and OTA updates are not available yet. The Ink Dial hero image is a 1.75C device capture. The other still images are simulator screenshots.
+Based on the figOS 0.1 developer preview. Bluetooth, phone notifications and OTA updates are not available yet. The Ink Dial hero image and Xiaozhi screenshots were captured on a Waveshare 1.75C. Agent Lamp and the other still images were captured in the simulator.
 
 ## 许可与致谢 / License and credits
 
