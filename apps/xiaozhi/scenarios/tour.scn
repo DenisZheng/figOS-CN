@@ -1,0 +1,144 @@
+open xiaozhi
+xiaozhi activate 123456
+wait 0.5
+expect screen xiaozhi
+expect text 123456
+shot activation-code
+# 激活中没有对话操作，上键交回系统。
+button top press
+wait 0.8
+expect app system
+expect mic off
+open xiaozhi
+xiaozhi ready
+wait 0.5
+expect screen xiaozhi
+shot ready
+button top press
+wait 0.2
+expect dialog
+shot microphone-permission
+button top down
+wait 0.6
+button top up
+expect dialog
+expect mic off
+# 同意麦克风权限后，之前的请求才开始录音。
+tap 305 357
+wait 0.3
+expect no-dialog
+expect mic on
+shot button-listening
+button top press
+wait 0.2
+expect mic off
+shot button-stop
+xiaozhi speaking
+wait 0.2
+shot speaking
+button top press
+wait 0.2
+expect mic on
+shot interrupted
+expect screen xiaozhi
+button top press
+wait 0.2
+expect mic off
+shot button-stop-after-interrupt
+xiaozhi speaking
+wait 0.2
+xiaozhi closed
+wait 0.4
+expect mic off
+shot channel-closed
+button top press
+wait 0.3
+expect mic on
+# 录音时断线也必须停麦，重试仍可使用。
+xiaozhi closed
+wait 0.6
+expect mic off
+button top press
+wait 0.3
+expect mic on
+swipe back
+wait 0.8
+shot returned-home
+expect app system
+# 未满半秒不应唤起小智。
+button top down
+wait 0.43
+button top up
+wait 0.2
+expect app system
+expect mic off
+button top down
+wait 0.56
+button top up
+wait 0.7
+expect screen xiaozhi
+expect mic on
+shot global-button-listening
+# 上层页面盖住小智时停麦；返回后需再次按键才能录音。
+push settings
+wait 0.7
+expect mic off
+swipe back
+wait 0.8
+expect screen xiaozhi
+expect mic off
+button top press
+wait 0.3
+expect mic on
+swipe back
+wait 0.8
+expect app system
+expect mic off
+drag 233 20 233 380 0.3
+wait 0.8
+expect screen quick settings
+button top down
+wait 0.6
+button top up
+wait 0.6
+expect screen quick settings
+expect mic off
+button top press
+wait 0.8
+# 按住上键时点掉电源菜单，松开前不能把这次长按转交给小智。
+button bottom hold
+wait 0.6
+expect dialog
+button top down
+wait 0.6
+tap 233 420
+wait 0.9
+button top up
+wait 0.3
+expect no-dialog
+expect app system
+expect mic off
+# 录音中锁屏，长按上键唤醒只回表盘，再进应用不自动录音。
+open xiaozhi
+wait 0.8
+button top press
+wait 0.3
+expect mic on
+button bottom double
+wait 0.6
+expect mic off
+button top hold
+wait 0.6
+expect app system
+expect mic off
+open xiaozhi
+wait 0.7
+expect mic off
+permission xiaozhi deny
+open xiaozhi
+wait 0.6
+button top press
+wait 0.4
+expect dialog
+expect mic off
+shot denied

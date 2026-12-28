@@ -34,7 +34,12 @@ static volatile bool recOn;
 static SemaphoreHandle_t recDone;
 static SemaphoreHandle_t outLock;                       // the speaker has one writer at a time (speech or a sound)
 static volatile bool chimeFirst;                        // audio_rec_start(true): the start sound, then the mics
-static volatile bool speechOn;                          // audio_play … audio_play_end
+static portMUX_TYPE playMux = portMUX_INITIALIZER_UNLOCKED;
+static _Atomic bool speechOn;                          // audio_play … audio_play_end
+static audio_rec_frame_cb_t recFrameCb;
+static void *recFrameCtx;
+static bool injectStream;
+static _Atomic uint32_t playGeneration;
 static QueueHandle_t sfxQ;
 #define FIG_SFX_TONE 0xFF                                  // on sfxQ: the speaker check (audio_tone), not a sound kind
 static void tone_play(void);
@@ -67,7 +72,8 @@ static void spk_open(void)              // outLock held
 {
     if (spkOpen) return;
     pm_busy(PM_SPEAKER, true);
-    if (esp_codec_dev_open(board_speaker(), &FS) != ESP_CODEC_DEV_OK) ESP_LOGE(TAG, "speaker didn't open");
+    esp_codec_dev_sample_info_t fs = FS;
+    if (esp_codec_dev_open(board_speaker(), &fs) != ESP_CODEC_DEV_OK) ESP_LOGE(TAG, "speaker didn't open");
     esp_codec_dev_set_out_vol(board_speaker(), volume);
     spkOpen = true;
     lastOut = esp_timer_get_time();
@@ -93,7 +99,8 @@ static void mic_open(void)
     spk_open();
     xSemaphoreGive(outLock);
     pm_busy(PM_MIC, true);
-    if (esp_codec_dev_open(board_mic(), &FS) != ESP_CODEC_DEV_OK) ESP_LOGE(TAG, "mics didn't open");
+    esp_codec_dev_sample_info_t fs = FS;
+    if (esp_codec_dev_open(board_mic(), &fs) != ESP_CODEC_DEV_OK) ESP_LOGE(TAG, "mics didn't open");
     esp_codec_dev_set_in_gain(board_mic(), 30.0f);       // the Muse SDK's default on this board
     micOpen = true;
 }
@@ -106,12 +113,17 @@ static void mic_close(void)
     pm_busy(PM_MIC, false);
 }
 
-static void out_write(const int16_t *st, size_t frames)
+static void out_write_locked(const int16_t *st, size_t frames)
 {
-    xSemaphoreTake(outLock, portMAX_DELAY);
     spk_open();
     esp_codec_dev_write(board_speaker(), (void *)st, frames * 4);
     lastOut = esp_timer_get_time();
+}
+
+static void out_write(const int16_t *st, size_t frames)
+{
+    xSemaphoreTake(outLock, portMAX_DELAY);
+    out_write_locked(st, frames);
     xSemaphoreGive(outLock);
 }
 
@@ -198,18 +210,31 @@ static void rec_task(void *arg)
     for (;;) {
         ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
         if (chimeFirst) { chimeFirst = false; play_sfx(FIG_SFX_START, true, 1); }
-        if (recOn) mic_open();
+        const uint8_t *fixture = injectStream ? DICT_PCM : NULL;
+        if (recOn && !fixture) mic_open();
         while (recOn) {
-            if (esp_codec_dev_read(board_mic(), st, CHUNK * 2 * sizeof(int16_t)) != ESP_CODEC_DEV_OK) { vTaskDelay(1); continue; }
             int16_t mono[CHUNK];
-            for (int i = 0; i < CHUNK; i++) {
-                float x = 0.5f * ((float)st[2 * i] + (float)st[2 * i + 1]);
-                float y = a * (y1 + x - x1);
-                x1 = x; y1 = y;
-                mono[i] = y > 32767 ? 32767 : y < -32768 ? -32768 : (int16_t)y;
+            if (fixture) {
+                size_t bytes = DICT_PCM_END - fixture;
+                if (bytes > sizeof mono) bytes = sizeof mono;
+                memcpy(mono, fixture, bytes);
+                memset((uint8_t *)mono + bytes, 0, sizeof mono - bytes);
+                fixture += bytes;
+                vTaskDelay(pdMS_TO_TICKS(CHUNK * 1000 / AUDIO_RATE));
+                if (!recOn) break;
+            } else {
+                if (esp_codec_dev_read(board_mic(), st, CHUNK * 2 * sizeof(int16_t)) != ESP_CODEC_DEV_OK) { vTaskDelay(1); continue; }
+                for (int i = 0; i < CHUNK; i++) {
+                    float x = 0.5f * ((float)st[2 * i] + (float)st[2 * i + 1]);
+                    float y = a * (y1 + x - x1);
+                    x1 = x; y1 = y;
+                    mono[i] = y > 32767 ? 32767 : y < -32768 ? -32768 : (int16_t)y;
+                }
             }
             liveLevel = level(mono, CHUNK);
-            if (rec && recN + CHUNK <= (size_t)AUDIO_RATE * MAX_SECONDS) { memcpy(rec + recN, mono, sizeof mono); recN += CHUNK; }
+            if (!recFrameCb && rec && recN + CHUNK <= (size_t)AUDIO_RATE * MAX_SECONDS) { memcpy(rec + recN, mono, sizeof mono); recN += CHUNK; }
+            audio_rec_frame_cb_t cb = recFrameCb;
+            if (cb) cb(mono, CHUNK, recFrameCtx);
         }
         liveLevel = -1;
         mic_close();
@@ -284,45 +309,75 @@ void audio_volume(int pct)
     xSemaphoreGive(outLock);
 }
 
-void audio_rec_start(bool chime)
+static void rec_start(bool chime, audio_rec_frame_cb_t cb, void *ctx)
 {
     if (recOn || noAudio) return;
-    recN = 0; chimeFirst = chime; recOn = true;
+    recFrameCtx = ctx;
+    recFrameCb = cb;
+    // 流式音频会立即外发，整轮固定音源，测试音结束或中途关闭注入都不能切到现场录音。
+    injectStream = cb && injectOn;
+    if (injectStream) ESP_LOGI(TAG, "mic inject: streaming built-in phrase");
+    recN = 0;
+    chimeFirst = chime;
+    recOn = true;
     xTaskNotifyGive(recTask);
 }
+
+void audio_rec_start(bool chime) { rec_start(chime, NULL, NULL); }
+void audio_rec_start_stream(audio_rec_frame_cb_t cb, void *ctx) { rec_start(false, cb, ctx); }
 
 const int16_t *audio_rec_stop(size_t *n)
 {
     if (recOn) { recOn = false; xSemaphoreTake(recDone, pdMS_TO_TICKS(500)); }
-    if (injectOn) {
+    if (injectOn && !recFrameCb && rec) {
         size_t k = (size_t)(DICT_PCM_END - DICT_PCM) / 2;
         if (k > (size_t)AUDIO_RATE * MAX_SECONDS) k = (size_t)AUDIO_RATE * MAX_SECONDS;
         memcpy(rec, DICT_PCM, k * 2);
         recN = k;
         ESP_LOGI(TAG, "mic inject: the recording is the built-in phrase (%.1f s)", k / (float)AUDIO_RATE);
     }
+    recFrameCb = NULL;
+    recFrameCtx = NULL;
     *n = recN;
     return rec;
 }
 
 bool audio_recording(void) { return recOn; }
 
-void audio_play(const int16_t *s, size_t n)
+uint32_t audio_play_generation(void) { return playGeneration; }
+
+void audio_play(const int16_t *s, size_t n, uint32_t generation)
 {
     if (noAudio) return;
     int16_t *st = playBuf;
     if (!st) return;
     while (n) {
         size_t k = n < CHUNK ? n : CHUNK;
-        for (size_t i = 0; i < k; i++) st[2 * i] = st[2 * i + 1] = s[i];
-        liveLevel = level(s, k);
-        speechOn = true;
-        out_write(st, k);
+        float volumeLevel = level(s, k);
+        xSemaphoreTake(outLock, portMAX_DELAY);
+        // 取消不等待 I2S；正在写的块最多 20 ms，旧块不能再把播放标志置回去。
+        portENTER_CRITICAL(&playMux);
+        bool active = generation == playGeneration;
+        if (active) { liveLevel = volumeLevel; speechOn = true; }
+        portEXIT_CRITICAL(&playMux);
+        if (active) {
+            for (size_t i = 0; i < k; i++) st[2 * i] = st[2 * i + 1] = s[i];
+            out_write_locked(st, k);
+        }
+        xSemaphoreGive(outLock);
+        if (!active) return;
         s += k; n -= k;
     }
 }
 
 void audio_play_end(void) { liveLevel = -1; speechOn = false; }
+void audio_play_cancel(void)
+{
+    portENTER_CRITICAL(&playMux);
+    playGeneration++;
+    audio_play_end();
+    portEXIT_CRITICAL(&playMux);
+}
 
 float audio_level(void) { return liveLevel; }
 bool audio_speaking(void) { return speechOn; }
@@ -334,13 +389,14 @@ static void tone_play(void)
 {
     int16_t *buf = heap_caps_malloc(AUDIO_RATE / 4 * sizeof(int16_t), MALLOC_CAP_SPIRAM);   // (8 KB: not internal RAM)
     if (!buf) return;
+    uint32_t generation = audio_play_generation();
     const float f[2] = { 660, 880 };
     for (int k = 0; k < 2; k++) {
         for (int i = 0; i < AUDIO_RATE / 4; i++) {
             float t = (float)i / AUDIO_RATE, env = fminf(1, t * 50) * fminf(1, (0.25f - t) * 20);
             buf[i] = (int16_t)(sinf(2 * 3.14159f * f[k] * t) * 9000 * env);
         }
-        audio_play(buf, AUDIO_RATE / 4);
+        audio_play(buf, AUDIO_RATE / 4, generation);
     }
     audio_play_end();   // (the chime counts as speech: no sound plays over it)
     heap_caps_free(buf);

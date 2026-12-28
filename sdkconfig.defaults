@@ -82,6 +82,13 @@ CONFIG_FREERTOS_PLACE_FUNCTIONS_INTO_FLASH=y
 CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
 CONFIG_ESP_COREDUMP_DATA_FORMAT_ELF=y
 CONFIG_ESP_COREDUMP_CHECKSUM_CRC32=y
+# Xiaozhi's protocol tasks keep their stacks in PSRAM so Wi-Fi, TLS and the AMOLED renderer retain internal DMA RAM.
+CONFIG_XIAOZHI_AUDIO_TASK_ALLOC_DYNAMIC=y
+CONFIG_XIAOZHI_STACK_IN_PSRAM=y
+CONFIG_XIAOZHI_MCP_STACK_IN_PSRAM=y
+CONFIG_XIAOZHI_VISION_ENABLE=n
+# 由 figOS 统一处理时区，云端返回的本地时间不能作为 UTC 写入系统。
+CONFIG_XIAOZHI_SYNC_SYSTEM_TIME_FROM_SERVER=n
 CONFIG_ESP_COREDUMP_MAX_TASKS_NUM=32
 # cJSON recurses once per nesting level. A link frame of about 190 nested brackets would overrun the 12 KB stack of
 # the "link" task, so parsing stops at 32 levels.

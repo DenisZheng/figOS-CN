@@ -1,0 +1,26 @@
+Xiaozhi	小智	小智
+Ready	已就绪	已就緒
+Listening	正在听	正在聽
+Speaking	正在说	正在說
+Thinking	思考中	思考中
+Talk	说话
+Stop	停止
+Interrupt	打断
+Voice queue full	语音队列已满
+Microphone overrun	录音处理超时
+UDP probe timeout	语音通道连接超时
+Receive timeout	接收语音超时
+Transport error	数据传输失败
+Network error	网络连接异常
+Activation failed	激活失败
+Chat setup failed	会话初始化失败
+Channel closed	语音通道已关闭
+Disconnect failed	断开连接失败
+Connection failed	连接小智失败
+Audio upload failed	语音发送失败
+Stop listening failed	结束聆听失败
+Audio decode failed	语音解码失败
+Audio frame too long	语音帧过长
+Audio decoder unavailable	语音解码器不可用
+Voice memory error	语音内存不足
+Microphone unavailable	麦克风不可用

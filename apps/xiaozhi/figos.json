@@ -1,0 +1,7 @@
+{
+  "id": "xiaozhi",
+  "name": "Xiaozhi",
+  "symbol": "XIAOZHI_APP",
+  "seed": "0xFACD35",
+  "needs": ["mic", "speaker"]
+}

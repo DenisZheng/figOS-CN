@@ -22,6 +22,9 @@
 #include "freertos/semphr.h"
 #include "net.h"
 #include "settings.h"
+#include "fig_xiaozhi.h"
+#include "figos.h"
+#include "fig_perm.h"
 
 uint16_t host_panel[FIG_W * FIG_H];
 int host_panel_bands, host_panel_px;
@@ -169,6 +172,7 @@ extern double fig_now(void);
 void audio_init(void) {}
 void audio_volume(int pct) { (void)pct; }
 void audio_rec_start(bool chime) { if (chime) host_sfx(FIG_SFX_START); recording = true; rec_t0 = fig_now(); }
+void audio_rec_start_stream(audio_rec_frame_cb_t cb, void *ctx) { (void)cb; (void)ctx; audio_rec_start(false); }
 const int16_t *audio_rec_stop(size_t *n)
 {
     *n = 0;
@@ -195,8 +199,10 @@ const int16_t *audio_rec_stop(size_t *n)
     return clip;
 }
 bool audio_recording(void) { return recording; }
-void audio_play(const int16_t *s, size_t n) { (void)s; (void)n; }
+uint32_t audio_play_generation(void) { return 0; }
+void audio_play(const int16_t *s, size_t n, uint32_t generation) { (void)s; (void)n; (void)generation; }
 void audio_play_end(void) {}
+void audio_play_cancel(void) {}
 float audio_level(void) { return host_level; }
 bool audio_speaking(void) { return false; }
 void audio_tone(void) {}
@@ -211,6 +217,52 @@ void host_sfx(int kind)
 }
 void fig_sfx(fig_sfx_t kind) { extern void fig__leds_sfx(int k); fig__leds_sfx(kind); if (!recording) host_sfx(kind); }
 void fig_sfx_gain(fig_sfx_t kind, float gain) { (void)gain; extern void fig__leds_sfx(int k); fig__leds_sfx(kind); if (!recording) host_sfx(kind); }
+
+static const struct fig_app *host_xiaozhi_owner;
+static fig_xiaozhi_state_t host_xiaozhi_state;
+static double host_xiaozhi_state_at;
+static char host_xiaozhi_code[16];
+void fig_xiaozhi_start(const struct fig_app *app) { host_xiaozhi_owner = app; host_xiaozhi_state = FIG_XIAOZHI_READY; host_xiaozhi_code[0] = '\0'; }
+void host_xiaozhi_activate(const char *code) { snprintf(host_xiaozhi_code, sizeof host_xiaozhi_code, "%s", code); host_xiaozhi_state = FIG_XIAOZHI_ACTIVATING; }
+void host_xiaozhi_ready(void) { host_xiaozhi_code[0] = '\0'; host_xiaozhi_state = FIG_XIAOZHI_READY; }
+void fig_xiaozhi_listen(const struct fig_app *app)
+{
+    if (app == host_xiaozhi_owner && fig_mic_start(app)) host_xiaozhi_state = FIG_XIAOZHI_LISTENING;
+}
+void fig_xiaozhi_leave(const struct fig_app *app)
+{
+    if (app != host_xiaozhi_owner) return;
+    fig_mic_stop_stream(app);
+    host_xiaozhi_ready();
+    host_xiaozhi_owner = NULL;
+}
+void fig_xiaozhi_stop_listening(const struct fig_app *app)
+{
+    if (app != host_xiaozhi_owner) return;
+    fig_mic_stop_stream(app);
+    host_xiaozhi_state = FIG_XIAOZHI_THINKING;
+    host_xiaozhi_state_at = fig_now();
+}
+void fig_xiaozhi_interrupt(const struct fig_app *app) { fig_xiaozhi_listen(app); }
+void host_xiaozhi_speaking(void) { host_xiaozhi_state = FIG_XIAOZHI_SPEAKING; }
+void host_xiaozhi_closed(void) { host_xiaozhi_state = FIG_XIAOZHI_ERROR; }
+void fig_xiaozhi_step(const struct fig_app *app)
+{
+    if (app != host_xiaozhi_owner) return;
+    if (fig_app_foreground() != app || fig_locked()) { fig_xiaozhi_leave(app); return; }
+    if (host_xiaozhi_state != FIG_XIAOZHI_LISTENING && fig_mic_live()) fig_mic_stop_stream(app);
+    if (host_xiaozhi_state == FIG_XIAOZHI_THINKING && fig_now() - host_xiaozhi_state_at > 1.0)
+        host_xiaozhi_state = FIG_XIAOZHI_READY;
+}
+void fig_xiaozhi_snapshot(const struct fig_app *app, fig_xiaozhi_snapshot_t *out)
+{
+    if (!out) return;
+    memset(out, 0, sizeof *out);
+    out->state = app == host_xiaozhi_owner ? host_xiaozhi_state : FIG_XIAOZHI_CONNECTING;
+    snprintf(out->activation_code, sizeof out->activation_code, "%s", host_xiaozhi_code);
+    if (out->state == FIG_XIAOZHI_ERROR) snprintf(out->error, sizeof out->error, "Channel closed");
+    out->microphone_live = app == host_xiaozhi_owner && audio_recording();
+}
 
 // ----- settings.h, console.h -----
 // (net.h: src/net_host.c)

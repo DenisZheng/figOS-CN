@@ -619,6 +619,18 @@ everything. Apps record only through this service and never call the OS's `audio
 `fig_mic_start` brings the dialog: tap its ✓ at `305 357`. On the board, the console's `mic inject` makes every recording a built-in
 spoken phrase (3 s) until `mic inject off`; in the simulator, `FIGOS_SIM_MIC_WAV=clip.wav` (16 kHz mono PCM).
 
+流式录音和小智（`fig_perm.h`、`fig_xiaozhi.h`）：
+
+- 已获麦克风授权的前台应用可调用 `fig_mic_start_stream(app, frame, ctx)`。录音任务每 20 ms 向
+  `fig_mic_frame_fn` 交付一帧 16 kHz 单声道 PCM。回调不能阻塞，数据仅在回调期间有效。
+  调用 `fig_mic_stop_stream(app)` 停止，不返回整段录音。真机测试先执行 `mic inject`，本轮只发送内置
+  语音，结束后补静音。执行 `mic inject off` 后从下一轮开始恢复真实麦克风。
+- 在帧循环里调用 `fig_xiaozhi_start` 建立会话，逐帧调用 `fig_xiaozhi_step`，通过 `fig_xiaozhi_snapshot`
+  读取 `fig_xiaozhi_snapshot_t`。状态见 `fig_xiaozhi_state_t`；激活码只显示给用户，错误提示用 `fig_tr(snapshot.error)`。
+- 获得权限后调用 `fig_xiaozhi_listen`，用 `fig_xiaozhi_stop_listening` 提交语音。等待或播放时，
+  `fig_xiaozhi_interrupt` 关闭旧会话并开始新一轮。离开前台或锁屏调用 `fig_xiaozhi_leave`；
+  返回时只恢复会话，等用户再次操作后才开麦。
+
 ### An app's data (`fig_store.h`)
 
 Keys and values per app on flash, written in transactions that survive a power cut at any moment (design/os/foundation.md
@@ -680,7 +692,7 @@ This is the current contract. design/round-shell/nav-model.md, section 1, has th
 | Input | What it does | Owner |
 | --- | --- | --- |
 | Top button press | over the power menu, quick settings or a dialog: puts it away (goes no further); else the screen's `.top_press`, else the app's `.on_top_press`; not taken: in an app → the watch face; on the face (and its notifications / tiles) → the launcher; on the launcher → the face | the app, then the OS |
-| Top button hold (360 ms) | the screen's `.top_hold`, else the app's `.on_hold`; not taken: nothing | the app |
+| 上键长按 | 360 ms 时先交给页面的 `.top_hold`，再交给应用的 `.on_hold`。两者都未接管时，亮屏长按到 500 ms 按注册顺序调用 `.on_global_hold()`，返回 `true` 即停止分发。按住期间遇到快捷设置、菜单、弹窗、切屏或锁屏，本次按键不再触发全局快捷键。旋钮设备保留原有电源操作。 | 当前页面优先 |
 | Bottom button, one press | the launcher, 250 ms after the release (the wait for a second press), from everywhere (closes dialogs; back from it is the face, not your app) | the OS |
 | Bottom button, two presses | lock (screen off): a second press within 250 ms of the first's release turns the screen off; the launcher never shows | the OS |
 | Bottom button hold (500 ms) | the power menu (Change face, Restart, Turn off, Cancel): Change face is the way out that always works (home and the face picker, also when an app is the face) | the OS |

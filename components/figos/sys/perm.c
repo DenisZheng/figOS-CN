@@ -106,11 +106,14 @@ static bool in_front(const fig_app_t *app)
     return app && top && top->app == app && !fig_locked();
 }
 
-bool fig_mic_start(const fig_app_t *app)
+bool fig_mic_start(const fig_app_t *app) { return fig_mic_start_stream(app, NULL, NULL); }
+
+bool fig_mic_start_stream(const fig_app_t *app, fig_mic_frame_fn frame, void *ctx)
 {
     perm_t *p = pm();
     if (!p || fig_permission(app, FIG_PERM_MIC) != FIG_PERM_ALLOWED || !in_front(app) || p->owner || audio_recording()) return false;
-    audio_rec_start(false);
+    audio_rec_start_stream(frame, ctx);
+    if (!audio_recording()) return false;
     p->owner = app;
     p->t0 = fig_now();
     ESP_LOGI(TAG, "%s: microphone on", app->name);
@@ -157,6 +160,16 @@ const int16_t *fig_mic_stop(const fig_app_t *app, size_t *n)
     const int16_t *pcm = audio_rec_stop(n);
     P->speech = fig__mic_speech_in(pcm, *n);
     return pcm;
+}
+
+void fig_mic_stop_stream(const fig_app_t *app)
+{
+    if (!P || P->owner != app) return;
+    P->owner = NULL;
+    P->speech = false;
+    size_t n = 0;
+    (void)audio_rec_stop(&n);
+    ESP_LOGI(TAG, "%s: microphone stream off (%u samples)", app->name, (unsigned)n);
 }
 
 bool fig_mic_speech(void) { return P && P->speech; }

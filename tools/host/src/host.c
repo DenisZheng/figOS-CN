@@ -26,6 +26,8 @@
 #include "third_party/stb_truetype.h"
 #include "fig_os.h"
 #include "fig_home.h"
+#include "fig_perm.h"
+#include "fig_perm_int.h"
 #include "textview.h"
 #include "host_sem.h"
 #include "host_colour.h"
@@ -305,6 +307,29 @@ static void run_line(char *line)
         if (sscanf(args, "%63s", a) != 1) bad(line);
         host_console(a, rest_of(args, 1));
     }
+    else if (!strcmp(cmd, "permission")) {      // permission APP allow|deny: a test-only mic grant without showing the OS dialog
+        char app_id[32] = "", answer[16] = "";
+        if (sscanf(args, "%31s %15s", app_id, answer) != 2) bad(line);
+        const fig_app_t *app = NULL;
+        for (int i = 0; i < fig_app_count(); i++) if (!strcmp(fig_app_at(i)->id, app_id)) app = fig_app_at(i);
+        if (!app || (strcmp(answer, "allow") && strcmp(answer, "deny"))) bad(line);
+        fig__perm_set(app, FIG_PERM_MIC, !strcmp(answer, "allow") ? FIG_PERM_ALLOWED : FIG_PERM_DENIED);
+    }
+    else if (!strcmp(cmd, "xiaozhi")) {      // 模拟激活、就绪和语音回复。
+        char action[16] = "", code[16] = "";
+        extern void host_xiaozhi_activate(const char *code);
+        extern void host_xiaozhi_ready(void);
+        extern void host_xiaozhi_speaking(void);
+        extern void host_xiaozhi_closed(void);
+        if (sscanf(args, "%15s %15s", action, code) < 1) bad(line);
+        bool six_digits = strlen(code) == 6;
+        for (int i = 0; six_digits && i < 6; i++) six_digits = code[i] >= '0' && code[i] <= '9';
+        if (!strcmp(action, "ready")) host_xiaozhi_ready();
+        else if (!strcmp(action, "speaking")) host_xiaozhi_speaking();
+        else if (!strcmp(action, "closed")) host_xiaozhi_closed();
+        else if (!strcmp(action, "activate") && six_digits) host_xiaozhi_activate(code);
+        else bad(line);
+    }
     else if (!strcmp(cmd, "voice")) host_level = (float)atof(args);
     else if (!strcmp(cmd, "finger")) host_in.finger = !strcmp(args, "on");   // finger on|off: a fingertip, not a mouse point
     else if (!strcmp(cmd, "seed")) host_seed(strtoull(args, NULL, 10));
@@ -377,6 +402,11 @@ static void run_line(char *line)
         const char *top = fig_nav_depth() ? fig_nav_top()->name : "?";
         if (!strcmp(what, "screen")) { ok = !strcmp(top, v); snprintf(got, sizeof got, "the screen is \"%s\"", top); }
         else if (!strcmp(what, "app")) { const char *id = fg ? fg->id : "system"; ok = !strcmp(id, v); snprintf(got, sizeof got, "the app in front is %s", id); }
+        else if (!strcmp(what, "mic")) {
+            if (strcmp(v, "on") && strcmp(v, "off")) bad(line);
+            ok = fig_mic_live() == !strcmp(v, "on");
+            snprintf(got, sizeof got, "mic is %s", fig_mic_live() ? "on" : "off");
+        }
         else if (!strcmp(what, "dialog")) { ok = fig_dialog_any(); snprintf(got, sizeof got, "no dialog is up"); }
         else if (!strcmp(what, "no-dialog")) { ok = !fig_dialog_any(); snprintf(got, sizeof got, "a dialog is up"); }
         else if (!strcmp(what, "still")) { ok = !fig_nav_moving(); snprintf(got, sizeof got, "a transition is running"); }

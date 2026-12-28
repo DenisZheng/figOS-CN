@@ -29,6 +29,12 @@ void fig_permission_request(const struct fig_app *app, fig_perm_kind_t kind, voi
 /// Starts recording (16 kHz mono, at most 30 s) for app: false when it isn't allowed, none of its screens is on top,
 /// the screen is locked, or the mic is busy.
 bool fig_mic_start(const struct fig_app *app);
+/// 录音任务每 20 ms 交付一帧单声道 PCM。回调不能阻塞，数据只在回调期间有效。
+typedef void (*fig_mic_frame_fn)(const int16_t *pcm, size_t samples, void *ctx);
+/// 启动流式录音，沿用 fig_mic_start 的权限和前台限制。
+bool fig_mic_start_stream(const struct fig_app *app, fig_mic_frame_fn frame, void *ctx);
+/// 停止该应用的流式录音，不分析或保存整段音频。
+void fig_mic_stop_stream(const struct fig_app *app);
 /// Stops; the samples (PSRAM, valid until the next start) and how many. NULL (and *n 0) when app wasn't recording or
 /// the system stopped it.
 const int16_t *fig_mic_stop(const struct fig_app *app, size_t *n);

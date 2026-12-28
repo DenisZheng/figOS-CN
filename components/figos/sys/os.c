@@ -247,13 +247,14 @@ static void wake(double tn)
 // used up. -----
 
 #define TOP_HOLD 0.36
+#define TOP_WAKE 0.5
 #define BOTTOM_HOLD 0.5
 #define KNOB_POWER_HOLD 0.8
 #define DOUBLE_WINDOW 0.25      // from the first release to the second press. Android's multi-press timeout is 300 ms
                                 // (ViewConfiguration); a deliberate double press of a device button comes back down
                                 // in ~100-200 ms, and the launcher should feel at once: 250 ms
 
-static struct { bool was, held, taken, used, power; double t0; const fig_screen_t *s; const fig_app_t *app; int by; } top;
+static struct { bool was, held, taken, used, power, shortcut; double t0; const fig_screen_t *s; const fig_app_t *app; int by; } top;
 static struct { bool was, held, used; int presses; double t0, up; } bot;   // presses: 1 after a first press's release
 
 /// show_face (nav-model §1, §4.7): screens above the face go with the home motion; with none, from another page of the
@@ -310,13 +311,18 @@ static void top_press(void)
     show_face();                                                                 // an app's screen, a system setting
 }
 
+static bool top_covered(const fig_screen_t *s)
+{
+    return s == &FIG_SCREEN_QS || fig_power_menu_up() || fig_menu_up() || fig_dialog_any();
+}
+
 /// The hold goes to the screen on top, else its app; the release goes to whichever took the hold. Nothing over quick
 /// settings or the power menu.
 static bool top_hold_to_app(int ev)
 {
     if (ev == FIG_HOLD_DOWN) {
         top.s = fig_nav_top(); top.app = top.s->app; top.by = 0;
-        if (fig_power_menu_up() || top.s == &FIG_SCREEN_QS || system_surface(top.s) || fig_menu_up()) return false;   // (nor under a blind)
+        if (system_surface(top.s) || top_covered(top.s)) return false;
         if (top.s->top_hold && top.s->top_hold(ev)) { top.by = 1; return true; }
         if (top.app && top.app->on_hold) {
             const void *b = fig__blame_push(top.app); bool t = top.app->on_hold(ev); fig__blame_pop(b);
@@ -423,8 +429,25 @@ static void buttons(double tn)
     }
     // top
     bool on = board_top();
-    if (on && !top.was) { top.t0 = tn; top.held = top.taken = top.power = false; top.used = locked; if (locked) wake(tn); }
+    if (on && !top.was) {
+        top.t0 = tn; top.held = top.taken = top.power = false;
+        top.s = fig_nav_top();
+        top.used = locked;
+        top.shortcut = !locked && !fig_has(FIG_HW_KNOB);
+        if (locked) wake(tn);
+    }
+    // 按住期间一旦遇到弹窗、切屏或锁屏，这次按键就不能再触发全局快捷键。
+    if (on && top.shortcut && (locked || !fig_nav_showing(top.s) || top_covered(top.s))) top.shortcut = false;
     if (on && !top.used && !top.held && tn - top.t0 >= TOP_HOLD) { top.held = true; top.taken = top_hold_to_app(FIG_HOLD_DOWN); }
+    if (on && top.held && !top.taken && top.shortcut && tn - top.t0 >= TOP_WAKE) {
+        top.shortcut = false;
+        for (int i = 0; i < napps; i++) if (apps[i]->on_global_hold) {
+            const void *b = fig__blame_push(apps[i]);
+            bool taken = apps[i]->on_global_hold();
+            fig__blame_pop(b);
+            if (taken) break;
+        }
+    }
     // a knob's long press (its board has no reachable bottom button: the CrowPanel's BOOT is on its back): the power
     // menu, when the app in front didn't take the hold
     if (on && top.held && !top.taken && !top.power && fig_has(FIG_HW_KNOB) && tn - top.t0 >= KNOB_POWER_HOLD) {

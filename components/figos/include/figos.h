@@ -102,6 +102,8 @@ typedef struct fig_app {
     /// The parts it can't work without (FIG_HW_* or'ed, fig_hw.h; Android's required features): on a board without
     /// them the OS leaves it out (no launcher entry, tile, complication or face; its on_start doesn't run). 0: none.
     uint32_t needs;
+    /// Optional global physical-button shortcut, offered after an unclaimed top-button hold of 500 ms.
+    bool (*on_global_hold)(void);
 } fig_app_t;
 
 // ----- tiles pages right of the watch face, one per app that has one, in the order apps register -----

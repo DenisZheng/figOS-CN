@@ -97,9 +97,15 @@ Both clips show upstream figOS on real hardware. Neither board has a dedicated r
 
 ### 默认固件里有什么？
 
-1.75C 默认固件包含 **10 个应用**：计时器、轨道、番茄钟、2048、水平仪、天气、重力迷宫、控制器、笔记和[任务灯](link/examples/agent-lamp/README.md)。「界面示例」已从默认固件移除，[源码](apps/playground/)仍在。带 RGB 灯的 CrowPanel 另有 Lamp。
+1.75C 默认固件包含 **11 个应用**：计时器、轨道、番茄钟、2048、水平仪、天气、重力迷宫、控制器、笔记、[任务灯](link/examples/agent-lamp/README.md)和小智。「界面示例」已从默认固件移除，[源码](apps/playground/)仍在。带 RGB 灯的 CrowPanel 另有 Lamp。
 
 从表盘上滑打开应用，下滑打开快捷设置，右滑看通知，左滑看卡片。应用内从左边缘向右滑动可返回。[figOS Link](link/README.md) 可在局域网内把手表上的应用与电脑配对。
+
+### 使用小智
+
+1. 连上 Wi‑Fi，打开「小智」。如果屏幕显示六位激活码，在 [xiaozhi.me](https://xiaozhi.me) 登录并添加设备，输入表上的号码。
+2. 在「已就绪」页面短按上键，首次使用时允许麦克风。看到绿色麦克风标记再说话，语音会发送到小智云端。拒绝后可在「设置 → 应用 → 小智」重新允许。
+3. 短按上键结束说话；在思考或播放时短按可打断并重新聆听。右滑退出。亮屏时长按上键约 0.5 秒即可唤起并聆听，当前页面已有长按操作时以它为先。快捷设置、菜单和弹窗打开时不会唤起小智。
 
 ## English
 
@@ -128,9 +134,15 @@ Forecasts still need a network connection. Weather sends the selected coordinate
 
 ### What's on the watch?
 
-The default 1.75C firmware includes **ten apps**: Timer, Orbit, Pomodoro, 2048, Level, Weather, Tilt Maze, Controller, Notes and [Agent Lamp](link/examples/agent-lamp/README.md). Sample UI stays in [the source tree](apps/playground/) but is omitted from the default firmware. Lamp is available on the CrowPanel with RGB LEDs.
+The default 1.75C firmware includes **eleven apps**: Timer, Orbit, Pomodoro, 2048, Level, Weather, Tilt Maze, Controller, Notes, [Agent Lamp](link/examples/agent-lamp/README.md) and Xiaozhi. Sample UI stays in [the source tree](apps/playground/) but is omitted from the default firmware. Lamp is available on the CrowPanel with RGB LEDs.
 
 From the face, swipe up for apps, down for quick settings, right for notifications or left for tiles. Swipe right from the left edge to go back. [figOS Link](link/README.md) pairs device apps with a computer on your local network.
+
+### Talk to Xiaozhi
+
+1. Connect to Wi-Fi and open Xiaozhi. If a six-digit code appears, sign in at [xiaozhi.me](https://xiaozhi.me) and add the watch using that code.
+2. When ready, press the top button and allow microphone access. Speak when the green microphone appears. Voice audio goes to the Xiaozhi cloud service. To change the permission, go to Settings → Apps → Xiaozhi.
+3. Press again to finish, or press while Xiaozhi is thinking or speaking to interrupt and start a new turn. Swipe right to exit. With the display awake, hold the top button for half a second to start from another screen, unless that screen already uses the hold. Quick settings, menus and dialogs block the shortcut.
 
 ## Quick start
 
