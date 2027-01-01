@@ -919,14 +919,40 @@ static void ink_arc(const fig_xf_t *f, float a, float r, float width, float star
                 (start - 90) * PI_F / 180, (end - 90) * PI_F / 180, col, a);
 }
 
-static void ink_label(const fig_xf_t *f, float a, float x, float y, const char *s,
-                      const fig_text_style_t *base, float size, float maxW, fig_color_t col)
+static fig_text_style_t ink_style(const fig_text_style_t *base, float size, float maxW, const char *s)
 {
     fig_text_style_t st = fig_text_scaled(base, size / base->size);
     float w = fig_text_width(&st, s);
-    if (w > maxW) st = fig_text_scaled(&st, maxW / w);
+    return w > maxW ? fig_text_scaled(&st, maxW / w) : st;
+}
+
+static void ink_label(const fig_xf_t *f, float a, float x, float y, const char *s,
+                      const fig_text_style_t *base, float size, float maxW, fig_color_t col)
+{
+    fig_text_style_t st = ink_style(base, size, maxW, s);
     const fig_text_layer_t *l = fig_text_layer(&st, s, 0, 1, FIG_TEXT_LEFT);
     layer_c(f, a, l, &st, x, y, col);
+}
+
+static void ink_seconds(const fig_xf_t *f, float a, const char *sec, fig_color_t col)
+{
+    // 两位等宽数字按整串定字号和中心，逐字绘制，只缓存 0～9 的图层。
+    fig_text_style_t st = ink_style(&FIG_TYPE_FACE_BOLD, 144, 164, sec);
+    float dt, dh;
+    digit_box(&st, &dt, &dh);
+    float half = fig_text_width(&st, sec) / 2;
+    float left = C - half, top = C - dt - dh / 2;
+    char tens[] = { sec[0], 0 };
+    fig_text(&st, tens, f, left, top, col, a);
+    float step = roundf(half);
+#if GFX_SCALED
+    // 缩放屏按实际像素排版；图层在字形两侧各留一半字距，个位要补回小数像素。
+    fig_text_style_t px = fig_text_scaled(&st, FIG_REF_K);
+    float advance = fig_text_width_n(&px, sec, 1);
+    step = roundf(advance) / FIG_REF_K;
+    st.tracking += 2 * (advance - roundf(advance)) / FIG_REF_K;
+#endif
+    fig_text(&st, sec + 1, f, left + step, top, col, a);
 }
 
 // 五边形面片和接缝构成六点钟位置的足球徽章。
@@ -1008,7 +1034,8 @@ static void draw_ink(const fig_xf_t *f, float a, bool ongoing)
         snprintf(date, sizeof date, "%02d/%02d", (tm.tm_mon + 1) % 100, tm.tm_mday % 100);
         snprintf(sec, sizeof sec, "%02d", tm.tm_sec % 100);
     }
-    ink_label(f, a, C, C, sec, &FIG_TYPE_FACE_BOLD, 144, 164, dark);
+    if (known) ink_seconds(f, a, sec, dark);
+    else ink_label(f, a, C, C, sec, &FIG_TYPE_FACE_BOLD, 144, 164, dark);
     // 选择器两侧只露出表圈，等预览滑进屏幕后再显示两端的数字。
     if (M.mode != 1 || fabsf(FIG_X(f, C) - C) <= C) {
         ink_label(f, a, 81, C, hm, &FIG_TYPE_NUMERAL_SMALL_PROMINENT, 38, 114, dark);
