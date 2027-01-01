@@ -40,7 +40,7 @@ In Settings › System, and on the safe-mode screen:
 | --- | --- | --- |
 | Reset network | the saved Wi-Fi networks | apps, their data, pairings |
 | Reset app data | every app's data and settings | Wi-Fi, pairings, the device's own settings |
-| Factory reset (asked twice) | everything: settings, Wi-Fi, apps' data, pairings with computers, notes not yet sent to a computer | the firmware |
+| Factory reset (asked twice) | everything: settings, Wi-Fi, apps' data, computer and iPhone pairings, notes not yet sent to a computer | the firmware |
 
 Each reset is written to a journal first and runs after a restart. If the power is cut or it fails part way, the next
 boot goes to safe mode, which offers "Try the reset again" (it continues where it stopped) or "Cancel the reset".
@@ -87,6 +87,8 @@ bin/figos-board flash
 The web flasher's "Factory erase" does the same from a browser (not yet tested against a board).
 
 ## Crash reports
+
+The Waveshare 1.75C build with iPhone alerts uses silent reboot without a memory dump, even while alerts are off. The boot record and safe mode still work. Dump-based attribution and the core dump commands below require a build with flash dumps enabled.
 
 ```bash
 bin/figos-board log 200          # the board's recent log

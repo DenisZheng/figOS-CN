@@ -61,7 +61,7 @@ OS_SRCS += link/link_fake.c
 endif
 HOST_SRCS = src/host.c src/host_ext.c src/rtos.c src/board_host.c src/png.c src/probe.c src/sim.c src/textview_test.c src/sys_test.c \
             src/sem.c src/colour.c src/thread_clock.c src/leds_view.c
-HOST_SRCS += src/net_host.c
+HOST_SRCS += src/net_host.c src/iphone_host.c
 # 协议测试需要 link_fake.c 的注入接口，真实网络模拟器没有这些符号。
 ifneq ($(LINK),real)
 HOST_SRCS += src/link_test.c
@@ -273,7 +273,8 @@ test: $(TB)/figos-host
 	$(TB)/figos-host sys-test
 	$(TB)/figos-host link-test
 	@if [ -z "$(WIN)" ]; then FIGOS=$(FIGOS) $(TB)/figos-host wasm-test; fi   # installed apps: the install path through power cuts
-	@$(MAKE) -s fuzz
+	@$(MAKE) -s fuzz ancs-test
+	@if [ "$(ROOT)" = "$(FIGOS)" ]; then $(TB)/figos-host run ancs/settings.scn --out $(TB)/iphone --check --allow allow.txt; fi
 	@$(PYTHON) $(FIGOS)/tools/board/test_migrate.py
 	@$(PYTHON) -I $(FIGOS)/tools/board/test_tools.py
 	@if [ "$(ROOT)" = "$(FIGOS)" ]; then $(PYTHON) -I $(CURDIR)/test_i18n.py $(TB)/figos-host; fi
@@ -281,6 +282,20 @@ test: $(TB)/figos-host
 	@if [ "$(ROOT)" = "$(FIGOS)" ]; then $(PYTHON) -I $(CURDIR)/test_sim_socket.py $(TB)/figos-host; fi   # the control socket: one simulator per socket
 	@if [ "$(ROOT)" = "$(FIGOS)" ]; then $(FIGOS)/tools/figos/test-template.sh; fi
 endif
+
+# 用模拟的手机和 NVS 重放真实固件回调，不连接蓝牙设备。
+.PHONY: ancs-test
+ancs-test:
+	@mkdir -p $(B)
+	@set -e; for t in filter replay; do \
+	  $(CC) -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined \
+	    -I$(OS)/core ancs/$$t.c $(OS)/core/ancs_filter.c -o $(B)/ancs-$$t; \
+	done
+	@$(B)/ancs-filter
+	@set -e; for s in cancel expired decline timeout unconfirmed unauthenticated permission interrupted default drift already \
+	  reject missing stale early-drop offline restore forgotten off-forget failed-save failed-forget corrupt stranger late timeout-data session; do \
+	  $(B)/ancs-replay $$s; \
+	done
 
 # the flash parsers under AddressSanitizer and UndefinedBehaviorSanitizer (src/fuzz.c): the core dump's, the store's open
 FUZZ_N ?= 20000

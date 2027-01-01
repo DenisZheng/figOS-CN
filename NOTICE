@@ -1,6 +1,6 @@
 figOS-CN is an independently modified fork of https://github.com/lcoutodemos/figOS.
 Changes from upstream b82f042: Simplified Chinese and English UI, the Ink Dial
-watch face, weather location options, default app selection, documentation,
+watch face, weather location options, iPhone alerts, default app selection, documentation,
 and corresponding build tools, tests and reference screenshots.
 
 FigSC.ttf is a subset of Noto Sans SC from google/fonts (ofl/notosanssc).

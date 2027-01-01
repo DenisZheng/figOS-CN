@@ -14,6 +14,7 @@
 #include "fig_hw.h"
 #include "board.h"
 #include "fig_link_int.h"
+#include "iphone.h"
 #include "fig_store_int.h"
 #include "fig_perm_int.h"
 #include "console.h"
@@ -715,6 +716,14 @@ static void frame(float dt, double tn)
     if (lockReq) { lockReq = false; lock(tn); }
     fig_power_step();
     phase = "services";
+#ifdef FIG_IPHONE
+    if (!fig_safe_mode() && !fig_resetting()) {
+        extern const fig_screen_t FIG_SCREEN_IPHONE;
+        bool pairing_page = fig_nav_top() == &FIG_SCREEN_IPHONE;
+        iphone_frame(!locked, pairing_page);
+        if (!locked && pairing_page && iphone_status().phase == PHONE_PAIR) fig__screen_timer_reset(tn);
+    }
+#endif
     { extern void fig__clock_step(void); fig__clock_step(); }   // SNTP's word, the last known time (sys/clock.c)
     fig__imu_frame(fig_now());                     // the IMU's readings for the apps that started it (imu.h)
     fig__http_frame();                             // finished HTTPS requests: their callbacks, here on the frame loop (http.h)
@@ -1067,6 +1076,10 @@ void fig_run(void)
             for (int k = i; k + 1 < napps; k++) { apps[k] = apps[k + 1]; wakeAt[k] = wakeAt[k + 1]; }
             napps--;
         }
+#ifdef FIG_IPHONE
+        phase = "boot: iPhone";
+        iphone_init();
+#endif
         phase = "boot: installed apps";
         fig__wasm_boot();                            // the installed apps join the list (sys/wasm_apps.c)
         esp_task_wdt_reset();

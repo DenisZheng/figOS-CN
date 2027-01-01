@@ -106,7 +106,7 @@ Erases everything	抹掉所有内容	清除所有內容
 Couldn't start the reset	无法开始重置	無法開始重置
 This device has no system record: its partition table is older than this firmware's. Flash figOS again over USB.	设备分区表版本低于当前固件的要求，缺少系统记录。请通过 USB 重新刷入 figOS。	裝置的分割區表版本低於目前韌體的要求，缺少系統記錄。請透過 USB 重新燒錄 figOS。
 Erase everything?	抹掉所有内容？	清除所有內容？
-Settings, Wi-Fi, apps' data, pairings with computers and notes not yet on your Mac are erased. This can't be undone.	将抹掉设置、Wi-Fi、应用数据、与电脑的配对记录以及尚未同步到 Mac 的笔记。此操作无法撤销。	將清除設定、Wi-Fi、App 資料、與電腦的配對記錄，以及尚未同步到 Mac 的筆記。此操作無法復原。
+Settings, Wi-Fi, apps' data, all pairings and notes not yet on your Mac are erased. This can't be undone.	将抹掉设置、Wi-Fi、应用数据、所有配对记录以及尚未同步到 Mac 的笔记。此操作无法撤销。	將清除設定、Wi-Fi、App 資料、與電腦的配對記錄，以及尚未同步到 Mac 的筆記。此操作無法復原。
 Restart normally?	正常重启？	正常重新啟動？
 It leaves safe mode and starts the apps again.	将退出安全模式并重新启动应用。	將離開安全模式並重新啟動 App。
 Restart in safe mode?	重启进入安全模式？	以安全模式重新啟動？

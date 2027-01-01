@@ -1,0 +1,27 @@
+iPhone alerts	iPhone 通知
+Paired · Off	已配对 · 已关闭
+Starting BLE	正在启动蓝牙
+Ready to pair	等待配对
+Reconnecting	等待 iPhone 连接
+Allow sharing	请允许共享
+Disconnecting	正在断开
+Storage error	存储出错
+Restart required	需要重启
+Link stopped	连接已停止
+Pair PC	配对电脑
+Pairing not saved. Forget on both devices and retry.	无法读写配对信息。请在两端忽略设备后重试。
+Restart the watch to reset Bluetooth.	请重启手表以重置蓝牙。
+Check iPhone Bluetooth settings, then try again.	请检查 iPhone 蓝牙设置，再重新开启通知。
+In iPhone Bluetooth settings, tap figOS-CN.	在 iPhone 蓝牙设置中轻点 figOS-CN，核对数字。
+On iPhone, enable Share System Notifications.	请在 iPhone 上允许通知，或打开“共享系统通知”。
+Turn alerts back on to reconnect.	关闭通知保留配对，再次开启会自动重连。
+Turn on alerts and stay here to pair one iPhone.	开启后请留在本页，等待 iPhone 配对。
+Calls, Messages and WeChat. No names or text.	来电、信息和微信\n不显示姓名或正文
+Turn off alerts to disconnect and keep pairing.	关闭通知会断开连接，但保留配对。
+Unpair	忽略设备
+Forget iPhone?	忽略 iPhone？
+Also forget figOS-CN in Bluetooth settings on your iPhone.	请同时在 iPhone 蓝牙设置中忽略 figOS-CN。
+Do the numbers match on your iPhone?	请确认 iPhone 上的数字相同
+Incoming call	来电
+New WeChat message	微信新消息
+New message	新信息

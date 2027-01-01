@@ -82,7 +82,7 @@ prints them as warnings. The board is the real judge.
 ## Not built yet
 
 - Updates over the air. Firmware updates go over the USB cable.
-- Bluetooth, and notifications from a phone.
+- Android notifications and full message previews. The Waveshare 1.75C build supports [type-only iPhone alerts](../README.md#get-iphone-alerts).
 - A first-run setup (Wi-Fi, the time zone) before the gesture tour. The gesture tour itself is built: it runs on the
   first start, its Skip button ends it at once, and Settings › Gestures starts it again (`sys/tour.c`).
 - For installed WebAssembly apps: signing, permissions asked at install, installing over figOS Link, more than one

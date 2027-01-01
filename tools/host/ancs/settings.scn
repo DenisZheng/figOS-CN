@@ -1,0 +1,39 @@
+# 只模拟手机的授权与连接状态，点按都走实际的设置界面。
+wait 1
+console link devices
+wait 1
+expect text iPhone alerts
+tap 233 205
+wait 1
+expect screen iphone
+expect text Not paired
+tap 235 215
+wait 1
+expect text Ready to pair
+console ancs share
+wait 1
+expect text Allow sharing
+console ancs ready
+wait 1
+expect text Connected
+tap 235 215
+wait 1
+expect text Paired · Off
+tap 235 215
+wait 1
+expect text Reconnecting
+drag 233 398 233 60 0.3
+wait 1
+expect text Unpair
+tap 233 420
+wait 1
+expect text Forget iPhone?
+tap 160 357
+wait 1
+expect text Unpair
+tap 233 420
+wait 1
+expect text Forget iPhone?
+tap 305 357
+wait 1
+expect text Not paired

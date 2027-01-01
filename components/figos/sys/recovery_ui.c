@@ -109,7 +109,7 @@ static void factory_second(void *ctx)
 {
     (void)ctx;
     fig_alert_open(&(fig_alert_t){ .icon = FIG_ICON_RESTART, .title = fig_tr("Erase everything?"),
-        .text = fig_tr("Settings, Wi-Fi, apps' data, pairings with computers and notes not yet on your Mac are erased. This can't be undone."),
+        .text = fig_tr("Settings, Wi-Fi, apps' data, all pairings and notes not yet on your Mac are erased. This can't be undone."),
         .on_confirm = reset_now, .ctx = (void *)(intptr_t)FIG_RESET_FACTORY });
 }
 static void restart_now(void *ctx) { (void)ctx; fig_sfx(FIG_SFX_CLICK); fig_restart_safe(false); }

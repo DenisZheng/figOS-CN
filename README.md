@@ -132,6 +132,16 @@ Both clips show upstream figOS on real hardware. Neither board has a dedicated r
 
 从表盘上滑打开应用，下滑打开快捷设置，右滑看通知，左滑看卡片。应用内从左边缘向右滑动可返回。[figOS Link](link/README.md) 可在局域网内把手表上的应用与电脑配对。
 
+### 接收 iPhone 通知
+
+Waveshare 1.75C 通过蓝牙直接接收 iPhone 系统通知，不用安装手机应用。默认关闭，只提醒来电、信息（短信和 iMessage）和微信。手表只请求应用标识，不请求姓名、号码或正文。
+
+1. 在表上打开 **设置 → 已连接的设备 → iPhone 通知**，打开「通知」并停留在此页。两分钟内未连接、离开该页或锁屏会取消新配对。
+2. 在 iPhone 的 **设置 → 蓝牙** 中选 `figOS-CN`。两边数字相同才确认，然后允许共享系统通知。以前配过临时测试版的，请先在 iPhone 上忽略旧设备。
+3. 手表只绑定一台 iPhone。开启时重启后会自动重连；关闭会断开连接并保留配对。要换手机，滚动到本页底部，点「忽略设备」并确认，再在 iPhone 的蓝牙设置中忽略该设备。电脑的 Link 配对不受影响。
+
+开发板默认不加密 NVS，能读取 Flash 的人可能获取配对密钥。启用此功能的固件关闭了崩溃内存转储。刷回旧应用前请先解除配对，单刷应用不会删除绑定。
+
 ### 使用小智
 
 1. 连上 Wi‑Fi，打开「小智」。如果屏幕显示六位激活码，在 [xiaozhi.me](https://xiaozhi.me) 登录并添加设备，输入表上的号码。
@@ -169,6 +179,16 @@ The default 1.75C firmware includes **eleven apps**: Timer, Orbit, Pomodoro, 204
 
 From the face, swipe up for apps, down for quick settings, right for notifications or left for tiles. Swipe right from the left edge to go back. [figOS Link](link/README.md) pairs device apps with a computer on your local network.
 
+### Get iPhone alerts
+
+On the Waveshare 1.75C, Bluetooth alerts are off by default. No companion app is needed. The watch shows calls, Messages (SMS and iMessage) and WeChat alerts by type. It requests only the app identifier, never names, numbers or message text.
+
+1. Open **Settings → Connected devices → iPhone alerts** on the watch. Turn on Notifications and stay on that page. Leaving it, locking the watch or waiting two minutes without connecting cancels pairing.
+2. Select `figOS-CN` in **Settings → Bluetooth** on iPhone. Confirm only if both numbers match, then allow system notifications. Forget any old test pairing on iPhone first.
+3. One iPhone can be paired. The watch reconnects after a restart if alerts are enabled. Turning alerts off disconnects without unpairing. To switch phones, scroll to **Unpair** and confirm on the watch, then forget the device on iPhone. Computer pairings are separate.
+
+The board's default NVS is not encrypted. Physical access to flash can expose pairing keys. Crash memory dumps are disabled in this build. Forget the phone before reverting to older firmware: flashing just the app preserves the bond.
+
 ### Talk to Xiaozhi
 
 1. Connect to Wi-Fi and open Xiaozhi. If a six-digit code appears, sign in at [xiaozhi.me](https://xiaozhi.me) and add the watch using that code.
@@ -201,6 +221,8 @@ Follow the [setup guide](docs/getting-started.md) for ESP-IDF 5.5.2 and run `bin
 | Waveshare 1.75C · 32 MB | `bin/figos-board flash --board waveshare-amoled-1.75c` |
 | Elecrow CrowPanel 1.28″ · 16 MB | `bin/figos-board flash --board crowpanel-1.28` |
 
+旧版生成的 `sdkconfig` 会覆盖新默认值。如果 1.75C 没有 iPhone 通知入口，请先备份并移走旧配置，再用 ESP-IDF 5.5.2 重新构建。If iPhone alerts are missing, back up and move aside the old `sdkconfig` and rebuild with ESP-IDF 5.5.2.
+
 刷写完成后运行 `bin/figos-board wifi` 配置网络。After flashing, use `bin/figos-board wifi` to connect to Wi-Fi.
 
 Windows：使用 `bin\figos` 和 `bin\figos-board`。On Windows, use the `.cmd` launchers with backslashes.
@@ -215,9 +237,9 @@ Windows：使用 `bin\figos` 和 `bin\figos-board`。On Windows, use the `.cmd` 
 | 应用 / Apps | [教程 / Tutorial](docs/tutorial.md) · [应用开发 / Writing apps](docs/apps.md) · [控件 / Components](docs/components.md) · [API](AGENTS.md) |
 | 维护 / Maintenance | [恢复 / Recovery](docs/recovery.md) · [已知问题 / Known issues](docs/known-issues.md) · [贡献 / Contributing](CONTRIBUTING.md) · [安全 / Security](SECURITY.md) |
 
-本版基于 figOS 0.1 开发预览版，暂不支持蓝牙、手机通知或 OTA 更新。「墨刻」主图和小智截图来自 Waveshare 1.75C 实机屏幕回读，任务灯等其余静态截图来自模拟器。
+本版基于 figOS 0.1 开发预览版，暂不支持 OTA 更新。「墨刻」主图和小智截图来自 Waveshare 1.75C 实机屏幕回读，任务灯等其余静态截图来自模拟器。
 
-Based on the figOS 0.1 developer preview. Bluetooth, phone notifications and OTA updates are not available yet. The Ink Dial hero image and Xiaozhi screenshots were captured on a Waveshare 1.75C. Agent Lamp and the other still images were captured in the simulator.
+Based on the figOS 0.1 developer preview. OTA updates are not available yet. The Ink Dial hero image and Xiaozhi screenshots were captured on a Waveshare 1.75C. Agent Lamp and the other still images were captured in the simulator.
 
 ## 许可与致谢 / License and credits
 
