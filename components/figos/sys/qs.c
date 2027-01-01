@@ -68,11 +68,10 @@ static void qs_draw(const fig_xf_t *f, float a)
 {
     const fig_theme_t *th = fig_theme();
     fig_time_text(f, a, NULL);                               // its own, moving with the sheet
-    bool usb = false, charging = false;
-    int bat = board_battery(&usb, &charging);
-    char b[16];
     if (fig_has(FIG_HW_BATTERY)) {
-    snprintf(b, sizeof b, "%d%%", bat < 0 ? 0 : bat);
+    int bat = board_battery(NULL, NULL);
+    char b[16] = "--";
+    if (bat >= 0) snprintf(b, sizeof b, "%d%%", bat);
     fig_rrect(f, 163, 58, 140, 48, 24, th->surfaceContainerLow, a);
     if (batPressed) fig_rrect(f, 163, 58, 140, 48, 24, th->onSurface, a * FIG_STATE_PRESSED);
     const fig_text_layer_t *bl = fig_text_layer(&FIG_TYPE_TITLE_SMALL, b, 0, 1, FIG_TEXT_LEFT);

@@ -162,7 +162,8 @@ static void settings_fill(void)
     off_after_name(off, sizeof off, fig_screen_off_after());
     if (fig_screen_off_after() > 0) snprintf(S.sub[4], sizeof S.sub[4], fig_tr("%d of 8 · off after %s"), brightness, off);
     else snprintf(S.sub[4], sizeof S.sub[4], fig_tr("%d of 8"), brightness);
-    snprintf(S.sub[5], sizeof S.sub[5], "%d%%", bat < 0 ? 0 : bat);
+    if (bat < 0) strcpy(S.sub[5], "--");
+    else snprintf(S.sub[5], sizeof S.sub[5], "%d%%", bat);
     const struct { int icon; const char *label; } rows[] = { { 0 }, { FIG_ICON_WIFI, "Wi-Fi" }, { FIG_ICON_DEVICES, "Connected devices" },
         { FIG_ICON_VOLUME, "Volume" }, { FIG_ICON_LIGHT_MODE, "Display" }, { FIG_ICON_BATTERY, "Battery" }, { FIG_ICON_PLAY, "Gestures" },
         { FIG_ICON_INFO, "About" }, { FIG_ICON_WATCH, "Face" }, { FIG_ICON_APPS, "Apps" }, { FIG_ICON_SETTINGS, "System" },
@@ -389,28 +390,43 @@ const fig_screen_t FIG_SCREEN_LIGHTS = { .name = "lights", .enter = lights_enter
 // ----- battery -----
 
 static fig_spring_t batP;
+static int batPercent;
+static bool batUsb, batCharging;
+static double batNextRead;
+
+static void battery_update(void)
+{
+    batNextRead = fig_now() + 1.0;
+    batPercent = board_battery(&batUsb, &batCharging);
+    if (batPercent < 0) fig_spring_snap(&batP, 0);
+    else fig_spring_to(&batP, batPercent / 100.0f);
+}
 static void battery_enter(void)
 {
     fig_spring_init(&batP, 0, FIG_SPRING_WEAR_EXPRESSIVE_SLOW_SPATIAL, 0.001f);
-    fig_spring_to(&batP, clamp01(board_battery(NULL, NULL) / 100.0f));
+    battery_update();
 }
-static void battery_step(float dt) { fig_spring_step(&batP, dt); }
+static void battery_step(float dt)
+{
+    // 读数失败时也按秒重试，避免每帧等待 I²C 超时。
+    if (!fig_locked() && fig_now() >= batNextRead) battery_update();
+    fig_spring_step(&batP, dt);
+}
 static void battery_draw(const fig_xf_t *f, float a)
 {
     const fig_theme_t *th = fig_theme();
-    bool usb = false, charging = false;
-    int bat = board_battery(&usb, &charging);
     // the ring: 12 dp, 2 dp from the edge, a 60° gap at the top for TimeText
     const float r = 217 * f->k, a0 = -PI_F / 2 + PI_F / 6, sweep = 2 * PI_F * (1 - 60.0f / 360);
     fig_gfx_arc(FIG_X(f, C), FIG_Y(f, C), r, 24 * f->k, a0, a0 + sweep, th->surfaceContainer, a);
     float p = clamp01(batP.value);
     if (p > 0.002f) fig_gfx_arc(FIG_X(f, C), FIG_Y(f, C), r, 24 * f->k, a0, a0 + sweep * p, th->primary, a);
     fig_icon(f, FIG_ICON_BATTERY, C, 162, 48, th->onSurfaceVariant, a);
-    char b[16];
-    snprintf(b, sizeof b, "%d%%", bat < 0 ? 0 : bat);
+    char b[16] = "--";
+    if (batPercent >= 0) snprintf(b, sizeof b, "%d%%", batPercent);
     fig_text_c(&FIG_TYPE_NUMERAL_LARGE, b, f, C, 186, th->onSurface, a);
-    fig_text_c(&FIG_TYPE_BODY_MEDIUM, usb ? fig_tr("On USB power") : fig_tr("On battery"), f, C, 282, th->onSurface, a);
-    fig_text_c(&FIG_TYPE_BODY_SMALL, charging ? fig_tr("Charging") : fig_tr("Not charging"), f, C, 318, th->onSurfaceVariant, a);
+    if (batPercent < 0) return;
+    fig_text_c(&FIG_TYPE_BODY_MEDIUM, batUsb ? fig_tr("On USB power") : fig_tr("On battery"), f, C, 282, th->onSurface, a);
+    fig_text_c(&FIG_TYPE_BODY_SMALL, batCharging ? fig_tr("Charging") : fig_tr("Not charging"), f, C, 318, th->onSurfaceVariant, a);
 }
 const fig_screen_t FIG_SCREEN_BATTERY = { .name = "battery", .time = true, .enter = battery_enter, .step = battery_step, .draw = battery_draw };
 

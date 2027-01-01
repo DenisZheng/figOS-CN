@@ -1,3 +1,4 @@
+// figOS-CN 修改：区分电量读取失败与真实零电量，保留最近有效的 USB 状态。
 #include "fig_os.h"
 #include "board.h"
 #include "esp_system.h"
@@ -611,15 +612,23 @@ bool board_imu_present(void) { return imu != NULL; }
 
 int board_battery(bool *usb, bool *charging)
 {
+    // 电源管理和界面都会读状态。首次成功前按接入 USB 处理，避免浅睡中断串口。
+    static _Atomic bool lastUsb = true;
+    uint8_t st, st2, pct;
     if (charging) *charging = false;
-    if (!pmu) { if (usb) *usb = true; return -1; }
-    uint8_t st = 0, st2 = 0, pct = 0;
-    reg_read(pmu, 0x00, &st, 1);
-    reg_read(pmu, 0x01, &st2, 1);
-    if (usb) *usb = st & 0x20;                        // VBUS good
-    if (charging) *charging = (st & 0x08) && ((st2 >> 5) & 3) == 1;
+    if (!pmu || reg_read(pmu, 0x00, &st, 1) != ESP_OK) {
+        if (usb) *usb = lastUsb;
+        return -1;
+    }
+    bool powered = (st & 0x20) != 0;
+    lastUsb = powered;
+    if (usb) *usb = powered;
     if (!(st & 0x08)) return -1;                      // no battery
-    reg_read(pmu, 0xA4, &pct, 1);
+    if (charging) {
+        if (reg_read(pmu, 0x01, &st2, 1) != ESP_OK) return -1;
+        *charging = ((st2 >> 5) & 3) == 1;
+    }
+    if (reg_read(pmu, 0xA4, &pct, 1) != ESP_OK) return -1;
     return pct <= 100 ? pct : -1;
 }
 
