@@ -121,7 +121,7 @@ swipe down
 wait 1.0
 tap 233 272
 wait 1.2
-drag 233 400 233 120 0.3
+drag 233 420 233 44 0.3
 wait 1.0
 shot settings-scrolled
 tap 233 300

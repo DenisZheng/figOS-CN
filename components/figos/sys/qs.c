@@ -14,6 +14,7 @@
 #include "figos.h"
 #include "fig_device.h"
 #include "widgets.h"
+#include "bluetooth_ui.h"
 
 #define C 233.0f
 
@@ -24,12 +25,20 @@ static const tile_t TILES[] = {
     { FIG_ICON_LIGHT_MODE, FIG_ICON_LIGHT_MODE, "Brightness" },
     { FIG_ICON_VOLUME_OFF, FIG_ICON_VOLUME_OFF, "Mute" },
     { FIG_ICON_SETTINGS, FIG_ICON_SETTINGS, "Settings" },
+#ifdef FIG_BLUETOOTH
+    { FIG_ICON_NONE, FIG_ICON_NONE, "Bluetooth" },
+#else
     { FIG_ICON_INFO, FIG_ICON_INFO, "About" },
+#endif
 };
 #define NTILES (int)(sizeof TILES / sizeof TILES[0])
 static fig_spring_t tileR[NTILES];
 static int tilePressed = -1;
 static bool batPressed;
+#ifdef FIG_BLUETOOTH
+enum { BT_TILE = 5 };
+static double btHoldAt;
+#endif
 
 static void tile_box(int i, float *x, float *y) { *x = 47 + (i % 3) * 128; *y = 128 + (i / 3) * 100; }
 
@@ -44,6 +53,9 @@ static bool tile_on(int i)
 {
     switch (i) {
     case 0: return net_up();
+#ifdef FIG_BLUETOOTH
+    case BT_TILE: return bt_status().enabled;
+#endif
     case 1: return false;                               // (Lights, as Volume: its level behind the icon)
     case 3: return !quiet() && fig_volume() == 0;
     default: return false;
@@ -58,6 +70,15 @@ static void qs_enter(void)
 
 static void qs_step(float dt)
 {
+#ifdef FIG_BLUETOOTH
+    // 拖动和锁屏会撤销按压。保留原手势直到抬手，避免新页面把手指当作一次点按。
+    if (tilePressed == BT_TILE && fig_now() >= btHoldAt && !fig_locked() && fig_nav_showing(&FIG_SCREEN_QS)) {
+        btHoldAt = 0;
+        tilePressed = -1;
+        fig_sfx(FIG_SFX_CLICK);
+        fig_nav_push(&FIG_SCREEN_BLUETOOTH, FIG_ENTER_PUSH);
+    }
+#endif
     for (int i = 0; i < NTILES; i++) {
         fig_spring_to(&tileR[i], tilePressed == i ? FIG_RADIUS_S : tile_on(i) ? 36 : 44);
         fig_spring_step(&tileR[i], dt);
@@ -89,6 +110,12 @@ static void qs_draw(const fig_xf_t *f, float a)
         else if (i == 1) fig_pill_level(f, a, x, y, 116, 88, tileR[i].value, fig_volume() / 10.0f, th->surfaceContainerHigh);       // the level behind its icon
         if (i == 2) fig_pill_level(f, a, x, y, 116, 88, tileR[i].value, fig_brightness() / 8.0f, th->surfaceContainerHigh);
         if (tilePressed == i) fig_rrect(f, x, y, 116, 88, tileR[i].value, on ? th->onPrimary : th->onSurface, a * FIG_STATE_PRESSED);
+#ifdef FIG_BLUETOOTH
+        if (i == BT_TILE) {
+            bt_symbol(f, a, x + 58, y + 44, 46, on ? th->onPrimary : th->onSurface);
+            continue;
+        }
+#endif
         int ic = on || i != 0 ? TILES[i].icon : TILES[i].iconOff;
         if (quiet() && i == 1) ic = FIG_ICON_LIGHTBULB;
         if (quiet() && i == 3) ic = FIG_ICON_LOCK;
@@ -116,6 +143,9 @@ static int tile_at(float x, float y)
 static void qs_press(float x, float y, bool down)
 {
     tilePressed = down ? tile_at(x, y) : -1;
+#ifdef FIG_BLUETOOTH
+    if (tilePressed == BT_TILE) btHoldAt = fig_now() + 0.5;
+#endif
     batPressed = down && fig_has(FIG_HW_BATTERY) && x >= 163 && x < 303 && y >= 58 && y < 106;
 }
 
@@ -126,6 +156,9 @@ static void qs_tap(float x, float y)
     if (fig_has(FIG_HW_BATTERY) && x >= 163 && x < 303 && y >= 58 && y < 106) { fig_sfx(FIG_SFX_CLICK); fig_nav_push(&FIG_SCREEN_BATTERY, FIG_ENTER_PUSH); return; }
     int i = tile_at(x, y);
     if (i < 0) return;
+#ifdef FIG_BLUETOOTH
+    if (i == BT_TILE && (!btHoldAt || fig_locked() || !fig_nav_showing(&FIG_SCREEN_QS))) return;
+#endif
     if (quiet() && i == 1) { fig__leds_strength_set((fig__leds_strength() + 1) % 4); fig_leds_flash(NULL, 0); return; }
     if (quiet() && i == 3) { fig__lock_now(); return; }
     if (i != 3) fig_sfx(FIG_SFX_CLICK);
@@ -140,7 +173,15 @@ static void qs_tap(float x, float y)
     }
     case 3: fig_mute_toggle(); if (fig_volume()) fig_sfx(FIG_SFX_CLICK); break;
     case 4: fig_nav_push(&FIG_SCREEN_SETTINGS, FIG_ENTER_PUSH); break;
+#ifdef FIG_BLUETOOTH
+    case BT_TILE:
+        // 抬手这一帧才到长按时限，仍应进入设置。
+        if (fig_now() >= btHoldAt) fig_nav_push(&FIG_SCREEN_BLUETOOTH, FIG_ENTER_PUSH);
+        else bt_enable(!bt_status().enabled);
+        break;
+#else
     case 5: fig_nav_push(&FIG_SCREEN_ABOUT, FIG_ENTER_PUSH); break;
+#endif
     }
 }
 

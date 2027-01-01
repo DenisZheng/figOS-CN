@@ -132,15 +132,15 @@ Both clips show upstream figOS on real hardware. Neither board has a dedicated r
 
 从表盘上滑打开应用，下滑打开快捷设置，右滑看通知，左滑看卡片。应用内从左边缘向右滑动可返回。[figOS Link](link/README.md) 可在局域网内把手表上的应用与电脑配对。
 
-### 接收 iPhone 通知
+### 系统蓝牙与 iPhone 通知
 
-Waveshare 1.75C 通过蓝牙直接接收 iPhone 系统通知，不用安装手机应用。默认关闭，只提醒来电、信息（短信和 iMessage）和微信。手表只请求应用标识，不请求姓名、号码或正文。
+Waveshare 1.75C 支持 BLE，系统蓝牙和 iPhone 通知默认都关闭，两个开关互相独立。开启系统蓝牙不会自动广播或搜索；配对手机或搜索配件都要在表上明确选择。扫描最长 10 秒，手机配对最长 2 分钟；离开蓝牙页面或锁屏会取消尚未完成的配对和搜索。
 
-1. 在表上打开 **设置 → 已连接的设备 → iPhone 通知**，打开「通知」并停留在此页。两分钟内未连接、离开该页或锁屏会取消新配对。
-2. 在 iPhone 的 **设置 → 蓝牙** 中选 `figOS-CN`。两边数字相同才确认，然后允许共享系统通知。以前配过临时测试版的，请先在 iPhone 上忽略旧设备。
-3. 手表只绑定一台 iPhone。开启时重启后会自动重连；关闭会断开连接并保留配对。要换手机，滚动到本页底部，点「忽略设备」并确认，再在 iPhone 的蓝牙设置中忽略该设备。电脑的 Link 配对不受影响。
+1. 打开 **设置 → 蓝牙**，打开蓝牙后选择「配对新设备」。在 iPhone 的 **设置 → 蓝牙** 中选择 `figOS-CN`。两边显示的数字相同才在表上确认配对。
+2. 配对完成后，在表上打开已配对设备，单独开启「同步 iPhone 通知」；再按提示允许 iPhone 共享系统通知。功能无需安装手机应用，只显示来电、信息（短信和 iMessage）及微信通知类型。手表只请求应用标识，不请求姓名、号码或正文。
+3. 手表一次绑定一台 BLE 设备。重启后会在蓝牙开关开启时自动重连。关闭蓝牙会断开连接，但保留配对；通知同步开关也会保留其设置。更换设备前，在设备详情页点「取消配对」并确认，再在对端删除 `figOS-CN`。电脑的 Link 配对不受影响。
 
-开发板默认不加密 NVS，能读取 Flash 的人可能获取配对密钥。启用此功能的固件关闭了崩溃内存转储。刷回旧应用前请先解除配对，单刷应用不会删除绑定。
+本机仅支持 BLE，不支持经典蓝牙音频。能否使用搜索到的配件取决于它支持的 BLE 协议，搜索到不代表功能兼容。开发板默认不加密 NVS，能读取 Flash 的人可能获取配对密钥；此构建关闭了崩溃内存转储。刷回旧固件前请先解除配对，单刷应用不会删除绑定。
 
 ### 使用小智
 
@@ -179,15 +179,15 @@ The default 1.75C firmware includes **eleven apps**: Timer, Orbit, Pomodoro, 204
 
 From the face, swipe up for apps, down for quick settings, right for notifications or left for tiles. Swipe right from the left edge to go back. [figOS Link](link/README.md) pairs device apps with a computer on your local network.
 
-### Get iPhone alerts
+### System Bluetooth and iPhone alerts
 
-On the Waveshare 1.75C, Bluetooth alerts are off by default. No companion app is needed. The watch shows calls, Messages (SMS and iMessage) and WeChat alerts by type. It requests only the app identifier, never names, numbers or message text.
+On the Waveshare 1.75C, BLE and iPhone alerts are both off by default, with separate switches. Turning Bluetooth on does not start advertising or scanning. Pairing and accessory searches begin only after you select them on the watch. A search lasts up to 10 seconds and phone pairing up to two minutes; leaving the Bluetooth page or locking the watch cancels an unfinished operation.
 
-1. Open **Settings → Connected devices → iPhone alerts** on the watch. Turn on Notifications and stay on that page. Leaving it, locking the watch or waiting two minutes without connecting cancels pairing.
-2. Select `figOS-CN` in **Settings → Bluetooth** on iPhone. Confirm only if both numbers match, then allow system notifications. Forget any old test pairing on iPhone first.
-3. One iPhone can be paired. The watch reconnects after a restart if alerts are enabled. Turning alerts off disconnects without unpairing. To switch phones, scroll to **Unpair** and confirm on the watch, then forget the device on iPhone. Computer pairings are separate.
+1. Open **Settings → Bluetooth**, turn Bluetooth on and choose **Pair new device**. On iPhone, select `figOS-CN` in **Settings → Bluetooth**. Confirm on the watch only when both devices show the same number.
+2. After pairing, open the paired device on the watch and turn on **Sync iPhone alerts**. Follow the prompt on iPhone to share system notifications. No companion app is needed. The watch shows call, Messages (SMS and iMessage) and WeChat alert types. It requests only the app identifier, never names, numbers or message text.
+3. The watch stores one BLE device at a time. It reconnects after a restart when Bluetooth is enabled. Turning Bluetooth off disconnects but keeps the pairing; the alert-sync setting is kept separately. To change devices, choose **Unpair** in the device details and confirm, then remove `figOS-CN` on the other device. Computer pairings through Link are unaffected.
 
-The board's default NVS is not encrypted. Physical access to flash can expose pairing keys. Crash memory dumps are disabled in this build. Forget the phone before reverting to older firmware: flashing just the app preserves the bond.
+This watch supports BLE, not Bluetooth Classic audio. Compatibility depends on the BLE protocol a device supports; appearing in search does not mean its features are supported. The board's default NVS is not encrypted, so physical access to flash can expose pairing keys. Crash memory dumps are disabled in this build. Unpair before reverting to older firmware because flashing just the app preserves the bond.
 
 ### Talk to Xiaozhi
 
@@ -221,7 +221,7 @@ Follow the [setup guide](docs/getting-started.md) for ESP-IDF 5.5.2 and run `bin
 | Waveshare 1.75C · 32 MB | `bin/figos-board flash --board waveshare-amoled-1.75c` |
 | Elecrow CrowPanel 1.28″ · 16 MB | `bin/figos-board flash --board crowpanel-1.28` |
 
-旧版生成的 `sdkconfig` 会覆盖新默认值。如果 1.75C 没有 iPhone 通知入口，请先备份并移走旧配置，再用 ESP-IDF 5.5.2 重新构建。If iPhone alerts are missing, back up and move aside the old `sdkconfig` and rebuild with ESP-IDF 5.5.2.
+旧版生成的 `sdkconfig` 会覆盖新默认值。如果 1.75C 没有「蓝牙」设置入口，请先备份并移走旧配置，再用 ESP-IDF 5.5.2 重新构建。If the Bluetooth settings entry is missing on a 1.75C, back up and move aside the old `sdkconfig`, then rebuild with ESP-IDF 5.5.2.
 
 刷写完成后运行 `bin/figos-board wifi` 配置网络。After flashing, use `bin/figos-board wifi` to connect to Wi-Fi.
 
@@ -231,7 +231,7 @@ Windows：使用 `bin\figos` 和 `bin\figos-board`。On Windows, use the `.cmd` 
 
 | 入口 / Topic | 代码与说明 / Code and guides |
 | --- | --- |
-| 墨刻 / Ink Dial | [表盘绘制与交互 / Rendering and interaction](components/figos/sys/face.c) · [演示脚本 / Scenario](apps/weather/scenarios/ink.scn) |
+| 系统蓝牙 / System Bluetooth | [配对、搜索与 ANCS 通知 / Pairing, discovery and ANCS](components/figos/core/bluetooth.c) · [设置界面 / Settings UI](components/figos/sys/bluetooth_ui.c) |
 | 翻译 / Translations | [TSV 词表 / Tables](tools/fonts/) · [生成工具 / Generator](tools/fonts/build-i18n.py) · [语言测试 / Tests](tools/host/test_i18n.py) |
 | 地点 / Locations | [定位与手动输入 / Location picker](apps/weather/location.c) · [城市数据 / Cities](apps/weather/cities.h) |
 | 应用 / Apps | [教程 / Tutorial](docs/tutorial.md) · [应用开发 / Writing apps](docs/apps.md) · [控件 / Components](docs/components.md) · [API](AGENTS.md) |

@@ -54,7 +54,7 @@ drag 100 233 380 233 0.25
 wait 0.6
 drag 233 420 233 40 0.3
 wait 1.2
-drag 233 300 233 140 0.3
+drag 233 340 233 68 0.3
 wait 1.2
 shot settings-scrolled
 tap 233 395
@@ -65,6 +65,6 @@ drag 100 233 380 233 0.25
 wait 0.8
 drag 233 100 233 300 0.3
 wait 1.0
-drag 233 200 233 400 0.3
+drag 233 100 233 412 0.3
 wait 1.2
 shot settings-back-top

@@ -49,7 +49,7 @@ OS_SRCS = core/gfx.c core/imu.c core/place.c core/shapes.c core/shapes_ref.c cor
           ui/spring.c ui/curved_text.c ui/scaling_list.c ui/icons.c ui/list.c ui/widgets.c ui/pill.c ui/circ.c ui/carousel.c ui/dot_dial.c ui/wheels.c ui/mode_dial.c ui/thermo.c ui/ring.c ui/slices.c ui/pad.c ui/dialog.c ui/sheet.c ui/talkbar.c ui/text_edit.c ui/textview.c ui/link_status.c ui/loading.c \
           sys/nav.c sys/rotary.c sys/leds.c sys/os.c sys/home.c sys/qs.c sys/settings_app.c sys/clock.c sys/datetime_ui.c sys/notify.c sys/power.c sys/launcher.c sys/tour.c sys/face.c ui/menu.c ui/top_bar.c ui/app_icon.c sys/settings_icon.c sys/perm.c \
           sys/recovery.c sys/recovery_ui.c sys/store_api.c sys/fig_err.c core/part.c core/recstore.c core/store.c core/logring.c core/hwinfo.c core/cdinfo.c \
-          sys/link_ui.c link/link.c link/lk_proto.c link/noise.c link/lk_crypto.c link/lk_store.c link/lk_queue.c link/lk_flash.c third_party/monocypher/monocypher.c
+          sys/link_ui.c sys/bluetooth_ui.c link/link.c link/lk_proto.c link/noise.c link/lk_crypto.c link/lk_store.c link/lk_queue.c link/lk_flash.c third_party/monocypher/monocypher.c
 OS_SRCS += core/net_saved.c core/portal_http.c sys/wifi_ui.c third_party/qrcodegen/qrcodegen.c
 # figOS Link's network: played by the scenario (link_fake.c, LINK=fake) or real sockets and DNS-SD (link_net.c,
 # LINK=real: figos sim --link)
@@ -61,7 +61,7 @@ OS_SRCS += link/link_fake.c
 endif
 HOST_SRCS = src/host.c src/host_ext.c src/rtos.c src/board_host.c src/png.c src/probe.c src/sim.c src/textview_test.c src/sys_test.c \
             src/sem.c src/colour.c src/thread_clock.c src/leds_view.c
-HOST_SRCS += src/net_host.c src/iphone_host.c
+HOST_SRCS += src/net_host.c src/bluetooth_host.c
 # 协议测试需要 link_fake.c 的注入接口，真实网络模拟器没有这些符号。
 ifneq ($(LINK),real)
 HOST_SRCS += src/link_test.c
@@ -274,7 +274,7 @@ test: $(TB)/figos-host
 	$(TB)/figos-host link-test
 	@if [ -z "$(WIN)" ]; then FIGOS=$(FIGOS) $(TB)/figos-host wasm-test; fi   # installed apps: the install path through power cuts
 	@$(MAKE) -s fuzz ancs-test
-	@if [ "$(ROOT)" = "$(FIGOS)" ]; then $(TB)/figos-host run ancs/settings.scn --out $(TB)/iphone --check --allow allow.txt; fi
+	@if [ "$(ROOT)" = "$(FIGOS)" ]; then $(TB)/figos-host run ancs/settings.scn --out $(TB)/bluetooth --check --allow allow.txt; fi
 	@$(PYTHON) $(FIGOS)/tools/board/test_migrate.py
 	@$(PYTHON) -I $(FIGOS)/tools/board/test_tools.py
 	@if [ "$(ROOT)" = "$(FIGOS)" ]; then $(PYTHON) -I $(CURDIR)/test_i18n.py $(TB)/figos-host; fi
@@ -288,12 +288,14 @@ endif
 ancs-test:
 	@mkdir -p $(B)
 	@set -e; for t in filter replay; do \
-	  $(CC) -std=gnu11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined \
-	    -I$(OS)/core ancs/$$t.c $(OS)/core/ancs_filter.c -o $(B)/ancs-$$t; \
+	  $(CC) $(CFLAGS) $(INC_OS) -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined \
+	    ancs/$$t.c $(OS)/core/ancs_filter.c $(OS)/ui/text_edit.c -o $(B)/ancs-$$t; \
 	done
 	@$(B)/ancs-filter
 	@set -e; for s in cancel expired decline timeout unconfirmed unauthenticated permission interrupted default drift already \
-	  reject missing stale early-drop offline restore forgotten off-forget failed-save failed-forget corrupt stranger late timeout-data session; do \
+	  reject missing stale early-drop offline restore forgotten off-forget failed-save failed-forget corrupt stranger late timeout-data session toggle \
+	  bt-power bt-legacy-on bt-legacy-off bt-startup-cancel bt-scan-stop bt-scan-limit bt-stale-id \
+	  bt-accessory bt-central-timeout bt-cancel-connect bt-cancel-race; do \
 	  $(B)/ancs-replay $$s; \
 	done
 

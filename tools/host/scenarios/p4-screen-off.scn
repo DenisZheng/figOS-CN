@@ -8,7 +8,7 @@ button bottom press
 wait 1.2
 tap 363 112
 wait 1.0
-drag 233 330 233 130 0.3
+drag 233 390 233 78 0.3
 wait 1.0
 tap 233 375
 wait 1.0

@@ -8,7 +8,9 @@ wait 1.0
 shot settings-from-qs
 drag 233 420 233 40 0.3
 wait 1.2
-tap 233 405
+drag 233 310 233 198 0.3
+wait 1.2
+tap 233 395
 wait 1.5
 shot tour-1-swipe-up
 swipe up

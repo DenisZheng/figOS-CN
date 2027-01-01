@@ -19,6 +19,7 @@
 #include "fig_home.h"
 #include "figos.h"
 #include "widgets.h"
+#include "bluetooth_ui.h"
 
 #define C 233.0f
 #define PI_F FIG_PI
@@ -118,29 +119,34 @@ static void rows_layout(rows_t *R, int n)
 
 // ----- Settings -----
 
-static rows_t *Sp;                        // PSRAM
-#define S (*Sp)
+// 设置项编号和当前板型的显示顺序一起放在 PSRAM。
+static struct { rows_t rows; uint8_t order[14], count; } *Sp;
+#define S (Sp->rows)
 extern const fig_screen_t FIG_SCREEN_WIFI, FIG_SCREEN_VOLUME, FIG_SCREEN_BRIGHTNESS, FIG_SCREEN_BATTERY, FIG_SCREEN_ABOUT, FIG_SCREEN_APPS,
                           FIG_SCREEN_LINK, FIG_SCREEN_DISPLAY;
 static void off_after_name(char *out, size_t n, int sec) { if (sec >= 60) snprintf(out, n, fig_tr("%d min"), (sec / 60) % 100); else snprintf(out, n, fig_tr("%d s"), sec % 100); }
 extern int link_host_count(void);
 
 // The rows this board shows (fig_hw.h): Volume is Lights on a board with LEDs and no speaker; Battery only with one.
-// sRow[k] is the row shown k-th (1…), sN how many with the header.
-static uint8_t sRow[13], sN;
+#ifdef FIG_BLUETOOTH
+enum { SETTINGS_BT = 13 };
+#endif
 static const char *const lang_name[FIG_LANG_COUNT] = { "简体中文", "English" };
 static const fig_screen_t language_screen;
 static bool lightsRow(void) { return !fig_has(FIG_HW_SPEAKER) && fig_has(FIG_HW_LEDS); }
 static void settings_rows(void)
 {
-    sN = 1;
+    Sp->count = 1;
     for (int i = 1; i < 11; i++) {
+#ifdef FIG_BLUETOOTH
+        if (i == 2) Sp->order[Sp->count++] = SETTINGS_BT;
+#endif
         if (i == 3 && !fig_has(FIG_HW_SPEAKER) && !fig_has(FIG_HW_LEDS)) continue;
         if (i == 5 && !fig_has(FIG_HW_BATTERY)) continue;
-        sRow[sN++] = i;
+        Sp->order[Sp->count++] = i;
     }
-    sRow[sN++] = 11;
-    sRow[sN++] = 12;
+    Sp->order[Sp->count++] = 11;
+    Sp->order[Sp->count++] = 12;
 }
 static const char *const LIGHTS_NAME[4] = { "Off", "Low", "Medium", "High" };
 extern int fig__leds_strength(void);
@@ -177,8 +183,14 @@ static void settings_fill(void)
     snprintf(S.sub[10], sizeof S.sub[10], "%s", fig_tr("Safe mode, reset"));
     if (lightsRow()) snprintf(S.sub[3], sizeof S.sub[3], "%s", fig_tr(LIGHTS_NAME[fig__leds_strength()]));
     settings_rows();
-    for (int k = 1; k < sN; k++) {
-        int i = sRow[k];
+    for (int k = 1; k < Sp->count; k++) {
+        int i = Sp->order[k];
+#ifdef FIG_BLUETOOTH
+        if (i == SETTINGS_BT) {
+            S.b[k] = (fig_button_t){ .icon = -1, .draw_avatar = bt_avatar, .label = fig_tr("Bluetooth"), .sub = bt_label(bt_status()) };
+            continue;
+        }
+#endif
         bool lights = i == 3 && lightsRow();
         S.b[k] = (fig_button_t){ .icon = lights ? FIG_ICON_LIGHTBULB : rows[i].icon, .label = fig_tr(lights ? "Lights" : rows[i].label),
                                  .sub = i < 7 || i == 8 || (i == 9 && fa) || i >= 10 ? S.sub[i] : NULL, .trailing = FIG_TRAIL_NONE };
@@ -186,9 +198,9 @@ static void settings_fill(void)
 }
 static void settings_enter(void)
 {
-    if (!Sp) Sp = heap_caps_calloc(1, sizeof(rows_t), MALLOC_CAP_SPIRAM);
+    if (!Sp) Sp = heap_caps_calloc(1, sizeof *Sp, MALLOC_CAP_SPIRAM);
     if (!Sp) return;
-    settings_fill(); rows_layout(&S, sN);
+    settings_fill(); rows_layout(&S, Sp->count);
 }
 static void settings_step(float dt) { if (!Sp) return; settings_fill(); fig_list_step(&S.L, dt); }
 static void settings_draw(const fig_xf_t *f, float a) { fig_list_draw(&S.L, f, a); }
@@ -198,10 +210,14 @@ static void settings_tap(float x, float y)
     extern const fig_screen_t FIG_SCREEN_SYSTEM;
     extern const fig_screen_t FIG_SCREEN_LIGHTS;
     extern const fig_screen_t FIG_SCREEN_DATETIME;
-    static const fig_screen_t *to[] = { NULL, &FIG_SCREEN_WIFI, &FIG_SCREEN_LINK, &FIG_SCREEN_VOLUME, &FIG_SCREEN_DISPLAY, &FIG_SCREEN_BATTERY, NULL, &FIG_SCREEN_ABOUT, NULL, &FIG_SCREEN_APPS, &FIG_SCREEN_SYSTEM, &FIG_SCREEN_DATETIME, &language_screen };
+    static const fig_screen_t *const to[] = { NULL, &FIG_SCREEN_WIFI, &FIG_SCREEN_LINK, &FIG_SCREEN_VOLUME, &FIG_SCREEN_DISPLAY, &FIG_SCREEN_BATTERY, NULL, &FIG_SCREEN_ABOUT, NULL, &FIG_SCREEN_APPS, &FIG_SCREEN_SYSTEM, &FIG_SCREEN_DATETIME, &language_screen,
+#ifdef FIG_BLUETOOTH
+        [SETTINGS_BT] = &FIG_SCREEN_BLUETOOTH,
+#endif
+    };
     int k = fig_list_hit(&S.L, x, y);
-    if (k < 1 || k >= sN) return;
-    int i = sRow[k];
+    if (k < 1 || k >= Sp->count) return;
+    int i = Sp->order[k];
     if (i == 3 && lightsRow()) { fig_sfx(FIG_SFX_CLICK); fig_nav_push(&FIG_SCREEN_LIGHTS, FIG_ENTER_PUSH); return; }
     fig_sfx(FIG_SFX_CLICK);
     if (i == 6) { fig_tour_start(); return; }            // Gestures: the tour, from the face
@@ -238,7 +254,7 @@ static void language_tap(float x, float y)
     }
     fig_sfx(FIG_SFX_CLICK);
     settings_fill();
-    rows_layout(&S, sN);
+    rows_layout(&S, Sp->count);
     fig_nav_back();
 }
 static void language_step(float dt) { if (languages) fig_list_step(&languages->L, dt); }

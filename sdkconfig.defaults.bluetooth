@@ -1,8 +1,8 @@
-# Waveshare 1.75C：仅在表上开启或恢复已启用的绑定时启动 NimBLE。
+# Waveshare 1.75C：用户发起配对、搜索或连接时才启动 NimBLE。
 CONFIG_BT_ENABLED=y
 CONFIG_BT_NIMBLE_ENABLED=y
 CONFIG_BT_NIMBLE_MAX_CONNECTIONS=1
-# 避免建链期间关闭通知后协议栈自行恢复广播，重连由主机事件统一调度。
+# 停播和手动断开后不由协议栈自行重连。
 CONFIG_BT_NIMBLE_ENABLE_CONN_REATTEMPT=n
 CONFIG_BT_CTRL_BLE_MAX_ACT=2
 CONFIG_BT_NIMBLE_MEM_ALLOC_MODE_EXTERNAL=y

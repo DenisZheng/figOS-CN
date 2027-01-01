@@ -1,4 +1,4 @@
-// figOS-CN 修改：中英文界面、iPhone 通知设置和配对管理。
+// figOS-CN 修改：简体中文和英文界面。
 // figOS Link's system UI (link/SPEC.md): Settings › Connected devices (every paired host app, this
 // device's key, Pair), a host app's page (what it may reach, Forget), and pairing ("<host app> wants to connect": the
 // code to compare, "name not verified", a switch per app it asked for, all off, Allow).
@@ -13,7 +13,6 @@
 #include "fig_link.h"
 #include "figos.h"
 #include "link_int.h"
-#include "iphone.h"
 #include "fig_list.h"
 #include "widgets.h"
 
@@ -28,9 +27,6 @@ extern const fig_screen_t FIG_SCREEN_LINK, FIG_SCREEN_LINK_HOST, FIG_SCREEN_LINK
 enum { R_BUTTON, R_SUB, R_NOTE, R_CARD, R_CODE, R_ASK };
 typedef struct {
     fig_list_t L;
-#ifdef FIG_IPHONE
-    phone_status_t phone_status;
-#endif
     int kind[MAXR], tag[MAXR];
     fig_button_t b[MAXR];
     char label[MAXR][96], sub[MAXR][176];
@@ -138,108 +134,6 @@ static const char *app_name(const char *id)
 
 // ----- Settings › Connected devices -----
 
-#ifdef FIG_IPHONE
-static rows_t *phone;
-enum { PHONE_ROW = -3 };
-
-static bool changed(phone_status_t a, phone_status_t b)
-{
-    return a.phase != b.phase || a.paired != b.paired || a.enabled != b.enabled;
-}
-
-static const char *phone_label(phone_status_t s)
-{
-    switch (s.phase) {
-    case PHONE_OFF: return s.paired ? fig_tr("Paired · Off") : fig_tr("Not paired");
-    case PHONE_STARTING: return fig_tr("Starting BLE");
-    case PHONE_PAIR: return fig_tr("Ready to pair");
-    case PHONE_RECONNECT: return fig_tr("Reconnecting");
-    case PHONE_CONNECTING: return fig_tr("Connecting");
-    case PHONE_SHARE: return fig_tr("Allow sharing");
-    case PHONE_READY: return fig_tr("Connected");
-    case PHONE_STOPPING: return fig_tr("Disconnecting");
-    case PHONE_STORAGE: return fig_tr("Storage error");
-    case PHONE_RESTART: return fig_tr("Restart required");
-    case PHONE_FAILED: return fig_tr("Link stopped");
-    }
-    return "";
-}
-
-static void phone_fill(phone_status_t s)
-{
-    rows_t *R = phone;
-    phone->phone_status = s;
-    rows_begin(R, fig_tr("iPhone alerts"));
-    int i = add(R, R_BUTTON, 0);
-    snprintf(R->label[i], sizeof R->label[i], "%s", fig_tr("Notifications"));
-    snprintf(R->sub[i], sizeof R->sub[i], "%s", phone_label(s));
-    R->b[i].icon = FIG_ICON_NOTIFICATIONS;
-    R->b[i].trailing = s.enabled ? FIG_TRAIL_SWITCH_ON : FIG_TRAIL_SWITCH_OFF;
-
-    const char *hint;
-    if (s.phase == PHONE_STORAGE)
-        hint = fig_tr("Pairing not saved. Forget on both devices and retry.");
-    else if (s.phase == PHONE_RESTART)
-        hint = fig_tr("Restart the watch to reset Bluetooth.");
-    else if (s.phase == PHONE_FAILED)
-        hint = fig_tr("Check iPhone Bluetooth settings, then try again.");
-    else if (s.phase == PHONE_PAIR || (s.phase == PHONE_STARTING && !s.paired))
-        hint = fig_tr("In iPhone Bluetooth settings, tap figOS-CN.");
-    else if (s.phase == PHONE_SHARE)
-        hint = fig_tr("On iPhone, enable Share System Notifications.");
-    else if (s.paired && s.enabled)
-        hint = fig_tr("Turn off alerts to disconnect and keep pairing.");
-    else if (s.paired)
-        hint = fig_tr("Turn alerts back on to reconnect.");
-    else
-        hint = fig_tr("Turn on alerts and stay here to pair one iPhone.");
-    i = add(R, R_CARD, -1);
-    snprintf(R->sub[i], sizeof R->sub[i], "%s", hint);
-    i = add(R, R_NOTE, -1);
-    snprintf(R->label[i], sizeof R->label[i], "%s", fig_tr("Calls, Messages and WeChat. No names or text."));
-    if (s.paired || s.phase == PHONE_STORAGE) fig_list_footer(&R->L, -1, fig_tr("Unpair"), false);
-    rows_layout(R);
-}
-
-static void phone_enter(void)
-{
-    if (!phone) phone = heap_caps_calloc(1, sizeof *phone, MALLOC_CAP_SPIRAM);
-    if (phone) phone_fill(iphone_status());
-}
-static void phone_step(float dt)
-{
-    if (!phone) return;
-    phone_status_t s = iphone_status();
-    if (changed(s, phone->phone_status)) {
-        scroll_t where = scroll_of(&phone->L);
-        bool keep = s.paired == phone->phone_status.paired;
-        phone_fill(s);
-        if (keep) scroll_to(&phone->L, where);
-    }
-    fig_list_step(&phone->L, dt);
-}
-static void phone_forget_yes(void *ctx) { iphone_forget(); }
-static void phone_tap(float x, float y)
-{
-    if (!phone || changed(iphone_status(), phone->phone_status) || phone->phone_status.phase == PHONE_STOPPING) return;
-    int i = fig_list_hit(&phone->L, x, y);
-    if (i == FIG_LIST_FOOTER) {
-        fig_sfx(FIG_SFX_CLICK);
-        fig_alert_open(&(fig_alert_t){ .icon = FIG_ICON_CLOSE, .title = fig_tr("Forget iPhone?"),
-            .text = fig_tr("Also forget figOS-CN in Bluetooth settings on your iPhone."),
-            .on_confirm = phone_forget_yes });
-    } else if (i == 1 && phone->phone_status.phase != PHONE_STORAGE && phone->phone_status.phase != PHONE_RESTART) {
-        fig_sfx(FIG_SFX_CLICK);
-        iphone_enable(!phone->phone_status.enabled);
-    }
-}
-static void phone_draw(const fig_xf_t *f, float a) { if (phone) fig_list_draw(&phone->L, f, a); }
-static void phone_press(float x, float y, bool d) { if (phone) fig_list_press(&phone->L, x, y, d); }
-static bool phone_drag(int p, int axis, float dx, float dy, float v) { return phone && fig_list_drag(&phone->L, p, axis, dy); }
-const fig_screen_t FIG_SCREEN_IPHONE = { .name = "iphone", .time = true, .enter = phone_enter, .step = phone_step,
-    .draw = phone_draw, .press = phone_press, .tap = phone_tap, .drag = phone_drag };
-#endif
-
 static rows_t *Dp;
 static int version, shownVersion = -1;
 static int host_state(int k) { return link_host_up(k) ? 2 : link_host_connecting(k) ? 1 : 0; }
@@ -262,18 +156,10 @@ static void devices_fill(void)
         snprintf(R->sub[i], sizeof R->sub[i], "%s%s%s", status, state ? " · " : "", r->computer);
         R->b[i].sub_role = state == 2 ? 1 : 0;
     }
-#ifdef FIG_IPHONE
-    Dp->phone_status = iphone_status();
-    int row = add(R, R_BUTTON, PHONE_ROW);
-    R->b[row].icon = FIG_ICON_NOTIFICATIONS;
-    snprintf(R->label[row], sizeof R->label[row], "%s", fig_tr("iPhone alerts"));
-    snprintf(R->sub[row], sizeof R->sub[row], "%s", phone_label(Dp->phone_status));
-#else
     if (!nh) {
         int i = add(R, R_NOTE, -1);
         snprintf(R->label[i], sizeof R->label[i], "%s", fig_tr("Nothing is paired yet."));
     }
-#endif
     int i = add(R, R_SUB, -1);
     snprintf(R->label[i], sizeof R->label[i], "%s", fig_tr("This device"));
     i = add(R, R_CARD, -2);
@@ -281,11 +167,7 @@ static void devices_fill(void)
     fp_str(link_device_fp(), fp, sizeof fp);
     snprintf(R->label[i], sizeof R->label[i], "%s", link_device_name());
     snprintf(R->sub[i], sizeof R->sub[i], fig_tr("Key\n%s"), fp);
-#ifdef FIG_IPHONE
-    fig_list_footer(&R->L, FIG_ICON_ADD, fig_tr("Pair PC"), false);
-#else
     fig_list_footer(&R->L, FIG_ICON_ADD, fig_tr("Pair"), false);
-#endif
     rows_layout(R);
     shownVersion = dev_hash();
 }
@@ -293,11 +175,7 @@ static void devices_enter(void) { if (!Dp) Dp = heap_caps_calloc(1, sizeof(rows_
 static void devices_step(float dt)
 {
     if (!Dp) return;
-    bool refresh = dev_hash() != shownVersion;
-#ifdef FIG_IPHONE
-    refresh |= changed(Dp->phone_status, iphone_status());
-#endif
-    if (refresh) {
+    if (dev_hash() != shownVersion) {
         // a state changed: keep the place; a host came or went: back to the top, where hosts are
         static int hostsShown = -1;
         bool same = hostsShown == link_host_count();
@@ -315,9 +193,6 @@ static void devices_tap(float x, float y)
 {
     int i = Dp ? fig_list_hit(&Dp->L, x, y) : -1;
     if (i == FIG_LIST_FOOTER) { fig_sfx(FIG_SFX_CLICK); fig_nav_push(&FIG_SCREEN_LINK_PAIR, FIG_ENTER_PUSH); return; }
-#ifdef FIG_IPHONE
-    if (i > 0 && Dp->tag[i] == PHONE_ROW) { fig_sfx(FIG_SFX_CLICK); fig_nav_push(&FIG_SCREEN_IPHONE, FIG_ENTER_PUSH); return; }
-#endif
     if (i < 1 || Dp->kind[i] != R_BUTTON || Dp->tag[i] < 0) return;
     fig_sfx(FIG_SFX_CLICK);
     hostShown = Dp->tag[i];

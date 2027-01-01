@@ -6,9 +6,9 @@ button bottom press
 wait 0.8
 tap 363 112
 wait 1
-drag 233 420 233 60 0.3
+drag 233 442 233 26 0.3
 wait 0.6
-drag 233 420 233 60 0.3
+drag 233 442 233 26 0.3
 wait 1.2
 shot settings-apps-row
 tap 233 368

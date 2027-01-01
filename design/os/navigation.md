@@ -12,10 +12,10 @@
 
 ## figOS 侧：已能接收 iPhone 通知，还缺导航数据通道
 
-[Waveshare 1.75C](../../CMakeLists.txt#L5-L19) 从 `99e94bb` 起支持 [iPhone 通知](../../README.md#接收-iphone-通知)。通知服务只识别来电和应用类型，不请求通知正文，无法直接提供路口、距离和转向。下文的资源对照以接入通知前的 `7a06a91` 为基线；后续实测见 [NimBLE 与 Wi-Fi 共存记录](ble-memory.md)。
+[Waveshare 1.75C](../../CMakeLists.txt#L5-L19) 从 `99e94bb` 起支持 [iPhone 通知](../../README.md#系统蓝牙与-iphone-通知)。通知服务只识别来电和应用类型，不请求通知正文，无法直接提供路口、距离和转向。下文的资源对照以接入通知前的 `7a06a91` 为基线；后续实测见 [NimBLE 与 Wi-Fi 共存记录](ble-memory.md)。
 
 - **显示与定位**：[ESP32-S3R8、466 × 466 圆形 AMOLED 触屏、QMI8658 IMU](../../tools/figos/profiles/waveshare-amoled-1.75c.json#L11-L18)。板上没有 GPS；[`fig_place_get`](../../components/figos/include/fig_place.h#L1-L19) 读取的是预设城市或手填坐标，实时位置或转向指令要由外部提供。
-- **通信**：[硬件有 Wi-Fi 4 和 BLE 5](../../tools/figos/profiles/waveshare-amoled-1.75c.json#L41)，[固件已编入 NimBLE](../../sdkconfig.defaults.iphone)，通知默认关闭。[公开 SDK](../../components/figos/include/figos.h#L35-L50) 没有 BLE GATT 接口，导航数据接收需要系统侧支持。现有 Wi-Fi 能力是[异步 HTTP(S) 客户端](../../components/figos/include/fig_http.h#L47-L68)和 [figOS Link](../../components/figos/include/fig_link.h#L1-L24)；后者可收局域网消息，但对端须实现 Link、配对并获应用授权，单条消息体上限 4,000 B。
+- **通信**：[硬件有 Wi-Fi 4 和 BLE 5](../../tools/figos/profiles/waveshare-amoled-1.75c.json#L41)，[固件已编入 NimBLE](../../sdkconfig.defaults.bluetooth)，系统蓝牙和 iPhone 通知默认关闭。[公开 SDK](../../components/figos/include/figos.h#L35-L50) 没有 BLE GATT 接口，导航数据接收需要系统侧支持。现有 Wi-Fi 能力是[异步 HTTP(S) 客户端](../../components/figos/include/fig_http.h#L47-L68)和 [figOS Link](../../components/figos/include/fig_link.h#L1-L24)；后者可收局域网消息，但对端须实现 Link、配对并获应用授权，单条消息体上限 4,000 B。
 
 ### 固件空间与运行时内存分开核算
 
@@ -29,7 +29,7 @@
 
 [上游 Link 草案](../../link/SPEC.md#L124-L125)给 BLE 预留了传输编号 `3`，[实现状态](../../link/README.md#L171-L175)仍是待开发。这个编号不规定手机通知或导航消息的格式。
 
-- **手机推送数据**：建议新增导航专用 GATT 服务，供 iOS 或 Android 配套 App 写入导航指令。[现有配置](../../sdkconfig.defaults.iphone#L3-L16)只允许一条连接和一个绑定，不能假定两部手机可同时接入。如果要转发其他应用的通知，Android 端可在用户授权后使用 [NotificationListenerService](https://developer.android.com/reference/android/service/notification/NotificationListenerService)。
+- **手机推送数据**：建议新增导航专用 GATT 服务，供 iOS 或 Android 配套 App 写入导航指令。[现有配置](../../sdkconfig.defaults.bluetooth#L3-L16)只允许一条连接和一个绑定，不能假定两部手机可同时接入。如果要转发其他应用的通知，Android 端可在用户授权后使用 [NotificationListenerService](https://developer.android.com/reference/android/service/notification/NotificationListenerService)。
 - **怀表读取 iPhone 通知**：[现有 GATT 客户端](../../components/figos/core/iphone.c)负责订阅苹果 ANCS 服务，不需要配套 App。应保留[只请求应用标识](../../components/figos/core/ancs_filter.c)的做法，导航指令由配套 App 单独发送。
 
 ### 资源对照试验

@@ -14,7 +14,7 @@
 #include "fig_hw.h"
 #include "board.h"
 #include "fig_link_int.h"
-#include "iphone.h"
+#include "bluetooth_ui.h"
 #include "fig_store_int.h"
 #include "fig_perm_int.h"
 #include "console.h"
@@ -716,12 +716,15 @@ static void frame(float dt, double tn)
     if (lockReq) { lockReq = false; lock(tn); }
     fig_power_step();
     phase = "services";
-#ifdef FIG_IPHONE
+#ifdef FIG_BLUETOOTH
     if (!fig_safe_mode() && !fig_resetting()) {
-        extern const fig_screen_t FIG_SCREEN_IPHONE;
-        bool pairing_page = fig_nav_top() == &FIG_SCREEN_IPHONE;
-        iphone_frame(!locked, pairing_page);
-        if (!locked && pairing_page && iphone_status().phase == PHONE_PAIR) fig__screen_timer_reset(tn);
+        bool pairing_page = fig_nav_top() == &FIG_SCREEN_BLUETOOTH;
+        bt_frame(!locked, pairing_page);
+        if (!locked && pairing_page) {
+            bt_status_t s = bt_status();
+            if (s.phase == BT_PAIRING || s.phase == BT_SCANNING || (s.phase == BT_LINKING && !s.paired))
+                fig__screen_timer_reset(tn);
+        }
     }
 #endif
     { extern void fig__clock_step(void); fig__clock_step(); }   // SNTP's word, the last known time (sys/clock.c)
@@ -1076,9 +1079,9 @@ void fig_run(void)
             for (int k = i; k + 1 < napps; k++) { apps[k] = apps[k + 1]; wakeAt[k] = wakeAt[k + 1]; }
             napps--;
         }
-#ifdef FIG_IPHONE
-        phase = "boot: iPhone";
-        iphone_init();
+#ifdef FIG_BLUETOOTH
+        phase = "boot: Bluetooth";
+        bt_init();
 #endif
         phase = "boot: installed apps";
         fig__wasm_boot();                            // the installed apps join the list (sys/wasm_apps.c)

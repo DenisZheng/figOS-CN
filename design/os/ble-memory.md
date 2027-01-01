@@ -236,7 +236,7 @@
 
 ## 当前组件与升级边界
 
-**保留 ESP-IDF 5.5.2。** [工程默认配置](../../sdkconfig.defaults#L32-L39)控制 Wi-Fi 内存策略。Waveshare 1.75C 另加载 [iPhone 通知配置](../../sdkconfig.defaults.iphone)，编入 NimBLE，默认不启动蓝牙。对比 SDK 版本时要使用相同的蓝牙角色、缓冲区、应用和负载。
+**保留 ESP-IDF 5.5.2。** [工程默认配置](../../sdkconfig.defaults#L32-L39)控制 Wi-Fi 内存策略。Waveshare 1.75C 使用[系统蓝牙配置](../../sdkconfig.defaults.bluetooth)，编入 NimBLE，蓝牙与 iPhone 通知默认关闭。对比 SDK 版本时要使用相同的蓝牙角色、缓冲区、应用和负载。
 
 - **5.5.x：组件下限与工具检查不同。** [锁文件](../../dependencies.lock#L389-L392)记录的是 5.5.2。[figOS](../../components/figos/idf_component.yml#L1-L9)、[微雪 BSP 3.0.0](../../dependencies.lock#L424-L465)、[LVGL 适配器 0.6.4](../../dependencies.lock#L182-L219)和[小智 0.2.0](../../dependencies.lock#L263-L292)都只要求 IDF `>=5.5`；[小智 App](../../apps/xiaozhi/idf_component.yml#L1-L3)没有另锁补丁号。[顶层 CMake](../../CMakeLists.txt#L22)从 `IDF_PATH` 加载 SDK，但 `doctor --board` 会将[指定的 5.5.2](../../tools/board/doctor.py#L19)以外的版本[判为失败](../../tools/board/doctor.py#L72-L80)，不等于 CMake 拒绝编译。
 - **6.x：需重新解析依赖。** `>=5.5` 不是整机兼容证明。微雪 BSP 在 [IDF ≥6.0 时引入 `espressif/usb ^1.0.0`](../../dependencies.lock#L450-L455)，仅在旧版直接依赖内置 `usb`（本地 `managed_components/waveshare__esp32_s3_touch_amoled_1_75c/CMakeLists.txt:9-11`）。[板端工具](../../tools/board/boards.py#L157-L162)默认也只查找 `idf5.5_*` Python 环境。
@@ -360,7 +360,7 @@
 
 ## 正式接入后的验证
 
-- **iPhone 通知。** 从 `99e94bb` 起，Waveshare 1.75C 的[通知开关](../../README.md#接收-iphone-通知)默认关闭。[独立的 NVS 记录](../../components/figos/core/iphone_bond.c)保存一台手机的绑定，关闭通知时保留，确认“忽略设备”后移除。此前 iPhone 实测用的是临时内存绑定。
+- **iPhone 通知。** 从 `99e94bb` 起，Waveshare 1.75C 的[通知开关](../../README.md#系统蓝牙与-iphone-通知)默认关闭。该版使用独立 NVS 记录保存一台手机的绑定，关闭通知时保留，确认“忽略设备”后移除。此前 iPhone 实测用的是临时内存绑定。
 - **未配对时的真机行为。** 在 `99e94bb` 上，手动关闭、锁屏或离开设置页都会停止新配对。两分钟内无人连接时，第 122.8 秒采样已正常停播，之后能再次开启和关闭。期间 Wi-Fi 30 次采样均在线。主机测试覆盖 252 组通知分片与应答顺序、26 个会话场景，包括重启后从模拟 NVS 恢复绑定。
 - **墨刻和电量修复合并构建。** 在上述版本上加入两项改动，以 ESP-IDF 5.5.2 独立构建，镜像 4,677,584 B，单槽剩余 1,613,872 B。与 `99e94bb` 比较，466 和 240 像素模拟器各 62 张墨刻截图逐字节相同，包含 00 至 59 秒、未校时及选择器。电量读取失败显示 `--`，实际零电量显示 `0%`，读数恢复后电池页自动更新。
 

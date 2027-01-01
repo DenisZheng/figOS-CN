@@ -1,21 +1,20 @@
-// figOS-CN：手机绑定独立于电脑 Link。只有设置页能发起配对和解除绑定。
+// figOS-CN：已认证连接上的可选 ANCS 同步，以下接口只在 NimBLE 任务调用。
 #pragma once
-#include <stdbool.h>
-#if !defined(HOST) && !defined(IPHONE_TEST)
-#include "sdkconfig.h"
+#include "bluetooth.h"
+#include "ancs_filter.h"
+#ifndef BT_TEST
+#include "host/ble_hs.h"
+#include "host/ble_gap.h"
+#include "host/ble_gatt.h"
 #endif
-#if defined(CONFIG_BT_NIMBLE_ENABLED) || defined(IPHONE_TEST) || (defined(HOST) && (!defined(FIG_W) || FIG_W == 466))
-#define FIG_IPHONE 1
 
-typedef enum {
-    PHONE_OFF, PHONE_STARTING, PHONE_PAIR, PHONE_RECONNECT, PHONE_CONNECTING,
-    PHONE_SHARE, PHONE_READY, PHONE_STOPPING, PHONE_FAILED, PHONE_STORAGE, PHONE_RESTART
-} phone_phase_t;
-typedef struct { phone_phase_t phase; bool paired, enabled; } phone_status_t;
+extern const ble_uuid128_t iphone_ancs;
+void iphone_sync(uint16_t handle, bool on);
+void iphone_receive(struct ble_gap_event *event);
+void iphone_timeout(void);
+void iphone_detach(void);
 
-void iphone_init(void);
-phone_status_t iphone_status(void);
-void iphone_enable(bool enabled);
-void iphone_forget(void);
-void iphone_frame(bool screen_on, bool in_settings);
-#endif
+bool bt_alerts_wanted(void);
+void bt_alerts_set(bt_alerts_t state, int err);
+void bt_alerts_timer(unsigned ms);
+void bt_notice(ancs_result_t kind);

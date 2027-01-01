@@ -1,39 +1,267 @@
-# 只模拟手机的授权与连接状态，点按都走实际的设置界面。
+# 快捷开关：拖动、按下后锁屏、长按松手都不能触发单击。
 wait 1
-console link devices
+swipe down
 wait 1
-expect text iPhone alerts
+expect screen quick settings
+drag 361 272 264 272 0.8
+wait 1
+expect screen quick settings
+hold 361 272 0.7
+wait 1
+expect screen bluetooth
+expect text Off
+swipe back
+wait 1
+tap 361 272
+wait 0.8
+expect screen quick settings
+shot quick-on
+hold 361 272 0.7
+wait 1
+expect screen bluetooth
+expect text On
+expect text figOS-CN
+expect text Pair new device
+expect no-text Cancel
+swipe back
+wait 1
+tap 361 272
+wait 0.8
+down 361 272
+wait 0.2
+console lock
+wait 0.8
+up
+wait 0.3
+tap 233 230
+wait 1
+swipe down
+wait 1
+tap 233 270
+wait 1
+expect screen settings
+expect text Wi-Fi
+expect text Bluetooth
+expect text Off
+expect text Connected devices
+shot settings
+# 电脑仍走原来的“已连接的设备”，不再列出手机通知。
+tap 233 402
+wait 1
+expect screen connected devices
+expect no-text iPhone alerts
+drag 233 400 233 120 0.3
+wait 1
+expect text Pair
+swipe back
+wait 1
+tap 233 310
+wait 1
+expect screen bluetooth
+expect text Off
+expect no-text Pair new device
 tap 233 205
 wait 1
-expect screen iphone
-expect text Not paired
-tap 235 215
+expect text On
+expect text Pair new device
+expect text Search nearby
+expect no-text Cancel
+shot bluetooth
+# 开关本身不启动配对。用户可取消，也可离开页面停止被发现。
+console bt phone
+wait 0.5
+expect no-dialog
+tap 233 315
 wait 1
 expect text Ready to pair
-console ancs share
+expect text 2 minutes
+expect text Cancel
+shot discoverable
+tap 233 410
 wait 1
-expect text Allow sharing
-console ancs ready
+expect text Pair new device
+tap 233 315
+wait 1
+swipe back
+wait 1
+expect screen settings
+expect text On
+tap 233 310
+wait 1
+expect text Pair new device
+tap 233 315
+wait 1
+console bt phone
+wait 1
+expect dialog
+expect text 123456
+expect text Do the numbers match
+shot compare
+tap 160 357
+wait 1
+expect no-dialog
+expect text Pair new device
+tap 233 315
+wait 1
+console bt phone
+wait 1
+expect dialog
+tap 305 357
 wait 1
 expect text Connected
-tap 235 215
+expect text Paired device
+expect no-text Pair new device
+expect no-text Search nearby
+shot phone
+# 新手机默认关闭通知。授权、同步和停用均不得断连。
+tap 233 315
 wait 1
-expect text Paired · Off
-tap 235 215
+expect screen bluetooth device
+expect text Disconnect
+expect text Sync iPhone alerts
+expect text Off
+tap 233 330
 wait 1
+expect text Allow sharing
+expect text Disconnect
+console bt ready
+wait 1
+expect text Syncing
+shot sync
+# 总开关断开连接但保留绑定和通知选择；重新开启后仍是原设备。
+swipe back
+wait 1
+tap 233 205
+wait 1
+expect text Off
+expect text Paired device
+expect no-text Pair new device
+tap 233 205
+wait 2.5
+expect text Connected
+tap 233 315
+wait 1
+expect text Allow sharing
+expect text Disconnect
+tap 233 330
+wait 1
+expect text Off
+expect text Disconnect
+tap 233 205
+wait 1
+expect text Connect
+expect no-text Disconnect
+swipe back
+wait 1
+expect screen bluetooth
+expect text Not connected
+expect text Paired device
+tap 233 315
+wait 1
+tap 233 205
+wait 0.6
 expect text Reconnecting
+wait 2
+expect text Disconnect
+expect text Off
+# 忽略要二次确认，点取消时保留配对。
 drag 233 398 233 60 0.3
 wait 1
 expect text Unpair
 tap 233 420
 wait 1
-expect text Forget iPhone?
+expect text Forget device?
+shot forget
 tap 160 357
+wait 1
+expect no-dialog
+expect text Unpair
+tap 233 420
+wait 1
+expect text Forget device?
+tap 305 357
+wait 1
+expect screen bluetooth
+expect text On
+expect text Pair new device
+# 主动搜索：先取消；再试一次，结果不能接收搜索期间按下的手指。
+tap 233 401
+wait 1
+expect text Searching
+expect text Cancel
+expect no-text Fig Sensor
+tap 233 410
+wait 1
+expect text Search nearby
+tap 233 401
+wait 9.6
+expect text Searching
+down 233 315
+wait 1
+up
+wait 0.5
+expect no-dialog
+expect text Nearby devices
+expect text Fig Sensor
+expect text Name not verified
+shot nearby
+tap 233 315
+wait 1
+expect dialog
+expect text Do the numbers match
+tap 305 357
+wait 1
+expect text Fig Sensor
+expect text Connected
+tap 233 315
+wait 1
+expect screen bluetooth device
+expect text Disconnect
+expect no-text Sync iPhone alerts
+shot accessory
+tap 233 205
+wait 1
+expect text Connect
+tap 233 205
+wait 2.5
+expect text Disconnect
+tap 233 420
+wait 1
+expect text Forget device?
+tap 305 357
+wait 1
+expect screen bluetooth
+expect text Search nearby
+# 退出和锁屏均结束临时搜索。检查故障提示和存储恢复入口。
+tap 233 401
+wait 1
+expect text Searching
+console lock
+wait 1
+tap 233 230
+wait 1
+swipe down
+wait 1
+hold 361 272 0.7
+wait 1
+expect screen bluetooth
+expect text Search nearby
+console bt failed
+wait 1
+expect text Couldn't connect
+console bt storage
+wait 1
+expect text Storage error
+drag 233 398 233 60 0.3
 wait 1
 expect text Unpair
 tap 233 420
 wait 1
-expect text Forget iPhone?
+expect text Forget device?
 tap 305 357
 wait 1
-expect text Not paired
+expect text On
+console bt restart
+wait 1
+expect text Restart required
+expect text Restart the watch
